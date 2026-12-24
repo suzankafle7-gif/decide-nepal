@@ -45,25 +45,36 @@ export default function Home({ polls, setPolls }) {
     }
   ];
 
+  // Filter categories
+  const categories = ['All', 'Fashion', 'Food & Hangouts', 'Tech', 'College/Career', 'Everyday'];
+  const [activeCategory, setActiveCategory] = useState('All');
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-2xl font-bold text-gray-900">Community Polls</h1>
         <Link
           to="/create"
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition-colors"
+          className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors"
         >
           Ask a Question
         </Link>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button className="px-3 py-1 bg-gray-200 rounded-full text-sm">All</button>
-        <button className="px-3 py-1 bg-gray-200 rounded-full text-sm">Fashion</button>
-        <button className="px-3 py-1 bg-gray-200 rounded-full text-sm">Food & Hangouts</button>
-        <button className="px-3 py-1 bg-gray-200 rounded-full text-sm">Tech</button>
-        <button className="px-3 py-1 bg-gray-200 rounded-full text-sm">College/Career</button>
-        <button className="px-3 py-1 bg-gray-200 rounded-full text-sm">Everyday</button>
+        {categories.map((category) => (
+          <button
+            key={category}
+            onClick={() => setActiveCategory(category)}
+            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
+              activeCategory === category
+                ? 'bg-zinc-900 text-white shadow-md'
+                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+            }`}
+          >
+            {category}
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
