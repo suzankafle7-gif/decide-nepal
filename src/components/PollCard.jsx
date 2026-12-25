@@ -1,24 +1,89 @@
 import { Link } from 'react-router-dom';
-import { Users, MapPin, Share2, Flag } from 'lucide-react';
-import { useState } from 'react';
+import { Users, MapPin, Share2, Trash2, Pencil, Check } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { supabase } from '../lib/supabaseClient';
 
-export default function PollCard({ poll }) {
+export default function PollCard({ poll, onDelete }) {
+  const [options, setOptions] = useState(poll.options || []);
+  const [voteCount, setVoteCount] = useState(
+    poll.vote_count || poll.voteCount || (poll.options || []).reduce((sum, o) => sum + (o.votes || 0), 0)
+  );
   const [userVote, setUserVote] = useState(null);
   const [isVoting, setIsVoting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const hasOptionImages = poll.options?.some((option) => option.image_url);
-  const totalVotes = poll.vote_count || poll.voteCount || poll.options.reduce((sum, option) => sum + (option.votes || 0), 0);
+  const storageKey = `decide_vote_${poll.id}`;
 
-  const winningOption = poll.options.reduce((max, option) =>
-    (option.votes || 0) > (max.votes || 0) ? option : max,
+  useEffect(() => {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) setUserVote(saved);
+  }, [storageKey]);
+
+  const hasOptionImages = options.some((option) => option.image_url);
+
+  const winningOption = options.reduce(
+    (max, option) => ((option.votes || 0) > (max.votes || 0) ? option : max),
     { votes: 0 }
   );
 
-  const handleVote = (optionId) => {
-    if (userVote === optionId) return;
+  const handleVote = async (optionId) => {
+    if (isVoting || userVote === optionId) return;
     setIsVoting(true);
+
+    const updatedOptions = options.map((opt) => {
+      if (opt.id === optionId) {
+        return { ...opt, votes: (opt.votes || 0) + 1 };
+      }
+      if (userVote && opt.id === userVote) {
+        return { ...opt, votes: Math.max(0, (opt.votes || 0) - 1) };
+      }
+      return opt;
+    });
+
+    const newTotal = userVote ? voteCount : voteCount + 1;
+
+    setOptions(updatedOptions);
+    setVoteCount(newTotal);
     setUserVote(optionId);
-    setTimeout(() => setIsVoting(false), 400);
+    localStorage.setItem(storageKey, optionId);
+
+    const { error } = await supabase
+      .from('polls')
+      .update({ options: updatedOptions, vote_count: newTotal })
+      .eq('id', poll.id);
+
+    if (error) {
+      console.error('Vote update failed:', error);
+    }
+    setIsVoting(false);
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm('Delete this poll permanently?')) return;
+    setIsDeleting(true);
+    const { error } = await supabase.from('polls').delete().eq('id', poll.id);
+    if (error) {
+      alert(`Failed to delete poll: ${error.message}`);
+      setIsDeleting(false);
+      return;
+    }
+    if (onDelete) {
+      onDelete(poll.id);
+    } else {
+      window.location.reload();
+    }
+  };
+
+  const handleShare = async () => {
+    const url = `${window.location.origin}/poll/${poll.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      prompt('Copy this poll link:', url);
+    }
   };
 
   return (
@@ -36,12 +101,28 @@ export default function PollCard({ poll }) {
             </span>
           )}
         </div>
-        <div className="flex space-x-2">
-          <button className="p-1.5 text-zinc-500 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition-colors">
-            <Share2 className="h-4 w-4" />
+        <div className="flex space-x-1">
+          <button
+            onClick={handleShare}
+            title="Copy link"
+            className="p-1.5 text-zinc-500 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition-colors"
+          >
+            {copied ? <Check className="h-4 w-4 text-green-600" /> : <Share2 className="h-4 w-4" />}
           </button>
-          <button className="p-1.5 text-zinc-500 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition-colors">
-            <Flag className="h-4 w-4" />
+          <Link
+            to={`/edit/${poll.id}`}
+            title="Edit poll"
+            className="p-1.5 text-zinc-500 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition-colors"
+          >
+            <Pencil className="h-4 w-4" />
+          </Link>
+          <button
+            onClick={handleDelete}
+            disabled={isDeleting}
+            title="Delete poll"
+            className="p-1.5 text-zinc-500 hover:text-red-600 rounded-full hover:bg-red-50 transition-colors disabled:opacity-50"
+          >
+            <Trash2 className="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -64,11 +145,11 @@ export default function PollCard({ poll }) {
 
       {/* Voting Options: Side-by-side grid when options have images */}
       {hasOptionImages ? (
-        <div className={`grid gap-3 mb-4 ${poll.options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
-          {poll.options.map((option) => {
-            const percentage = totalVotes > 0 ? Math.round(((option.votes || 0) / totalVotes) * 100) : 0;
+        <div className={`grid gap-3 mb-4 ${options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
+          {options.map((option) => {
+            const percentage = voteCount > 0 ? Math.round(((option.votes || 0) / voteCount) * 100) : 0;
             const isSelected = userVote === option.id;
-            const isWinning = option.id === winningOption.id && totalVotes > 0;
+            const isWinning = option.id === winningOption.id && voteCount > 0;
 
             return (
               <button
@@ -95,9 +176,7 @@ export default function PollCard({ poll }) {
                   )}
                   {isSelected && (
                     <div className="absolute top-2 right-2 bg-[#E14D2A] text-white rounded-full p-1 shadow">
-                      <svg className="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
+                      <Check className="h-3.5 w-3.5" />
                     </div>
                   )}
                 </div>
@@ -127,10 +206,10 @@ export default function PollCard({ poll }) {
         </div>
       ) : (
         <div className="space-y-3 mb-4">
-          {poll.options.map((option) => {
-            const percentage = totalVotes > 0 ? Math.round(((option.votes || 0) / totalVotes) * 100) : 0;
+          {options.map((option) => {
+            const percentage = voteCount > 0 ? Math.round(((option.votes || 0) / voteCount) * 100) : 0;
             const isSelected = userVote === option.id;
-            const isWinning = option.id === winningOption.id && totalVotes > 0;
+            const isWinning = option.id === winningOption.id && voteCount > 0;
 
             return (
               <button
@@ -145,13 +224,8 @@ export default function PollCard({ poll }) {
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium">{option.text}</span>
-                  {isSelected && (
-                    <svg className="h-5 w-5 text-[#E14D2A]" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                    </svg>
-                  )}
+                  {isSelected && <Check className="h-5 w-5 text-[#E14D2A]" />}
                 </div>
-
                 <div className="mt-2">
                   <div className="h-2.5 bg-zinc-200/70 rounded-full overflow-hidden">
                     <div
@@ -162,12 +236,9 @@ export default function PollCard({ poll }) {
                     />
                   </div>
                 </div>
-
                 <div className="flex justify-between items-center mt-1">
                   <span className="text-sm font-medium text-zinc-700">{percentage}%</span>
-                  {isSelected && (
-                    <span className="text-xs font-medium text-[#E14D2A]">Voted</span>
-                  )}
+                  <span className="text-xs text-zinc-500">{option.votes || 0} votes</span>
                 </div>
               </button>
             );
@@ -179,7 +250,7 @@ export default function PollCard({ poll }) {
       <div className="flex justify-between items-center text-sm text-zinc-500">
         <div className="flex items-center space-x-2">
           <Users className="h-4 w-4" />
-          <span>{totalVotes} votes</span>
+          <span>{voteCount} votes</span>
         </div>
         <Link
           to={`/poll/${poll.id}`}
