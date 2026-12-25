@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import PollCard from '../components/PollCard';
+import Layout from '../components/Layout';
 
 export default function Home({ polls, setPolls }) {
   // Sample data for initial polls
@@ -51,38 +52,41 @@ export default function Home({ polls, setPolls }) {
   const [activeCategory, setActiveCategory] = useState('All');
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-gray-900">Community Polls</h1>
-        <Link
-          to="/create"
-          className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg transition-colors"
-        >
-          Ask a Question
-        </Link>
-      </div>
+    <Layout>
+      <div className="flex-1">
+        {/* Desktop Header */}
+        <div className="hidden lg:flex sticky top-0 z-10 backdrop-blur-md bg-white/80 border-b border-zinc-200/70 p-4">
+          <h1 className="text-xl font-bold text-zinc-900 mr-4">Community Polls</h1>
+          <div className="flex space-x-2 overflow-x-auto pb-1 flex-1">
+            {categories.map((category) => (
+              <button
+                key={category}
+                onClick={() => setActiveCategory(category)}
+                className={`px-3 py-1.5 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                  activeCategory === category
+                    ? 'bg-zinc-900 text-white shadow-md'
+                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                }`}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+        </div>
 
-      <div className="flex flex-wrap gap-2">
-        {categories.map((category) => (
-          <button
-            key={category}
-            onClick={() => setActiveCategory(category)}
-            className={`px-3 py-1 rounded-full text-sm font-medium transition-colors ${
-              activeCategory === category
-                ? 'bg-zinc-900 text-white shadow-md'
-                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
-            }`}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
+        {/* Mobile Header */}
+        <div className="lg:hidden p-4">
+          <h1 className="text-xl font-bold text-zinc-900 mb-3">Community Polls</h1>
+        </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {samplePolls.map((poll) => (
-          <PollCard key={poll.id} poll={poll} />
-        ))}
+        <div className="p-4">
+          <div className="space-y-4">
+            {samplePolls.map((poll) => (
+              <PollCard key={poll.id} poll={poll} />
+            ))}
+          </div>
+        </div>
       </div>
-    </div>
+    </Layout>
   );
 }

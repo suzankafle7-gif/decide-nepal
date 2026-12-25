@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, Flag } from 'lucide-react';
+import React from 'react';
 
 export default function ReportModal({ poll, onClose }) {
   const [reason, setReason] = useState('');

@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { Menu, X, Users } from 'lucide-react';
-import React from 'react';
 
 export default function Navbar() {
   return (
@@ -8,18 +7,18 @@ export default function Navbar() {
       <div className="container mx-auto px-4 py-3">
         <div className="flex justify-between items-center">
           <Link to="/" className="flex items-center space-x-2">
-            <Users className="h-6 w-6 text-indigo-600" />
-            <span className="text-xl font-bold text-gray-900">Decide Nepal</span>
+            <Users className="h-6 w-6 text-[#E14D2A]" />
+            <span className="text-xl font-bold text-zinc-900">Decide Nepal</span>
           </Link>
 
           <div className="hidden md:flex space-x-6">
-            <Link to="/" className="text-gray-700 hover:text-indigo-600 transition-colors">Home</Link>
-            <Link to="/create" className="text-gray-700 hover:text-indigo-600 transition-colors">Create Poll</Link>
-            <Link to="/about" className="text-gray-700 hover:text-indigo-600 transition-colors">About</Link>
+            <Link to="/" className="text-zinc-700 hover:text-[#E14D2A] transition-colors">Home</Link>
+            <Link to="/create" className="text-zinc-700 hover:text-[#E14D2A] transition-colors">Create Poll</Link>
+            <Link to="/about" className="text-zinc-700 hover:text-[#E14D2A] transition-colors">About</Link>
           </div>
 
           <button className="md:hidden p-2">
-            <Menu className="h-6 w-6 text-gray-700" />
+            <Menu className="h-6 w-6 text-zinc-700" />
           </button>
         </div>
       </div>

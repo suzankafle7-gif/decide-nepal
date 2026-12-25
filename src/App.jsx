@@ -4,7 +4,6 @@ import Home from './pages/Home';
 import CreatePoll from './pages/CreatePoll';
 import PollDetail from './pages/PollDetail';
 import About from './pages/About';
-import Navbar from './components/Navbar';
 
 function App() {
   const [polls, setPolls] = useState([]);
@@ -12,15 +11,12 @@ function App() {
   return (
     <Router>
       <div className="min-h-screen bg-zinc-50">
-        <Navbar />
-        <main className="container mx-auto px-4 py-6">
-          <Routes>
-            <Route path="/" element={<Home polls={polls} setPolls={setPolls} />} />
-            <Route path="/create" element={<CreatePoll />} />
-            <Route path="/poll/:id" element={<PollDetail />} />
-            <Route path="/about" element={<About />} />
-          </Routes>
-        </main>
+        <Routes>
+          <Route path="/" element={<Home polls={polls} setPolls={setPolls} />} />
+          <Route path="/create" element={<CreatePoll />} />
+          <Route path="/poll/:id" element={<PollDetail />} />
+          <Route path="/about" element={<About />} />
+        </Routes>
       </div>
     </Router>
   );

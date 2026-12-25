@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Copy, Share2, X } from 'lucide-react';
+import React from 'react';
 
 export default function ShareModal({ poll, onClose }) {
   const [copied, setCopied] = useState(false);

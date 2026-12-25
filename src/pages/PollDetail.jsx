@@ -4,7 +4,7 @@ import { Share2, Flag, Heart, MessageCircle } from 'lucide-react';
 import VoteBreakdown from '../components/VoteBreakdown';
 import ShareModal from '../components/ShareModal';
 import ReportModal from '../components/ReportModal';
-import React from 'react';
+import Layout from '../components/Layout';
 
 export default function PollDetail() {
   const { id } = useParams();
@@ -15,7 +15,7 @@ export default function PollDetail() {
   const [userVote, setUserVote] = useState(null);
   const [isVoting, setIsVoting] = useState(false);
 
-  // Mock data for demonstration
+  // Mock data for the poll detail
   useEffect(() => {
     // In a real app, this would fetch from the backend
     const mockPoll = {
@@ -31,6 +31,7 @@ export default function PollDetail() {
       createdAt: new Date().toISOString(),
       expiresAt: null
     };
+
     setPoll(mockPoll);
   }, [id]);
 
@@ -47,85 +48,112 @@ export default function PollDetail() {
     }, 500);
   };
 
-  const handleReport = () => {
-    setShowReportModal(true);
-  };
+  const totalVotes = poll?.voteCount || (poll?.options?.reduce((sum, option) => sum + (option.votes || 0), 0) || 0);
 
   if (!poll) {
     return (
-      <div className="flex justify-center items-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
+      <Layout>
+        <div className="p-4">
+          <div className="animate-pulse">
+            <div className="h-6 bg-zinc-200 rounded w-1/3 mb-4"></div>
+            <div className="h-4 bg-zinc-200 rounded w-full mb-2"></div>
+            <div className="h-4 bg-zinc-200 rounded w-5/6 mb-2"></div>
+            <div className="h-4 bg-zinc-200 rounded w-4/6 mb-6"></div>
+            <div className="space-y-3">
+              <div className="h-16 bg-zinc-200 rounded"></div>
+              <div className="h-16 bg-zinc-200 rounded"></div>
+            </div>
+          </div>
+        </div>
+      </Layout>
     );
   }
 
-  const totalVotes = poll.voteCount || poll.options.reduce((sum, option) => sum + (option.votes || 0), 0);
-
   return (
-    <div className="max-w-3xl mx-auto">
-      <button
-        onClick={() => navigate('/')}
-        className="mb-4 text-blue-600 hover:text-blue-800 flex items-center"
-      >
-        ← Back to polls
-      </button>
+    <Layout>
+      <div className="flex-1">
+        <div className="p-4">
+          {/* Header */}
+          <div className="mb-6">
+            <button
+              onClick={() => navigate(-1)}
+              className="text-[#E14D2A] hover:text-[#d04526] mb-4 flex items-center"
+            >
+              ← Back to feed
+            </button>
 
-      <div className="bg-white rounded-lg shadow-sm border p-6 mb-6">
-        <div className="flex justify-between items-start mb-4">
-          <h1 className="text-xl font-bold text-gray-900">{poll.question}</h1>
-          <div className="flex space-x-2">
+            <div className="flex justify-between items-start mb-3">
+              <div className="flex items-center space-x-2">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E14D2A]/10 text-[#E14D2A]">
+                  {poll.category}
+                </span>
+                {poll.city && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800">
+                    <MapPin className="h-3 w-3 mr-1" />
+                    {poll.city}
+                  </span>
+                )}
+              </div>
+              <div className="flex space-x-2">
+                <button className="p-1.5 text-zinc-500 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition-colors">
+                  <Share2 className="h-4 w-4" />
+                </button>
+                <button className="p-1.5 text-zinc-500 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition-colors">
+                  <Flag className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <h1 className="text-xl font-bold text-zinc-900 mb-4">{poll.question}</h1>
+          </div>
+
+          {/* Vote Breakdown */}
+          <div className="mb-6">
+            <VoteBreakdown
+              poll={poll}
+              userVote={userVote}
+              isVoting={isVoting}
+              onVote={handleVote}
+            />
+          </div>
+
+          {/* Poll Stats */}
+          <div className="flex justify-between items-center text-sm text-zinc-500 mb-6">
+            <div className="flex items-center space-x-2">
+              <Users className="h-4 w-4" />
+              <span>{totalVotes} votes</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Calendar className="h-4 w-4" />
+              <span>Created just now</span>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex space-x-3 mb-6">
+            <button className="flex-1 flex items-center justify-center space-x-2 bg-white border border-zinc-200 rounded-lg py-2.5 px-4 transition-colors hover:bg-zinc-50">
+              <Heart className="h-4 w-4" />
+              <span>Like</span>
+            </button>
+            <button className="flex-1 flex items-center justify-center space-x-2 bg-white border border-zinc-200 rounded-lg py-2.5 px-4 transition-colors hover:bg-zinc-50">
+              <MessageCircle className="h-4 w-4" />
+              <span>Comment</span>
+            </button>
+          </div>
+
+          {/* Share Button */}
+          <div className="mb-6">
             <button
               onClick={() => setShowShareModal(true)}
-              className="p-2 text-gray-500 hover:text-gray-700"
+              className="w-full bg-[#E14D2A] hover:bg-[#d04526] text-white py-3 px-4 rounded-lg transition-colors font-medium"
             >
-              <Share2 className="h-5 w-5" />
-            </button>
-            <button
-              onClick={handleReport}
-              className="p-2 text-gray-500 hover:text-gray-700"
-            >
-              <Flag className="h-5 w-5" />
+              Share Poll
             </button>
           </div>
         </div>
-
-        <div className="flex flex-wrap gap-2 mb-4">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-            {poll.category}
-          </span>
-          {poll.city && (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-              {poll.city}
-            </span>
-          )}
-        </div>
-
-        <p className="text-sm text-gray-500 mb-6">
-          {totalVotes} votes • Created: {new Date(poll.createdAt).toLocaleDateString()}
-        </p>
-
-        <div className="mb-6">
-          <VoteBreakdown poll={poll} onVote={handleVote} userVote={userVote} isVoting={isVoting} />
-        </div>
-
-        <div className="flex justify-center space-x-4">
-          <button
-            onClick={() => setShowShareModal(true)}
-            className="flex items-center px-4 py-2 text-gray-700 hover:text-gray-900 border border-gray-300 rounded-md"
-          >
-            <Share2 className="h-4 w-4 mr-2" />
-            Share
-          </button>
-          <button
-            onClick={handleReport}
-            className="flex items-center px-4 py-2 text-gray-700 hover:text-gray-900 border border-gray-300 rounded-md"
-          >
-            <Flag className="h-4 w-4 mr-2" />
-            Report
-          </button>
-        </div>
       </div>
 
+      {/* Modals */}
       {showShareModal && (
         <ShareModal
           poll={poll}
@@ -139,6 +167,6 @@ export default function PollDetail() {
           onClose={() => setShowReportModal(false)}
         />
       )}
-    </div>
+    </Layout>
   );
 }
