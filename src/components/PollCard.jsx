@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Calendar, Users, MapPin, Share2 } from 'lucide-react';
+import React from 'react';
 
 export default function PollCard({ poll }) {
   const totalVotes = poll.voteCount || poll.options.reduce((sum, option) => sum + (option.votes || 0), 0);

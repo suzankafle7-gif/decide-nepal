@@ -4,6 +4,7 @@ import { Share2, Flag, Heart, MessageCircle } from 'lucide-react';
 import VoteBreakdown from '../components/VoteBreakdown';
 import ShareModal from '../components/ShareModal';
 import ReportModal from '../components/ReportModal';
+import React from 'react';
 
 export default function PollDetail() {
   const { id } = useParams();

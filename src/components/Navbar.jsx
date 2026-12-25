@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Menu, X, Users } from 'lucide-react';
+import React from 'react';
 
 export default function Navbar() {
   return (
