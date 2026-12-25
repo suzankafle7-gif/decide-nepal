@@ -135,7 +135,7 @@ export default function PollCard({ poll, onDelete }) {
       {/* Single legacy poll image if present */}
       {poll.image_url && !hasOptionImages && (
         <div className="mb-4">
-          <img
+          <img loading="lazy"
             src={poll.image_url}
             alt="Poll related"
             className="rounded-xl object-cover w-full max-h-96"
@@ -164,7 +164,7 @@ export default function PollCard({ poll, onDelete }) {
               >
                 <div className="relative w-full aspect-square bg-zinc-100 overflow-hidden">
                   {option.image_url ? (
-                    <img
+                    <img loading="lazy"
                       src={option.image_url}
                       alt={option.text}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

@@ -55,6 +55,41 @@ export default function PollDetail() {
     };
 
     fetchAll();
+
+    const pollChannel = supabase
+      .channel(`poll:${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'polls', filter: `id=eq.${id}` },
+        (payload) => {
+          setPoll(payload.new);
+          setOptions(payload.new.options || []);
+          setVoteCount(
+            payload.new.vote_count || (payload.new.options || []).reduce((sum, o) => sum + (o.votes || 0), 0)
+          );
+          setLikes(payload.new.likes || 0);
+        }
+      )
+      .subscribe();
+
+    const commentsChannel = supabase
+      .channel(`comments:${id}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'comments', filter: `poll_id=eq.${id}` },
+        (payload) => {
+          setComments((prev) => {
+            if (prev.some((c) => c.id === payload.new.id)) return prev;
+            return [payload.new, ...prev];
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(pollChannel);
+      supabase.removeChannel(commentsChannel);
+    };
   }, [id, voteKey, likeKey]);
 
   const handleVote = async (optionId) => {
@@ -102,7 +137,7 @@ export default function PollDetail() {
       .single();
 
     if (!cErr && data) {
-      setComments((prev) => [data, ...prev]);
+      setComments((prev) => (prev.some((c) => c.id === data.id) ? prev : [data, ...prev]));
       setCommentText('');
     }
     setPostingComment(false);
@@ -159,7 +194,6 @@ export default function PollDetail() {
   return (
     <Layout>
       <div className="max-w-2xl mx-auto p-4 space-y-6">
-        {/* Top Nav & Actions */}
         <div className="flex justify-between items-center">
           <button onClick={() => navigate('/')} className="text-[#E14D2A] hover:text-[#d04526] font-medium text-sm">
             ← Back to feed
@@ -180,7 +214,6 @@ export default function PollDetail() {
           </div>
         </div>
 
-        {/* Meta & Question */}
         <div>
           <div className="flex items-center gap-2 mb-2">
             <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E14D2A]/10 text-[#E14D2A]">
@@ -196,12 +229,10 @@ export default function PollDetail() {
           <h1 className="text-2xl font-bold text-zinc-900">{poll.question}</h1>
         </div>
 
-        {/* Legacy single image */}
         {poll.image_url && !hasOptionImages && (
-          <img src={poll.image_url} alt="Poll" className="w-full max-h-96 object-cover rounded-2xl border border-zinc-200" />
+          <img loading="lazy" src={poll.image_url} alt="Poll" className="w-full max-h-96 object-cover rounded-2xl border border-zinc-200" />
         )}
 
-        {/* Options Grid / List */}
         {hasOptionImages ? (
           <div className={`grid gap-3 ${options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
             {options.map((option) => {
@@ -219,7 +250,7 @@ export default function PollDetail() {
                 >
                   <div className="relative w-full aspect-square bg-zinc-100 overflow-hidden">
                     {option.image_url ? (
-                      <img src={option.image_url} alt={option.text} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      <img loading="lazy" src={option.image_url} alt={option.text} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-zinc-400 text-xs">No image</div>
                     )}
@@ -283,7 +314,6 @@ export default function PollDetail() {
           </div>
         )}
 
-        {/* Stats & Engagement */}
         <div className="flex items-center justify-between text-sm text-zinc-500 border-y border-zinc-200 py-3">
           <div className="flex items-center gap-4">
             <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" />{voteCount} votes</span>
@@ -314,7 +344,6 @@ export default function PollDetail() {
           </button>
         </div>
 
-        {/* Comments Section */}
         <div className="bg-white rounded-2xl border border-zinc-200 p-4 space-y-4">
           <h2 className="font-bold text-zinc-900">Comments ({comments.length})</h2>
 

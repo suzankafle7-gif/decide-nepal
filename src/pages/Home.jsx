@@ -33,6 +33,40 @@ export default function Home() {
 
   useEffect(() => {
     fetchPolls();
+
+    const channel = supabase
+      .channel('public:polls')
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'polls' },
+        (payload) => {
+          setPolls((prev) => {
+            if (prev.some((p) => p.id === payload.new.id)) return prev;
+            return [payload.new, ...prev];
+          });
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'polls' },
+        (payload) => {
+          setPolls((prev) =>
+            prev.map((p) => (p.id === payload.new.id ? payload.new : p))
+          );
+        }
+      )
+      .on(
+        'postgres_changes',
+        { event: 'DELETE', schema: 'public', table: 'polls' },
+        (payload) => {
+          setPolls((prev) => prev.filter((p) => p.id !== payload.old.id));
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const handleDeletePoll = (deletedId) => {
@@ -70,7 +104,6 @@ export default function Home() {
   return (
     <Layout>
       <div className="max-w-3xl mx-auto p-4 space-y-5">
-        {/* Top Controls */}
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
@@ -107,7 +140,6 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Category Pills */}
         <div className="flex gap-2 overflow-x-auto pb-1">
           {CATEGORIES.map((cat) => (
             <button
@@ -124,14 +156,12 @@ export default function Home() {
           ))}
         </div>
 
-        {/* Error State */}
         {error && (
           <div className="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
             Failed to load polls: {error}
           </div>
         )}
 
-        {/* Loading Skeletons */}
         {loading ? (
           <div className="space-y-4">
             {[1, 2].map((n) => (
