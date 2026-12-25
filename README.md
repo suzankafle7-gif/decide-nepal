@@ -9,6 +9,7 @@ A community polling platform for Nepal where users can create polls, vote on top
 - View poll results and breakdowns
 - Filter polls by category and city
 - Responsive design for all devices
+- Image support for polls
 
 ## Image Upload Feature
 
@@ -67,7 +68,7 @@ VITE_API_BASE_URL=http://localhost:3000/api
 To set up the required database tables in Supabase:
 
 1. Create a `polls` table with columns:
-   - id (UUID)
+   - id (UUID) - Primary key
    - question (text)
    - category (text)
    - city (text)
@@ -78,7 +79,7 @@ To set up the required database tables in Supabase:
    - expires_at (timestamp)
 
 2. Create a `votes` table with columns:
-   - id (UUID)
+   - id (UUID) - Primary key
    - poll_id (uuid)
    - option_id (uuid)
    - user_id (uuid)
@@ -97,6 +98,16 @@ src/
 ├── styles/         # Global styles
 └── App.jsx         # Main application component
 ```
+
+## Supabase Integration
+
+This project integrates with Supabase for all database operations:
+
+- **Polls**: Stored in the `polls` table
+- **Images**: Uploaded to Supabase Storage and URLs stored in the database
+- **Error Handling**: Comprehensive error handling for all Supabase operations
+
+For more information about Supabase integration, see [SUPABASE_INTEGRATION.md](SUPABASE_INTEGRATION.md).
 
 ## License
 

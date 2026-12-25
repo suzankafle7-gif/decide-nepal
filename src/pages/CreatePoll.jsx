@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { ImageUploader } from '../components/ImageUploader';
+import { supabase } from '../lib/supabaseClient';
 
 export default function CreatePoll() {
   const navigate = useNavigate();
@@ -12,6 +13,7 @@ export default function CreatePoll() {
   const [expiry, setExpiry] = useState('');
   const [imageUrl, setImageUrl] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState(null);
 
   const categories = ['Fashion', 'Food & Hangouts', 'Tech', 'College/Career', 'Everyday'];
 
@@ -36,17 +38,38 @@ export default function CreatePoll() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
+    setError(null);
 
     try {
-      // Simulate API call with image URL if provided
-      setTimeout(() => {
-        setIsSubmitting(false);
-        navigate('/');
-      }, 1000);
-    } catch (error) {
-      console.error('Error creating poll:', error);
+      // Prepare poll data
+      const pollData = {
+        question,
+        category,
+        city: city || null,
+        options: options.map((option, index) => ({
+          id: `option-${index}`,
+          text: option,
+          votes: 0
+        })),
+        vote_count: 0,
+        image_url: imageUrl || null,
+        created_at: new Date().toISOString(),
+        expires_at: expiry ? new Date(expiry).toISOString() : null
+      };
+
+      // Upload to Supabase
+      const { data, error } = await supabase.from('polls').insert([pollData]).select();
+
+      if (error) {
+        throw new Error(`Failed to create poll: ${error.message}`);
+      }
+
+      // Navigate back to home page on success
+      navigate('/');
+    } catch (err) {
+      console.error('Error creating poll:', err);
+      setError(err.message);
       setIsSubmitting(false);
-      alert('Failed to create poll: ' + error.message);
     }
   };
 
@@ -63,6 +86,12 @@ export default function CreatePoll() {
             </button>
             <h1 className="text-2xl font-bold text-zinc-900">Create Poll</h1>
           </div>
+
+          {error && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg">
+              {error}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>

@@ -1,39 +1,50 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Share2, Flag, Heart, MessageCircle } from 'lucide-react';
+import { Share2, Flag, Heart, MessageCircle, MapPin, Users, Calendar } from 'lucide-react';
 import VoteBreakdown from '../components/VoteBreakdown';
 import ShareModal from '../components/ShareModal';
 import ReportModal from '../components/ReportModal';
 import Layout from '../components/Layout';
+import { supabase } from '../lib/supabaseClient';
 
 export default function PollDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [poll, setPoll] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
   const [userVote, setUserVote] = useState(null);
   const [isVoting, setIsVoting] = useState(false);
 
-  // Mock data for the poll detail
   useEffect(() => {
-    // In a real app, this would fetch from the backend
-    const mockPoll = {
-      id: 1,
-      question: "Which outfit is best for Dashain celebration?",
-      category: "Fashion",
-      city: "Kathmandu",
-      image_url: "https://example.com/poll-image.jpg", // Added image URL for demo
-      options: [
-        { id: 1, text: "Traditional Dhoti and Kurta", votes: 45 },
-        { id: 2, text: "Modern Designer Dress", votes: 32 }
-      ],
-      voteCount: 77,
-      createdAt: new Date().toISOString(),
-      expiresAt: null
+    const fetchPoll = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('polls')
+          .select('*')
+          .eq('id', id)
+          .single();
+
+        if (error) {
+          throw new Error(`Failed to fetch poll: ${error.message}`);
+        }
+
+        if (!data) {
+          throw new Error('Poll not found');
+        }
+
+        setPoll(data);
+        setLoading(false);
+      } catch (err) {
+        console.error('Error fetching poll:', err);
+        setError(err.message);
+        setLoading(false);
+      }
     };
 
-    setPoll(mockPoll);
+    fetchPoll();
   }, [id]);
 
   const handleVote = (optionId) => {
@@ -51,18 +62,64 @@ export default function PollDetail() {
 
   const totalVotes = poll?.voteCount || (poll?.options?.reduce((sum, option) => sum + (option.votes || 0), 0) || 0);
 
+  if (loading) {
+    return (
+      <Layout>
+        <div className="flex-1">
+          <div className="p-4">
+            <div className="animate-pulse">
+              <div className="h-6 bg-zinc-200 rounded w-1/3 mb-4"></div>
+              <div className="h-4 bg-zinc-200 rounded w-full mb-2"></div>
+              <div className="h-4 bg-zinc-200 rounded w-5/6 mb-2"></div>
+              <div className="h-4 bg-zinc-200 rounded w-4/6 mb-6"></div>
+              <div className="space-y-3">
+                <div className="h-16 bg-zinc-200 rounded"></div>
+                <div className="h-16 bg-zinc-200 rounded"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
+  if (error) {
+    return (
+      <Layout>
+        <div className="flex-1">
+          <div className="p-4">
+            <button
+              onClick={() => navigate(-1)}
+              className="text-[#E14D2A] hover:text-[#d04526] mb-4 flex items-center"
+            >
+              ← Back to feed
+            </button>
+
+            <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-lg">
+              Failed to load poll: {error}
+            </div>
+          </div>
+        </div>
+      </Layout>
+    );
+  }
+
   if (!poll) {
     return (
       <Layout>
-        <div className="p-4">
-          <div className="animate-pulse">
-            <div className="h-6 bg-zinc-200 rounded w-1/3 mb-4"></div>
-            <div className="h-4 bg-zinc-200 rounded w-full mb-2"></div>
-            <div className="h-4 bg-zinc-200 rounded w-5/6 mb-2"></div>
-            <div className="h-4 bg-zinc-200 rounded w-4/6 mb-6"></div>
-            <div className="space-y-3">
-              <div className="h-16 bg-zinc-200 rounded"></div>
-              <div className="h-16 bg-zinc-200 rounded"></div>
+        <div className="flex-1">
+          <div className="p-4">
+            <button
+              onClick={() => navigate(-1)}
+              className="text-[#E14D2A] hover:text-[#d04526] mb-4 flex items-center"
+            >
+              ← Back to feed
+            </button>
+
+            <div className="bg-white rounded-xl shadow-md overflow-hidden p-6">
+              <div className="text-center py-8">
+                <h2 className="text-xl font-semibold text-zinc-900">Poll not found</h2>
+              </div>
             </div>
           </div>
         </div>
