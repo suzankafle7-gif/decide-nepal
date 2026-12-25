@@ -1,15 +1,28 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Users, Home, PlusCircle, Info } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, Users, Home, PlusCircle, Info, User, LogOut } from 'lucide-react';
 import { useState } from 'react';
+import { useAuth } from '../context/AuthContext';
 
 export default function Layout({ children }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+    } finally {
+      setIsMobileMenuOpen(false);
+      navigate('/login');
+    }
+  };
 
   // Navigation items for desktop and mobile
   const navItems = [
     { path: '/', label: 'Feed', icon: Home },
     { path: '/create', label: 'Ask', icon: PlusCircle },
+    { path: '/profile', label: 'Profile', icon: User },
     { path: '/about', label: 'About', icon: Info }
   ];
 
@@ -47,13 +60,23 @@ export default function Layout({ children }) {
               </ul>
             </nav>
 
-            <div className="mt-auto">
+            <div className="mt-auto space-y-3">
               <Link
                 to="/create"
                 className="w-full bg-[#E14D2A] hover:bg-[#d04526] text-white px-4 py-3 rounded-lg transition-colors font-medium text-center block"
               >
                 Ask a Question
               </Link>
+
+              {user && (
+                <button
+                  onClick={handleSignOut}
+                  className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition-colors text-sm font-medium"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Sign Out</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -124,6 +147,29 @@ export default function Layout({ children }) {
             </button>
           </div>
 
+          {/* Mobile Menu Drawer */}
+          {isMobileMenuOpen && (
+            <div className="mt-3 pt-3 border-t border-zinc-200/70 space-y-2">
+              <Link
+                to="/profile"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+              >
+                <User className="h-4 w-4" />
+                <span>Profile</span>
+              </Link>
+              {user && (
+                <button
+                  onClick={handleSignOut}
+                  className="w-full flex items-center space-x-2 px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span>Sign Out</span>
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Category Pills */}
           <div className="mt-3 flex space-x-2 overflow-x-auto pb-1">
             {['All', 'Fashion', 'Food & Hangouts', 'Tech', 'College/Career', 'Everyday'].map((category) => (
@@ -153,7 +199,7 @@ export default function Layout({ children }) {
               <Link
                 key={item.path}
                 to={item.path}
-                className={`flex flex-col items-center space-y-1 px-4 py-2 rounded-lg transition-colors ${
+                className={`flex flex-col items-center space-y-1 px-3 py-2 rounded-lg transition-colors ${
                   location.pathname === item.path
                     ? 'text-[#E14D2A]'
                     : 'text-zinc-600'
