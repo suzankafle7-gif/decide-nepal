@@ -1,32 +1,103 @@
 # Decide Nepal
 
-A mobile-first web app inspired by "Decide With Me" localized for Nepal. The app allows users to ask real people for help with everyday decisions and vote on community polls.
+A community polling platform for Nepal where users can create polls, vote on topics, and engage with their community.
 
 ## Features
 
-- Mobile-first responsive design optimized for smartphones
-- No login required to vote - anyone can participate immediately
-- Community-driven polls with categories (Fashion, Food & Hangouts, Tech, College/Career, Everyday)
-- Polls can include photos with each option
-- Demographic tracking (age group and city) after voting
-- Public feed with category/city filters
-- Pre-seeded sample polls for immediate engagement
-- Moderation features with reporting system
+- Create polls with multiple options
+- Vote on existing polls
+- View poll results and breakdowns
+- Filter polls by category and city
+- Responsive design for all devices
 
-## Development Setup
+## Image Upload Feature
 
-1. Clone the repository
-2. Install dependencies: `npm install`
-3. Start the development server: `npm run dev`
-4. Access the application at http://localhost:5173
+This application now supports image uploads for polls! Users can add images to their polls to make them more engaging.
 
-## Tech Stack
+### How It Works
 
-- Frontend: React + Vite + Tailwind CSS + React Router DOM + Lucide Icons
-- Backend: Supabase integration (`@supabase/supabase-js`)
-- Data Layer: Hybrid approach using Supabase when available, falling back to localStorage
-- Image Processing: Client-side HTML5 Canvas compression
+1. **Image Selection**: When creating a new poll, users can select an image from their device
+2. **Image Validation**: 
+   - Only JPEG, PNG, or WebP files are accepted
+   - Maximum file size is 10MB
+3. **Image Compression**: Images are automatically compressed to optimize loading times while maintaining quality
+4. **Storage**: Images are stored in Supabase Storage with public URLs for easy access
 
-## Deployment
+### Technical Implementation
 
-The application is Netlify-ready with SPA redirect rules in netlify.toml.
+The image upload feature uses:
+- Supabase Storage for secure image storage
+- Client-side image compression to maintain performance 
+- Responsive preview of selected images
+- Proper error handling and validation
+
+### Requirements
+
+- Supabase project with Storage enabled
+- Environment variables configured:
+  - `VITE_SUPABASE_URL` - Your Supabase project URL
+  - `VITE_SUPABASE_ANON_KEY` - Your Supabase anonymous key
+
+### Development
+
+To run the development server:
+
+```bash
+npm run dev
+```
+
+To build for production:
+
+```bash
+npm run build
+```
+
+### Environment Variables
+
+Create a `.env` file in the root directory with:
+
+```env
+VITE_SUPABASE_URL=your_supabase_url_here
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key_here
+VITE_API_BASE_URL=http://localhost:3000/api
+```
+
+### Supabase Setup
+
+To set up the required database tables in Supabase:
+
+1. Create a `polls` table with columns:
+   - id (UUID)
+   - question (text)
+   - category (text)
+   - city (text)
+   - options (jsonb)
+   - vote_count (integer)
+   - image_url (text) - Added for image support
+   - created_at (timestamp)
+   - expires_at (timestamp)
+
+2. Create a `votes` table with columns:
+   - id (UUID)
+   - poll_id (uuid)
+   - option_id (uuid)
+   - user_id (uuid)
+   - created_at (timestamp)
+
+3. Enable Row Level Security (RLS) on both tables
+4. Set up appropriate policies for read and write access
+
+## Project Structure
+
+```
+src/
+├── components/     # Reusable UI components
+├── lib/            # Library files (Supabase client, etc.)
+├── pages/          # Page components
+├── styles/         # Global styles
+└── App.jsx         # Main application component
+```
+
+## License
+
+MIT

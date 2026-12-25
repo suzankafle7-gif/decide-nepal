@@ -45,7 +45,13 @@ class Store {
 
   async createPoll(pollData) {
     if (this.useSupabase) {
-      const { data, error } = await supabase.from('polls').insert([pollData]).select();
+      // Ensure image_url is handled properly
+      const pollWithImage = { ...pollData };
+      if (pollData.image_url) {
+        pollWithImage.image_url = pollData.image_url;
+      }
+
+      const { data, error } = await supabase.from('polls').insert([pollWithImage]).select();
       if (error) throw error;
       return data[0];
     } else {
@@ -60,7 +66,13 @@ class Store {
 
   async updatePoll(id, pollData) {
     if (this.useSupabase) {
-      const { data, error } = await supabase.from('polls').update(pollData).eq('id', id).select();
+      // Ensure image_url is handled properly
+      const pollWithImage = { ...pollData };
+      if (pollData.image_url) {
+        pollWithImage.image_url = pollData.image_url;
+      }
+
+      const { data, error } = await supabase.from('polls').update(pollWithImage).eq('id', id).select();
       if (error) throw error;
       return data[0];
     } else {

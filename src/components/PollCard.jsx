@@ -57,6 +57,17 @@ export default function PollCard({ poll }) {
         {poll.question}
       </h3>
 
+      {/* Image if exists */}
+      {poll.image_url && (
+        <div className="mb-4">
+          <img
+            src={poll.image_url}
+            alt="Poll related"
+            className="rounded-xl object-cover w-full max-h-96"
+          />
+        </div>
+      )}
+
       {/* Voting Buttons */}
       <div className="space-y-3 mb-4">
         {poll.options.map((option) => {

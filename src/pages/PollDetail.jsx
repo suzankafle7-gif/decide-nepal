@@ -23,6 +23,7 @@ export default function PollDetail() {
       question: "Which outfit is best for Dashain celebration?",
       category: "Fashion",
       city: "Kathmandu",
+      image_url: "https://example.com/poll-image.jpg", // Added image URL for demo
       options: [
         { id: 1, text: "Traditional Dhoti and Kurta", votes: 45 },
         { id: 2, text: "Modern Designer Dress", votes: 32 }
@@ -106,6 +107,17 @@ export default function PollDetail() {
 
             <h1 className="text-xl font-bold text-zinc-900 mb-4">{poll.question}</h1>
           </div>
+
+          {/* Image if exists */}
+          {poll.image_url && (
+            <div className="mb-6">
+              <img
+                src={poll.image_url}
+                alt="Poll related"
+                className="rounded-xl object-cover w-full max-h-96"
+              />
+            </div>
+          )}
 
           {/* Vote Breakdown */}
           <div className="mb-6">

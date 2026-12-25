@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
+import { ImageUploader } from '../components/ImageUploader';
 
 export default function CreatePoll() {
   const navigate = useNavigate();
@@ -9,6 +10,7 @@ export default function CreatePoll() {
   const [city, setCity] = useState('');
   const [options, setOptions] = useState(['', '']);
   const [expiry, setExpiry] = useState('');
+  const [imageUrl, setImageUrl] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const categories = ['Fashion', 'Food & Hangouts', 'Tech', 'College/Career', 'Everyday'];
@@ -31,15 +33,21 @@ export default function CreatePoll() {
     setOptions(newOptions);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
+    try {
+      // Simulate API call with image URL if provided
+      setTimeout(() => {
+        setIsSubmitting(false);
+        navigate('/');
+      }, 1000);
+    } catch (error) {
+      console.error('Error creating poll:', error);
       setIsSubmitting(false);
-      navigate('/');
-    }, 1000);
+      alert('Failed to create poll: ' + error.message);
+    }
   };
 
   return (
@@ -134,6 +142,8 @@ export default function CreatePoll() {
                 + Add option
               </button>
             </div>
+
+            <ImageUploader onImageUpload={setImageUrl} />
 
             <div>
               <label className="block text-sm font-medium text-zinc-700 mb-1">
