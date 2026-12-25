@@ -2,46 +2,9 @@ import { useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 
 export function ImageUploader({ onImageUpload, initialImage = null }) {
-  const [imageFile, setImageFile] = useState(initialImage);
-  const [imagePreview, setImagePreview] = useState(null);
+  const [imagePreview, setImagePreview] = useState(initialImage);
   const [isUploading, setIsUploading] = useState(false);
-
-  const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    // Validate file type
-    if (!file.type.match('image/(jpeg|png|webp)')) {
-      alert('Please upload a JPEG, PNG, or WebP image file.');
-      return;
-    }
-
-    // Validate file size (limit to 10MB)
-    if (file.size > 10 * 1024 * 1024) {
-      alert('Image file size must be less than 10MB.');
-      return;
-    }
-
-    setImageFile(file);
-
-    // Create preview
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const removeImage = () => {
-    setImageFile(null);
-    setImagePreview(null);
-    onImageUpload(null);
-    // Reset file input
-    const fileInput = document.getElementById('image-upload');
-    if (fileInput) {
-      fileInput.value = '';
-    }
-  };
+  const [uploadError, setUploadError] = useState(null);
 
   const compressImage = async (file) => {
     return new Promise((resolve) => {
@@ -50,7 +13,6 @@ export function ImageUploader({ onImageUpload, initialImage = null }) {
       const img = new Image();
 
       img.onload = () => {
-        // Calculate new dimensions maintaining aspect ratio
         let width = img.width;
         let height = img.height;
 
@@ -61,11 +23,7 @@ export function ImageUploader({ onImageUpload, initialImage = null }) {
 
         canvas.width = width;
         canvas.height = height;
-
-        // Draw image with compression
         ctx.drawImage(img, 0, 0, width, height);
-
-        // Convert to compressed JPEG (80% quality)
         canvas.toBlob(resolve, 'image/jpeg', 0.8);
       };
 
@@ -73,47 +31,63 @@ export function ImageUploader({ onImageUpload, initialImage = null }) {
     });
   };
 
-  const uploadImage = async () => {
-    if (!imageFile) return;
+  const handleImageUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    if (!file.type.match('image/(jpeg|png|webp)')) {
+      setUploadError('Please upload a JPEG, PNG, or WebP image file.');
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadError('Image file size must be less than 10MB.');
+      return;
+    }
+
+    setUploadError(null);
+    setImagePreview(URL.createObjectURL(file));
 
     try {
       setIsUploading(true);
 
-      // Compress the image before upload
-      const compressedBlob = await compressImage(imageFile);
+      const compressedBlob = await compressImage(file);
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const fileName = `poll-${Date.now()}-${safeName}.jpg`;
 
-      // Generate unique filename
-      const timestamp = Date.now();
-      const fileName = `poll-${timestamp}-${imageFile.name}`;
-
-      // Upload to Supabase Storage
       const { data, error } = await supabase.storage
         .from('poll-images')
         .upload(fileName, compressedBlob, {
+          contentType: 'image/jpeg',
           cacheControl: '3600',
           upsert: false
         });
 
       if (error) {
-        throw new Error(`Image upload failed: ${error.message}`);
+        throw new Error(error.message);
       }
 
-      // Get public URL
-      const { data: publicUrlData, error: urlError } = supabase.storage
+      const { data: publicUrlData } = supabase.storage
         .from('poll-images')
-        .getPublicUrl(data.key);
-
-      if (urlError) {
-        throw new Error(`Failed to get public URL: ${urlError.message}`);
-      }
+        .getPublicUrl(data.path);
 
       onImageUpload(publicUrlData.publicUrl);
-      return publicUrlData.publicUrl;
     } catch (error) {
       console.error('Error uploading image:', error);
-      alert('Failed to upload image: ' + error.message);
+      setUploadError(`Failed to upload image: ${error.message}`);
+      onImageUpload(null);
     } finally {
       setIsUploading(false);
+    }
+  };
+
+  const removeImage = () => {
+    setImagePreview(null);
+    setUploadError(null);
+    onImageUpload(null);
+    const fileInput = document.getElementById('image-upload');
+    if (fileInput) {
+      fileInput.value = '';
     }
   };
 
@@ -129,24 +103,35 @@ export function ImageUploader({ onImageUpload, initialImage = null }) {
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={handleImageUpload}
+          disabled={isUploading}
           className="hidden"
         />
-        <label htmlFor="image-upload" className="cursor-pointer inline-flex items-center px-4 py-2 bg-white border border-zinc-300 rounded-lg text-sm font-medium text-zinc-700 hover:bg-zinc-50 focus:outline-none focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent">
-          <span>Choose Image</span>
+        <label
+          htmlFor="image-upload"
+          className="cursor-pointer inline-flex items-center px-4 py-2 bg-white border border-zinc-300 rounded-lg text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+        >
+          <span>{isUploading ? 'Uploading...' : 'Choose Image'}</span>
         </label>
         <p className="mt-1 text-xs text-zinc-500">JPEG, PNG, or WebP (max 10MB)</p>
       </div>
+
+      {uploadError && (
+        <div className="mb-2 p-2 bg-red-50 border border-red-200 text-red-700 text-xs rounded-lg">
+          {uploadError}
+        </div>
+      )}
 
       {imagePreview && (
         <div className="mt-2 relative">
           <img
             src={imagePreview}
             alt="Preview"
-            className="rounded-lg object-cover w-full max-h-64 border border-zinc-200"
+            className={`rounded-lg object-cover w-full max-h-64 border border-zinc-200 ${isUploading ? 'opacity-60' : ''}`}
           />
           <button
             type="button"
             onClick={removeImage}
+            disabled={isUploading}
             className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors"
             aria-label="Remove image"
           >
