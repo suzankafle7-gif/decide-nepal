@@ -1,5 +1,6 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
 import Home from './pages/Home';
 import CreatePoll from './pages/CreatePoll';
 import EditPoll from './pages/EditPoll';
@@ -12,13 +13,16 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/create" element={<CreatePoll />} />
-          <Route path="/edit/:id" element={<EditPoll />} />
-          <Route path="/poll/:id" element={<PollDetail />} />
           <Route path="/login" element={<AuthPage defaultMode="login" />} />
           <Route path="/signup" element={<AuthPage defaultMode="signup" />} />
-          <Route path="/profile" element={<Profile />} />
+
+          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          <Route path="/create" element={<ProtectedRoute><CreatePoll /></ProtectedRoute>} />
+          <Route path="/edit/:id" element={<ProtectedRoute><EditPoll /></ProtectedRoute>} />
+          <Route path="/poll/:id" element={<ProtectedRoute><PollDetail /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
