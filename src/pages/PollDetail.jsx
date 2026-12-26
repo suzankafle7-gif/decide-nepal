@@ -11,6 +11,8 @@ import {
   Check,
   Send,
   Flag,
+  Pencil,
+  Lock,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import { supabase } from '../lib/supabaseClient';
@@ -32,6 +34,7 @@ export default function PollDetail() {
   const [shareCount, setShareCount] = useState(0);
   const [reported, setReported] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const [closingPoll, setClosingPoll] = useState(false);
 
   const [selectedOption, setSelectedOption] = useState(null);
   const [voteCount, setVoteCount] = useState(0);
@@ -150,6 +153,7 @@ export default function PollDetail() {
   };
 
   const isClosed = Boolean(poll?.is_expired || poll?.is_closed);
+  const isOwner = Boolean(user && poll && user.id === poll.user_id);
   const options = Array.isArray(poll?.options) ? poll.options : [];
   const showResults = selectedOption !== null || isClosed;
 
@@ -289,8 +293,28 @@ export default function PollDetail() {
     if (!error) setShareCount((c) => c + 1);
   };
 
+  const handleClosePoll = async () => {
+    if (!isOwner || isClosed || closingPoll) return;
+    if (!window.confirm('Close this poll? No one will be able to vote after closing.')) return;
+
+    setClosingPoll(true);
+    setVoteError('');
+
+    const { error } = await supabase
+      .from('polls')
+      .update({ is_closed: true })
+      .eq('id', poll.id);
+
+    if (error) {
+      setVoteError('Could not close poll. Please try again.');
+    } else {
+      setPoll((prev) => (prev ? { ...prev, is_closed: true } : prev));
+    }
+    setClosingPoll(false);
+  };
+
   const handleDeletePoll = async () => {
-    if (!poll || !user || user.id !== poll.user_id) return;
+    if (!isOwner) return;
     if (!window.confirm('Delete this poll?')) return;
 
     const { error } = await supabase.from('polls').delete().eq('id', poll.id);
@@ -342,15 +366,40 @@ export default function PollDetail() {
     <Layout>
       <div className="min-h-screen bg-white">
         {/* Sticky top header */}
-        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center gap-3">
-          <Link
-            to="/"
-            className="p-1.5 -ml-1.5 rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
-            aria-label="Back to feed"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <h1 className="text-[17px] font-bold text-zinc-900">Poll</h1>
+        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              className="p-1.5 -ml-1.5 rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+              aria-label="Back to feed"
+            >
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+            <h1 className="text-[17px] font-bold text-zinc-900">Poll</h1>
+          </div>
+
+          {isOwner && (
+            <div className="flex items-center gap-2">
+              <Link
+                to={`/edit/${poll.id}`}
+                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:text-zinc-950 px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 transition-colors"
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                <span>Edit</span>
+              </Link>
+              {!isClosed && (
+                <button
+                  type="button"
+                  onClick={handleClosePoll}
+                  disabled={closingPoll}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:text-amber-800 px-2.5 py-1 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 transition-colors"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>{closingPoll ? 'Closing...' : 'Close'}</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {loading ? (
@@ -531,7 +580,7 @@ export default function PollDetail() {
                     <Bookmark className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} />
                   </button>
 
-                  {user && user.id === poll.user_id && (
+                  {isOwner && (
                     <button
                       type="button"
                       onClick={handleDeletePoll}
