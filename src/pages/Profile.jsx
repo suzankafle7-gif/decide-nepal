@@ -361,18 +361,43 @@ export default function Profile() {
               {activeTab === 'saved' && 'You haven’t saved any polls yet.'}
             </div>
           ) : (
-            <div className="space-y-4">
-              {currentList.map((poll) => (
-                <PollCard
-                  key={poll.id}
-                  poll={poll}
-                  onDelete={(deletedId) => {
-                    setMyPolls((prev) => prev.filter((p) => p.id !== deletedId));
-                    setVotedPolls((prev) => prev.filter((p) => p.id !== deletedId));
-                    setSavedPolls((prev) => prev.filter((p) => p.id !== deletedId));
-                  }}
-                />
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {currentList.map((poll) => {
+                const isClosed = poll.is_expired || poll.is_closed;
+                return (
+                  <Link
+                    key={poll.id}
+                    to={`/poll/${poll.id}`}
+                    className="bg-white rounded-2xl border border-zinc-200/80 p-4 hover:border-[#0f294a]/30 hover:shadow-sm transition-all flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0f294a]/10 text-[#0f294a] truncate">
+                          {poll.category || 'General'}
+                        </span>
+                        <span
+                          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                            isClosed
+                              ? 'bg-zinc-100 text-zinc-500'
+                              : 'bg-emerald-50 text-emerald-700'
+                          }`}
+                        >
+                          {isClosed ? 'Closed' : 'Active'}
+                        </span>
+                      </div>
+                      <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2">
+                        {poll.question}
+                      </h3>
+                    </div>
+                    <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
+                      <span>{poll.city || 'Nepal'}</span>
+                      <span className="font-medium text-zinc-700">
+                        {poll.vote_count || 0} votes
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </section>
