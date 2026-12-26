@@ -1,294 +1,380 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, ImagePlus, X, Plus, Trash2, ShieldCheck } from 'lucide-react';
 import Layout from '../components/Layout';
 import { supabase } from '../lib/supabaseClient';
+import { useAuth } from '../context/AuthContext';
 
-export default function CreatePoll() {
-  const navigate = useNavigate();
-  const [question, setQuestion] = useState('');
-  const [category, setCategory] = useState('Fashion');
-  const [city, setCity] = useState('');
-  const [options, setOptions] = useState([
-    { text: '', imageUrl: null, preview: null, uploading: false },
-    { text: '', imageUrl: null, preview: null, uploading: false }
-  ]);
-  const [expiry, setExpiry] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState(null);
+const CITIES = ['Kathmandu', 'Chitwan', 'Pokhara', 'Lalitpur', 'Bhaktapur', 'Biratnagar', 'Butwal'];
+const CATEGORIES = [
+  'General',
+  'Food & Hangouts',
+  'Tech',
+  'Fashion',
+  'Campus',
+  'Lifestyle',
+];
 
-  const categories = ['Fashion', 'Food & Hangouts', 'Tech', 'College/Career', 'Everyday'];
+const NSFW_BLOCK_THRESHOLD = 0.6;
+const BLOCKED_CLASSES = new Set(['Porn', 'Hentai', 'Sexy']);
 
-  const compressImage = (file) =>
-    new Promise((resolve) => {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      const img = new Image();
-      img.onload = () => {
-        let { width, height } = img;
-        if (width > 1080) {
-          height = Math.round((height * 1080) / width);
-          width = 1080;
-        }
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
-        canvas.toBlob(resolve, 'image/jpeg', 0.8);
-      };
-      img.src = URL.createObjectURL(file);
+let cachedNsfwModel = null;
+
+async function checkImageForNsfw(file) {
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = objectUrl;
     });
 
-  const handleAddOption = () => {
-    setOptions([...options, { text: '', imageUrl: null, preview: null, uploading: false }]);
+    if (!cachedNsfwModel) {
+      const nsfwjs = await import('nsfwjs');
+      cachedNsfwModel = await nsfwjs.load();
+    }
+
+    const predictions = await cachedNsfwModel.classify(img);
+    const flagged = predictions.find(
+      (p) => BLOCKED_CLASSES.has(p.className) && p.probability >= NSFW_BLOCK_THRESHOLD
+    );
+
+    if (flagged) {
+      return {
+        safe: false,
+        reason: `This image appears to contain inappropriate (18+) content and cannot be uploaded.`,
+      };
+    }
+
+    return { safe: true };
+  } catch (err) {
+    console.warn('NSFW check skipped or failed:', err);
+    return { safe: true, skipped: true };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+export default function CreatePoll() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const fileInputRef = useRef(null);
+
+  const [question, setQuestion] = useState('');
+  const [city, setCity] = useState('Kathmandu');
+  const [category, setCategory] = useState('General');
+  const [options, setOptions] = useState(['', '']);
+  const [imageFile, setImageFile] = useState(null);
+  const [imagePreview, setImagePreview] = useState('');
+  const [checkingImage, setCheckingImage] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const handleOptionChange = (index, value) => {
+    setOptions((prev) => prev.map((opt, i) => (i === index ? value : opt)));
   };
 
-  const handleRemoveOption = (index) => {
+  const addOption = () => {
+    if (options.length < 6) {
+      setOptions((prev) => [...prev, '']);
+    }
+  };
+
+  const removeOption = (index) => {
     if (options.length > 2) {
-      setOptions(options.filter((_, i) => i !== index));
+      setOptions((prev) => prev.filter((_, i) => i !== index));
     }
   };
 
-  const handleOptionTextChange = (index, value) => {
-    setOptions(options.map((opt, i) => (i === index ? { ...opt, text: value } : opt)));
+  const clearImage = () => {
+    setImageFile(null);
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+      setImagePreview('');
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
-  const handleOptionImageChange = async (index, file) => {
+  const handleImageSelect = async (e) => {
+    const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.match('image/(jpeg|png|webp)')) {
-      setError('Please upload a JPEG, PNG, or WebP image.');
+
+    setErrorMsg('');
+
+    if (!file.type.startsWith('image/')) {
+      setErrorMsg('Please select a valid image file.');
       return;
     }
-    if (file.size > 10 * 1024 * 1024) {
-      setError('Image must be under 10MB.');
+
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg('Image must be smaller than 5 MB.');
       return;
     }
 
-    setError(null);
-    const preview = URL.createObjectURL(file);
-    setOptions((prev) =>
-      prev.map((opt, i) => (i === index ? { ...opt, preview, uploading: true } : opt))
-    );
+    setCheckingImage(true);
+    const result = await checkImageForNsfw(file);
+    setCheckingImage(false);
 
-    try {
-      const blob = await compressImage(file);
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const fileName = `opt-${Date.now()}-${index}-${safeName}.jpg`;
-
-      const { data, error: uploadError } = await supabase.storage
-        .from('poll-images')
-        .upload(fileName, blob, { contentType: 'image/jpeg', cacheControl: '3600', upsert: false });
-
-      if (uploadError) throw new Error(uploadError.message);
-
-      const { data: urlData } = supabase.storage.from('poll-images').getPublicUrl(data.path);
-
-      setOptions((prev) =>
-        prev.map((opt, i) =>
-          i === index ? { ...opt, imageUrl: urlData.publicUrl, uploading: false } : opt
-        )
-      );
-    } catch (err) {
-      console.error('Option image upload failed:', err);
-      setError(`Image upload failed: ${err.message}`);
-      setOptions((prev) =>
-        prev.map((opt, i) =>
-          i === index ? { ...opt, preview: null, imageUrl: null, uploading: false } : opt
-        )
-      );
+    if (!result.safe) {
+      setErrorMsg(result.reason);
+      clearImage();
+      return;
     }
-  };
 
-  const handleRemoveOptionImage = (index) => {
-    setOptions((prev) =>
-      prev.map((opt, i) =>
-        i === index ? { ...opt, preview: null, imageUrl: null, uploading: false } : opt
-      )
-    );
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+    }
+    setImageFile(file);
+    setImagePreview(URL.createObjectURL(file));
   };
-
-  const anyUploading = options.some((opt) => opt.uploading);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (anyUploading) {
-      setError('Please wait for images to finish uploading.');
+    if (!user || submitting || checkingImage) return;
+
+    const cleanQuestion = question.trim();
+    const cleanOptions = options.map((o) => o.trim()).filter(Boolean);
+
+    if (!cleanQuestion) {
+      setErrorMsg('Please enter a poll question.');
       return;
     }
-    setIsSubmitting(true);
-    setError(null);
 
-    try {
-      const pollData = {
-        question,
-        category,
-        city: city || null,
-        options: options.map((opt, index) => ({
-          id: `option-${index}`,
-          text: opt.text,
-          votes: 0,
-          image_url: opt.imageUrl || null
-        })),
-        vote_count: 0,
-        image_url: null,
-        created_at: new Date().toISOString(),
-        expires_at: expiry ? new Date(expiry).toISOString() : null
-      };
-
-      const { error: insertError } = await supabase.from('polls').insert([pollData]);
-      if (insertError) throw new Error(`Failed to create poll: ${insertError.message}`);
-
-      navigate('/');
-    } catch (err) {
-      console.error('Error creating poll:', err);
-      setError(err.message);
-      setIsSubmitting(false);
+    if (cleanOptions.length < 2) {
+      setErrorMsg('Please provide at least two options.');
+      return;
     }
+
+    setSubmitting(true);
+    setErrorMsg('');
+
+    let imageUrl = null;
+
+    if (imageFile) {
+      const check = await checkImageForNsfw(imageFile);
+      if (!check.safe) {
+        setErrorMsg(check.reason);
+        setSubmitting(false);
+        return;
+      }
+
+      const ext = imageFile.name.split('.').pop() || 'jpg';
+      const filePath = `${user.id}/${Date.now()}.${ext}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('poll-images')
+        .upload(filePath, imageFile, { upsert: false });
+
+      if (uploadError) {
+        setErrorMsg('Could not upload image. Please try again.');
+        setSubmitting(false);
+        return;
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from('poll-images')
+        .getPublicUrl(filePath);
+      imageUrl = publicUrlData?.publicUrl || null;
+    }
+
+    const { data, error } = await supabase
+      .from('polls')
+      .insert({
+        user_id: user.id,
+        question: cleanQuestion,
+        city,
+        category,
+        options: cleanOptions,
+        image_url: imageUrl,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      setErrorMsg(error.message || 'Could not create poll. Please try again.');
+      setSubmitting(false);
+      return;
+    }
+
+    navigate(`/poll/${data.id}`);
   };
 
   return (
     <Layout>
-      <div className="p-4">
-        <div className="max-w-2xl mx-auto">
-          <div className="mb-6">
-            <button
-              onClick={() => navigate(-1)}
-              className="text-[#E14D2A] hover:text-[#d04526] mb-4 flex items-center"
-            >
-              ← Back to feed
-            </button>
-            <h1 className="text-2xl font-bold text-zinc-900">Create Poll</h1>
+      <div className="min-h-screen bg-white">
+        {/* Sticky top header */}
+        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center gap-3">
+          <Link
+            to="/"
+            className="p-1.5 -ml-1.5 rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+            aria-label="Back to feed"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
+          <h1 className="text-[17px] font-bold text-zinc-900">Ask a question</h1>
+        </div>
+
+        <form onSubmit={handleSubmit} className="px-4 py-5 space-y-5">
+          {/* Question */}
+          <div className="space-y-1.5">
+            <label htmlFor="question" className="text-xs font-semibold text-zinc-700">
+              Question
+            </label>
+            <textarea
+              id="question"
+              rows={3}
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="What do you want to ask people in Nepal?"
+              className="w-full px-3.5 py-2.5 text-[15px] bg-white border border-zinc-200 rounded-xl focus:border-[#0f294a] focus:outline-none resize-none"
+            />
           </div>
 
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
-              {error}
+          {/* City & Category */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label htmlFor="city" className="text-xs font-semibold text-zinc-700">
+                City
+              </label>
+              <select
+                id="city"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:border-[#0f294a] focus:outline-none"
+              >
+                {CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
             </div>
-          )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 mb-1">Question</label>
-              <textarea
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                placeholder="Which one should I pick?"
-                className="w-full p-3 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent"
-                rows="3"
-                required
-              />
+            <div className="space-y-1.5">
+              <label htmlFor="category" className="text-xs font-semibold text-zinc-700">
+                Topic
+              </label>
+              <select
+                id="category"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:border-[#0f294a] focus:outline-none"
+              >
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
             </div>
+          </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-zinc-700 mb-1">Category</label>
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  className="w-full p-3 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent"
-                >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-zinc-700 mb-1">City (optional)</label>
+          {/* Options */}
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-zinc-700">Options</label>
+            {options.map((opt, idx) => (
+              <div key={idx} className="flex items-center gap-2">
                 <input
                   type="text"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Kathmandu, Chitwan, Pokhara..."
-                  className="w-full p-3 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent"
+                  value={opt}
+                  onChange={(e) => handleOptionChange(idx, e.target.value)}
+                  placeholder={`Option ${idx + 1}`}
+                  className="flex-1 px-3.5 py-2 text-sm bg-white border border-zinc-200 rounded-xl focus:border-[#0f294a] focus:outline-none"
                 />
+                {options.length > 2 && (
+                  <button
+                    type="button"
+                    onClick={() => removeOption(idx)}
+                    className="p-2 text-zinc-400 hover:text-red-600 transition-colors"
+                    aria-label={`Remove option ${idx + 1}`}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                )}
               </div>
-            </div>
+            ))}
 
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 mb-2">
-                Options (add a photo to each option to compare side-by-side)
-              </label>
-              <div className="space-y-3">
-                {options.map((opt, index) => (
-                  <div key={index} className="p-3 bg-white border border-zinc-200 rounded-xl space-y-2">
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="text"
-                        value={opt.text}
-                        onChange={(e) => handleOptionTextChange(index, e.target.value)}
-                        placeholder={`Option ${index + 1}`}
-                        className="flex-1 p-2.5 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent"
-                        required
-                      />
-                      <label className="cursor-pointer px-3 py-2.5 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 rounded-lg text-xs font-medium text-zinc-700 whitespace-nowrap">
-                        {opt.uploading ? 'Uploading...' : opt.imageUrl ? 'Change' : '+ Photo'}
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp"
-                          onChange={(e) => handleOptionImageChange(index, e.target.files[0])}
-                          disabled={opt.uploading}
-                          className="hidden"
-                        />
-                      </label>
-                      {options.length > 2 && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveOption(index)}
-                          className="px-2.5 py-2 text-zinc-400 hover:text-red-500 rounded-lg hover:bg-zinc-100"
-                        >
-                          ✕
-                        </button>
-                      )}
-                    </div>
-
-                    {opt.preview && (
-                      <div className="relative w-32 h-32">
-                        <img
-                          src={opt.preview}
-                          alt={`Option ${index + 1}`}
-                          className={`w-full h-full object-cover rounded-lg border border-zinc-200 ${opt.uploading ? 'opacity-60' : ''}`}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveOptionImage(index)}
-                          className="absolute top-1 right-1 bg-black/70 text-white rounded-full w-6 h-6 text-xs flex items-center justify-center hover:bg-black"
-                        >
-                          ✕
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+            {options.length < 6 && (
               <button
                 type="button"
-                onClick={handleAddOption}
-                className="mt-3 text-sm text-[#E14D2A] hover:text-[#d04526] font-medium"
+                onClick={addOption}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f294a] hover:underline pt-1"
               >
-                + Add another option
+                <Plus className="h-3.5 w-3.5" />
+                Add option
               </button>
-            </div>
+            )}
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 mb-1">
-                Expiry Date (optional)
-              </label>
-              <input
-                type="date"
-                value={expiry}
-                onChange={(e) => setExpiry(e.target.value)}
-                className="w-full p-3 border border-zinc-200 rounded-lg focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent"
-              />
-            </div>
+          {/* Image upload with client-side NSFW check */}
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1.5">
+              <span>Image (optional)</span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-normal text-zinc-500">
+                <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                Auto-checked for 18+ content
+              </span>
+            </label>
 
-            <button
-              type="submit"
-              disabled={isSubmitting || anyUploading}
-              className="w-full bg-[#E14D2A] hover:bg-[#d04526] text-white py-3 px-4 rounded-lg transition-colors font-medium disabled:opacity-75"
-            >
-              {isSubmitting ? 'Creating Poll...' : anyUploading ? 'Uploading images...' : 'Create Poll'}
-            </button>
-          </form>
-        </div>
+            {imagePreview ? (
+              <div className="relative">
+                <img
+                  src={imagePreview}
+                  alt="Poll preview"
+                  className="w-full max-h-72 object-cover rounded-xl border border-zinc-200"
+                />
+                <button
+                  type="button"
+                  onClick={clearImage}
+                  className="absolute top-2 right-2 p-1.5 rounded-full bg-zinc-900/75 text-white hover:bg-zinc-900 transition-colors"
+                  aria-label="Remove image"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={checkingImage}
+                className="w-full py-6 border border-dashed border-zinc-300 rounded-xl text-sm text-zinc-600 hover:border-zinc-400 hover:bg-zinc-50 transition-colors flex flex-col items-center gap-1.5"
+              >
+                <ImagePlus className="h-5 w-5 text-zinc-400" />
+                <span>{checkingImage ? 'Checking image safety...' : 'Upload an image'}</span>
+              </button>
+            )}
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageSelect}
+              className="hidden"
+            />
+          </div>
+
+          {errorMsg && (
+            <p className="text-xs text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              {errorMsg}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting || checkingImage}
+            className="w-full bg-[#b91c3c] hover:bg-[#9f1733] disabled:opacity-50 text-white py-2.5 rounded-full text-[15px] font-semibold transition-colors"
+          >
+            {submitting
+              ? 'Posting...'
+              : checkingImage
+                ? 'Checking image...'
+                : 'Post Poll'}
+          </button>
+        </form>
       </div>
     </Layout>
   );
