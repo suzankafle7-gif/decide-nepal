@@ -7,6 +7,7 @@ import EditPoll from './pages/EditPoll';
 import PollDetail from './pages/PollDetail';
 import AuthPage from './pages/AuthPage';
 import Profile from './pages/Profile';
+import About from './pages/About';
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
           {/* Public to browse so shared links don't hit a login wall */}
           <Route path="/" element={<Home />} />
           <Route path="/poll/:id" element={<PollDetail />} />
+          <Route path="/about" element={<About />} />
 
           {/* Protected routes requiring sign-in */}
           <Route path="/create" element={<ProtectedRoute><CreatePoll /></ProtectedRoute>} />
