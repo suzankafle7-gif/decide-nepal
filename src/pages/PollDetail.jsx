@@ -10,6 +10,7 @@ import {
   MapPin,
   Check,
   Send,
+  Flag,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import { supabase } from '../lib/supabaseClient';
@@ -29,6 +30,8 @@ export default function PollDetail() {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shareCount, setShareCount] = useState(0);
+  const [reported, setReported] = useState(false);
+  const [reporting, setReporting] = useState(false);
 
   const [selectedOption, setSelectedOption] = useState(null);
   const [voteCount, setVoteCount] = useState(0);
@@ -101,7 +104,7 @@ export default function PollDetail() {
       }
 
       if (user) {
-        const [{ data: likeRow }, { data: saveRow }] = await Promise.all([
+        const [{ data: likeRow }, { data: saveRow }, { data: reportRow }] = await Promise.all([
           supabase
             .from('poll_likes')
             .select('id')
@@ -114,11 +117,18 @@ export default function PollDetail() {
             .eq('poll_id', id)
             .eq('user_id', user.id)
             .maybeSingle(),
+          supabase
+            .from('reports')
+            .select('id')
+            .eq('poll_id', id)
+            .eq('user_id', user.id)
+            .maybeSingle(),
         ]);
 
         if (!cancelled) {
           setLiked(Boolean(likeRow));
           setSaved(Boolean(saveRow));
+          setReported(Boolean(reportRow));
         }
       }
 
@@ -232,6 +242,35 @@ export default function PollDetail() {
         .eq('poll_id', poll.id);
       if (error) setSaved(!nextSaved);
     }
+  };
+
+  const handleReport = async () => {
+    if (!poll || !requireAuth() || reported || reporting) return;
+
+    const reasonInput = window.prompt(
+      'Why are you reporting this poll? (e.g., Spam, 18+ / NSFW, Hate speech, Harassment)'
+    );
+    if (!reasonInput || !reasonInput.trim()) return;
+
+    setReporting(true);
+    setVoteError('');
+
+    const { error } = await supabase.from('reports').insert({
+      user_id: user.id,
+      poll_id: poll.id,
+      reason: reasonInput.trim(),
+    });
+
+    if (error) {
+      if (error.code === '23505') {
+        setReported(true);
+      } else {
+        setVoteError('Could not submit report. Please try again.');
+      }
+    } else {
+      setReported(true);
+    }
+    setReporting(false);
   };
 
   const handleShare = async () => {
@@ -467,6 +506,20 @@ export default function PollDetail() {
                 </div>
 
                 <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleReport}
+                    disabled={reported || reporting}
+                    className={`inline-flex items-center gap-1 text-[12px] hover:text-red-600 transition-colors ${
+                      reported ? 'text-red-600 cursor-default' : ''
+                    }`}
+                    aria-label={reported ? 'Reported' : 'Report poll'}
+                    title={reported ? 'You reported this poll' : 'Report poll'}
+                  >
+                    <Flag className="h-3.5 w-3.5" fill={reported ? 'currentColor' : 'none'} />
+                    {reported && <span>Reported</span>}
+                  </button>
+
                   <button
                     type="button"
                     onClick={handleToggleSave}
