@@ -1,0 +1,19 @@
+{
+  "rewrites": [
+    {
+      "source": "/poll/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(facebookexternalhit|Facebot|Twitterbot|WhatsApp|TelegramBot|Viber|LinkedInBot|Slackbot|Discordbot).*"
+        }
+      ],
+      "destination": "/api/poll-og?id=:id"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
