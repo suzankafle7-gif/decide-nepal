@@ -154,7 +154,7 @@ export default function Layout({ children }) {
               ).map((topic) => (
                 <Link
                   key={topic.name}
-                  to="/"
+                  to={`/?category=${encodeURIComponent(topic.name)}`}
                   className="block group"
                 >
                   <div className="text-[14px] font-semibold text-zinc-900 group-hover:underline">
@@ -182,7 +182,7 @@ export default function Layout({ children }) {
               ).map((city) => (
                 <Link
                   key={city.name}
-                  to="/"
+                  to={`/?city=${encodeURIComponent(city.name)}`}
                   className="flex items-center justify-between text-[14px] text-zinc-800 hover:text-[#0f294a] group"
                 >
                   <span className="inline-flex items-center gap-1.5 group-hover:underline">
