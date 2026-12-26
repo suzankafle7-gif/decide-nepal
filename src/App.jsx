@@ -16,10 +16,13 @@ export default function App() {
           <Route path="/login" element={<AuthPage defaultMode="login" />} />
           <Route path="/signup" element={<AuthPage defaultMode="signup" />} />
 
-          <Route path="/" element={<ProtectedRoute><Home /></ProtectedRoute>} />
+          {/* Public to browse so shared links don't hit a login wall */}
+          <Route path="/" element={<Home />} />
+          <Route path="/poll/:id" element={<PollDetail />} />
+
+          {/* Protected routes requiring sign-in */}
           <Route path="/create" element={<ProtectedRoute><CreatePoll /></ProtectedRoute>} />
           <Route path="/edit/:id" element={<ProtectedRoute><EditPoll /></ProtectedRoute>} />
-          <Route path="/poll/:id" element={<ProtectedRoute><PollDetail /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
