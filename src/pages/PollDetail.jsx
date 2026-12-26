@@ -47,6 +47,7 @@ export default function PollDetail() {
   const [commentText, setCommentText] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
   const [commentError, setCommentError] = useState('');
+  const [deletingCommentId, setDeletingCommentId] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -343,7 +344,7 @@ export default function PollDetail() {
       .single();
 
     if (error) {
-      setCommentError('Could not post your comment. Please try again.');
+      setCommentError(error.message || 'Could not post your comment. Please try again.');
       setSubmittingComment(false);
       return;
     }
@@ -352,6 +353,28 @@ export default function PollDetail() {
     setCommentsCount((c) => c + 1);
     setCommentText('');
     setSubmittingComment(false);
+  };
+
+  const handleDeleteComment = async (commentId) => {
+    if (!user || deletingCommentId) return;
+    if (!window.confirm('Delete this reply?')) return;
+
+    setDeletingCommentId(commentId);
+    setCommentError('');
+
+    const { error } = await supabase
+      .from('comments')
+      .delete()
+      .eq('id', commentId)
+      .eq('user_id', user.id);
+
+    if (error) {
+      setCommentError('Could not delete reply. Please try again.');
+    } else {
+      setComments((prev) => prev.filter((c) => c.id !== commentId));
+      setCommentsCount((c) => Math.max(0, c - 1));
+    }
+    setDeletingCommentId(null);
   };
 
   const formatDate = (dateStr) =>
@@ -641,16 +664,31 @@ export default function PollDetail() {
                 </div>
               ) : (
                 <div className="divide-y divide-zinc-100">
-                  {comments.map((comment) => (
-                    <div key={comment.id} className="px-4 py-3.5 space-y-1">
-                      <div className="text-xs text-zinc-500">
-                        {formatDate(comment.created_at)}
+                  {comments.map((comment) => {
+                    const isCommentOwner = Boolean(user && user.id === comment.user_id);
+                    return (
+                      <div key={comment.id} className="px-4 py-3.5 space-y-1">
+                        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
+                          <span>{formatDate(comment.created_at)}</span>
+                          {isCommentOwner && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteComment(comment.id)}
+                              disabled={deletingCommentId === comment.id}
+                              className="text-zinc-400 hover:text-red-600 disabled:opacity-40 transition-colors"
+                              aria-label="Delete reply"
+                              title="Delete reply"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-[14px] text-zinc-800 leading-relaxed whitespace-pre-wrap">
+                          {comment.content || comment.text}
+                        </p>
                       </div>
-                      <p className="text-[14px] text-zinc-800 leading-relaxed whitespace-pre-wrap">
-                        {comment.content || comment.text}
-                      </p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
