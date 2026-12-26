@@ -1,3 +1,4 @@
+import RecentActivity from '../components/RecentActivity';
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -134,6 +135,7 @@ export default function Profile() {
   if (loading) {
     return (
       <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6">
+      <RecentActivity />
         <p className="text-sm text-zinc-500">Loading profile...</p>
       </div>
     );

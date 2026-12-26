@@ -1,3 +1,4 @@
+import NotificationsBell from './NotificationsBell';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -225,7 +226,8 @@ export default function Layout({ children }) {
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-        </header>
+          <NotificationsBell />
+      </header>
 
         {isMobileMenuOpen && (
           <div className="border-b border-zinc-200 bg-white px-4 py-2 space-y-1">

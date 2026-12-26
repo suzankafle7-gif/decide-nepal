@@ -1,3 +1,4 @@
+import AdminModeration from './pages/AdminModeration';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -29,7 +30,8 @@ export default function App() {
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
           <Route path="*" element={<NotFound />} />
-        </Routes>
+          <Route path="/admin" element={<AdminModeration />} />
+      </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
