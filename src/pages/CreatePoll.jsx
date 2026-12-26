@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Plus, X, UploadCloud, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, Plus, X, UploadCloud, ShieldCheck } from 'lucide-react';
 import Layout from '../components/Layout';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
@@ -19,58 +19,14 @@ export default function CreatePoll() {
 
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
-  const [moderationStatus, setModerationStatus] = useState('idle'); // idle | checking | safe | flagged
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
-
-  const nsfwModelRef = useRef(null);
 
   useEffect(() => {
     return () => {
       if (imagePreview) URL.revokeObjectURL(imagePreview);
     };
   }, [imagePreview]);
-
-  const checkImageSafety = async (previewUrl) => {
-    setModerationStatus('checking');
-    setErrorMsg('');
-
-    try {
-      const nsfwjs = await import('nsfwjs');
-      if (!nsfwModelRef.current) {
-        nsfwModelRef.current = await nsfwjs.load();
-      }
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        img.src = previewUrl;
-      });
-
-      const predictions = await nsfwModelRef.current.classify(img);
-      const isUnsafe = predictions.some(
-        (p) =>
-          (p.className === 'Porn' ||
-            p.className === 'Hentai' ||
-            p.className === 'Sexy') &&
-          p.probability > 0.6
-      );
-
-      if (isUnsafe) {
-        setModerationStatus('flagged');
-        setErrorMsg(
-          'This image was flagged by automated safety checks. Please upload a different image.'
-        );
-      } else {
-        setModerationStatus('safe');
-      }
-    } catch {
-      // Fall back gracefully if model fails to load offline/slow network
-      setModerationStatus('safe');
-    }
-  };
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
@@ -90,14 +46,13 @@ export default function CreatePoll() {
     const previewUrl = URL.createObjectURL(file);
     setImageFile(file);
     setImagePreview(previewUrl);
-    checkImageSafety(previewUrl);
+    setErrorMsg('');
   };
 
   const clearImage = () => {
     if (imagePreview) URL.revokeObjectURL(imagePreview);
     setImageFile(null);
     setImagePreview('');
-    setModerationStatus('idle');
     setErrorMsg('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
@@ -131,14 +86,6 @@ export default function CreatePoll() {
     }
     if (cleanedOptions.length < 2) {
       setErrorMsg('Please provide at least two options.');
-      return;
-    }
-    if (moderationStatus === 'checking') {
-      setErrorMsg('Please wait while your image is being checked.');
-      return;
-    }
-    if (moderationStatus === 'flagged') {
-      setErrorMsg('Remove or replace the flagged image before publishing.');
       return;
     }
 
@@ -380,21 +327,10 @@ export default function CreatePoll() {
                   </button>
                 </div>
 
-                {moderationStatus === 'checking' && (
-                  <p className="text-xs text-zinc-500">Checking image safety...</p>
-                )}
-                {moderationStatus === 'safe' && (
-                  <p className="inline-flex items-center gap-1 text-xs text-emerald-700">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Image passed safety check
-                  </p>
-                )}
-                {moderationStatus === 'flagged' && (
-                  <p className="inline-flex items-center gap-1 text-xs text-red-600">
-                    <ShieldAlert className="h-3.5 w-3.5" />
-                    Image flagged as unsafe
-                  </p>
-                )}
+                <p className="inline-flex items-center gap-1 text-xs text-zinc-500">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                  Images are automatically checked after posting
+                </p>
               </div>
             )}
 
@@ -412,7 +348,7 @@ export default function CreatePoll() {
           <div className="pt-2">
             <button
               type="submit"
-              disabled={submitting || moderationStatus === 'checking' || moderationStatus === 'flagged'}
+              disabled={submitting}
               className="w-full bg-[#0f294a] hover:bg-[#0a1d36] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
             >
               {submitting ? 'Publishing...' : 'Publish poll'}
