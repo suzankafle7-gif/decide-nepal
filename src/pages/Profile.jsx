@@ -1,7 +1,19 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, MapPin, LogOut, Save, Plus, Check } from 'lucide-react';
-import Layout from '../components/Layout';
+import {
+  ArrowLeft,
+  User,
+  MapPin,
+  LogOut,
+  Save,
+  Plus,
+  Check,
+  Edit3,
+  X,
+  Bookmark,
+  Vote,
+  BarChart3,
+} from 'lucide-react';
 import PollCard from '../components/PollCard';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
@@ -9,10 +21,18 @@ import { supabase } from '../lib/supabaseClient';
 export default function Profile() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
   const navigate = useNavigate();
+
+  const [activeTab, setActiveTab] = useState('polls');
+  const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState('');
   const [city, setCity] = useState('');
   const [bio, setBio] = useState('');
+
   const [myPolls, setMyPolls] = useState([]);
+  const [votedPolls, setVotedPolls] = useState([]);
+  const [savedPolls, setSavedPolls] = useState([]);
+  const [dataLoading, setDataLoading] = useState(false);
+
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
@@ -29,12 +49,55 @@ export default function Profile() {
 
   useEffect(() => {
     if (!user) return;
-    supabase
-      .from('polls')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .then(({ data }) => setMyPolls(data || []));
+
+    const loadProfileData = async () => {
+      setDataLoading(true);
+
+      const [{ data: createdData }, { data: votesData }, { data: savedData }] =
+        await Promise.all([
+          supabase
+            .from('polls_with_meta')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('poll_votes')
+            .select('poll_id')
+            .eq('user_id', user.id),
+          supabase
+            .from('saved_polls')
+            .select('poll_id')
+            .eq('user_id', user.id),
+        ]);
+
+      setMyPolls(createdData || []);
+
+      const votedIds = [...new Set((votesData || []).map((v) => v.poll_id).filter(Boolean))];
+      const savedIds = [...new Set((savedData || []).map((s) => s.poll_id).filter(Boolean))];
+
+      const [votedRes, savedRes] = await Promise.all([
+        votedIds.length
+          ? supabase
+              .from('polls_with_meta')
+              .select('*')
+              .in('id', votedIds)
+              .order('created_at', { ascending: false })
+          : Promise.resolve({ data: [] }),
+        savedIds.length
+          ? supabase
+              .from('polls_with_meta')
+              .select('*')
+              .in('id', savedIds)
+              .order('created_at', { ascending: false })
+          : Promise.resolve({ data: [] }),
+      ]);
+
+      setVotedPolls(votedRes.data || []);
+      setSavedPolls(savedRes.data || []);
+      setDataLoading(false);
+    };
+
+    loadProfileData();
   }, [user]);
 
   const handleSave = async (e) => {
@@ -49,7 +112,7 @@ export default function Profile() {
       full_name: fullName.trim() || null,
       city: city.trim() || null,
       bio: bio.trim() || null,
-      updated_at: new Date().toISOString()
+      updated_at: new Date().toISOString(),
     });
 
     if (upsertError) {
@@ -57,6 +120,7 @@ export default function Profile() {
     } else {
       await refreshProfile();
       setSaved(true);
+      setEditing(false);
       setTimeout(() => setSaved(false), 2000);
     }
     setSaving(false);
@@ -64,154 +128,255 @@ export default function Profile() {
 
   const handleSignOut = async () => {
     await signOut();
-    navigate('/');
+    navigate('/login');
   };
 
   if (loading) {
     return (
-      <Layout>
-        <div className="max-w-2xl mx-auto p-6 text-center text-zinc-500">Loading profile...</div>
-      </Layout>
+      <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6">
+        <p className="text-sm text-zinc-500">Loading profile...</p>
+      </div>
     );
   }
 
   if (!user) {
     return (
-      <Layout>
-        <div className="max-w-md mx-auto p-4 py-12">
-          <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#E14D2A]/10 text-[#E14D2A] flex items-center justify-center">
-              <User className="h-6 w-6" />
-            </div>
-            <h1 className="text-xl font-bold text-zinc-900">Sign in to view your profile</h1>
-            <p className="text-sm text-zinc-500">Manage your details and track the polls you’ve created.</p>
-            <div className="flex gap-3 pt-2">
-              <Link
-                to="/login"
-                className="flex-1 py-2.5 bg-[#E14D2A] hover:bg-[#d04526] text-white rounded-xl text-sm font-medium"
-              >
-                Sign In
-              </Link>
-              <Link
-                to="/signup"
-                className="flex-1 py-2.5 border border-zinc-200 hover:bg-zinc-50 text-zinc-800 rounded-xl text-sm font-medium"
-              >
-                Sign Up
-              </Link>
-            </div>
+      <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200/80 p-8 text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 mx-auto rounded-full bg-[#0f294a]/10 text-[#0f294a] flex items-center justify-center">
+            <User className="h-6 w-6" />
+          </div>
+          <h1 className="text-xl font-bold text-zinc-900">Sign in to view your profile</h1>
+          <p className="text-sm text-zinc-500">
+            Manage your details and track the polls you’ve created, voted on, and saved.
+          </p>
+          <div className="flex gap-3 pt-2">
+            <Link
+              to="/login"
+              className="flex-1 py-2.5 bg-[#0f294a] hover:bg-[#173b69] text-white rounded-xl text-sm font-medium"
+            >
+              Sign In
+            </Link>
+            <Link
+              to="/signup"
+              className="flex-1 py-2.5 border border-zinc-200 hover:bg-zinc-50 text-zinc-800 rounded-xl text-sm font-medium"
+            >
+              Sign Up
+            </Link>
           </div>
         </div>
-      </Layout>
+      </div>
     );
   }
 
+  const displayName = fullName || user.user_metadata?.full_name || 'Decide Nepal Member';
+  const initials = (displayName || user.email || '?')
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
+  const currentList =
+    activeTab === 'polls' ? myPolls : activeTab === 'votes' ? votedPolls : savedPolls;
+
   return (
-    <Layout>
-      <div className="max-w-2xl mx-auto p-4 space-y-6">
-        <div className="bg-white rounded-2xl border border-zinc-200/80 p-6">
-          <div className="flex items-start justify-between gap-4 mb-5">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-[#E14D2A]/10 text-[#E14D2A] flex items-center justify-center font-bold text-lg">
-                {(fullName || user.email || '?')[0].toUpperCase()}
+    <div className="min-h-screen bg-zinc-50">
+      {/* Dedicated Top Bar */}
+      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-zinc-200/80">
+        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 hover:text-[#0f294a]"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Feed
+          </Link>
+          <span className="text-sm font-bold text-[#0f294a]">Profile</span>
+          <Link
+            to="/create"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#b91c3c] hover:bg-[#9f1733] text-white rounded-lg text-xs font-medium transition-colors"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            New Poll
+          </Link>
+        </div>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+        {/* Profile Header Card */}
+        <section className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden shadow-sm">
+          <div className="h-24 bg-gradient-to-r from-[#0f294a] via-[#1c3d6e] to-[#b91c3c]" />
+          <div className="px-6 pb-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 mb-4">
+              <div className="w-20 h-20 rounded-full bg-[#0f294a] text-white border-4 border-white shadow-md flex items-center justify-center font-bold text-2xl">
+                {initials}
               </div>
-              <div>
-                <h1 className="text-xl font-bold text-zinc-900">{fullName || 'Decide Nepal Member'}</h1>
-                <p className="text-sm text-zinc-500">{user.email}</p>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setEditing((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#0f294a] bg-[#0f294a]/5 hover:bg-[#0f294a]/10 border border-[#0f294a]/15 rounded-xl transition-colors"
+                >
+                  {editing ? <X className="h-3.5 w-3.5" /> : <Edit3 className="h-3.5 w-3.5" />}
+                  {editing ? 'Cancel' : 'Edit Profile'}
+                </button>
+                <button
+                  onClick={handleSignOut}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-600 hover:text-red-600 border border-zinc-200 rounded-xl hover:bg-red-50 transition-colors"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </button>
               </div>
             </div>
-            <button
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-zinc-600 hover:text-red-600 border border-zinc-200 rounded-xl hover:bg-red-50 transition-colors"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </button>
-          </div>
 
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
-              {error}
-            </div>
-          )}
-
-          <form onSubmit={handleSave} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-zinc-700 mb-1">Display Name</label>
-                <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your name"
-                  className="w-full p-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent"
-                />
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl font-bold text-zinc-900">{displayName}</h1>
+                {city && (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700">
+                    <MapPin className="h-3 w-3 text-[#b91c3c]" />
+                    {city}
+                  </span>
+                )}
               </div>
-              <div>
-                <label className="block text-sm font-medium text-zinc-700 mb-1">City</label>
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="Kathmandu, Chitwan, Pokhara..."
-                    className="w-full pl-9 pr-3 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent"
+              <p className="text-xs text-zinc-500">{user.email}</p>
+              {bio && <p className="text-sm text-zinc-700 pt-1">{bio}</p>}
+            </div>
+
+            {saved && (
+              <div className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium">
+                <Check className="h-3.5 w-3.5" />
+                Profile updated
+              </div>
+            )}
+
+            {error && (
+              <div className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm">
+                {error}
+              </div>
+            )}
+
+            {editing && (
+              <form onSubmit={handleSave} className="mt-5 pt-5 border-t border-zinc-100 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-700 mb-1">
+                      Display Name
+                    </label>
+                    <input
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Your name"
+                      className="w-full p-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a] focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-700 mb-1">City</label>
+                    <div className="relative">
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+                      <input
+                        type="text"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="Kathmandu, Chitwan, Pokhara..."
+                        className="w-full pl-9 pr-3 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a] focus:border-transparent"
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-700 mb-1">Bio</label>
+                  <textarea
+                    value={bio}
+                    onChange={(e) => setBio(e.target.value)}
+                    rows="2"
+                    placeholder="Tell the community a bit about you..."
+                    className="w-full p-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a] focus:border-transparent"
                   />
                 </div>
-              </div>
-            </div>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0f294a] hover:bg-[#173b69] text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-70"
+                >
+                  <Save className="h-4 w-4" />
+                  {saving ? 'Saving...' : 'Save Changes'}
+                </button>
+              </form>
+            )}
+          </div>
+        </section>
 
-            <div>
-              <label className="block text-sm font-medium text-zinc-700 mb-1">Bio</label>
-              <textarea
-                value={bio}
-                onChange={(e) => setBio(e.target.value)}
-                rows="2"
-                placeholder="Tell the community a bit about you..."
-                className="w-full p-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#E14D2A] focus:border-transparent"
-              />
-            </div>
+        {/* Compact Stats */}
+        <section className="grid grid-cols-3 gap-3">
+          <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center">
+            <BarChart3 className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
+            <div className="text-xl font-bold text-zinc-900">{myPolls.length}</div>
+            <div className="text-xs text-zinc-500">My Polls</div>
+          </div>
+          <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center">
+            <Vote className="h-4 w-4 mx-auto text-[#b91c3c] mb-1" />
+            <div className="text-xl font-bold text-zinc-900">{votedPolls.length}</div>
+            <div className="text-xs text-zinc-500">Votes Cast</div>
+          </div>
+          <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center">
+            <Bookmark className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
+            <div className="text-xl font-bold text-zinc-900">{savedPolls.length}</div>
+            <div className="text-xs text-zinc-500">Saved</div>
+          </div>
+        </section>
 
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E14D2A] hover:bg-[#d04526] text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-70"
-            >
-              {saved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
-              {saving ? 'Saving...' : saved ? 'Saved!' : 'Save Profile'}
-            </button>
-          </form>
-        </div>
-
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-zinc-900">Your Polls ({myPolls.length})</h2>
-            <Link
-              to="/create"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#E14D2A] hover:text-[#d04526]"
-            >
-              <Plus className="h-4 w-4" />
-              New Poll
-            </Link>
+        {/* Pill Tabs */}
+        <section className="space-y-4">
+          <div className="flex gap-2 bg-zinc-200/60 p-1 rounded-xl w-fit">
+            {[
+              { id: 'polls', label: `My Polls (${myPolls.length})` },
+              { id: 'votes', label: `My Votes (${votedPolls.length})` },
+              { id: 'saved', label: `Saved (${savedPolls.length})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-white text-[#0f294a] shadow-sm'
+                    : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          {myPolls.length === 0 ? (
+          {dataLoading ? (
             <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center text-sm text-zinc-500">
-              You haven’t created any polls while signed in yet.
+              Loading...
+            </div>
+          ) : currentList.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center text-sm text-zinc-500">
+              {activeTab === 'polls' && 'You haven’t created any polls yet.'}
+              {activeTab === 'votes' && 'You haven’t voted on any polls yet.'}
+              {activeTab === 'saved' && 'You haven’t saved any polls yet.'}
             </div>
           ) : (
             <div className="space-y-4">
-              {myPolls.map((poll) => (
+              {currentList.map((poll) => (
                 <PollCard
                   key={poll.id}
                   poll={poll}
-                  onDelete={(deletedId) => setMyPolls((prev) => prev.filter((p) => p.id !== deletedId))}
+                  onDelete={(deletedId) => {
+                    setMyPolls((prev) => prev.filter((p) => p.id !== deletedId));
+                    setVotedPolls((prev) => prev.filter((p) => p.id !== deletedId));
+                    setSavedPolls((prev) => prev.filter((p) => p.id !== deletedId));
+                  }}
                 />
               ))}
             </div>
           )}
-        </div>
-      </div>
-    </Layout>
+        </section>
+      </main>
+    </div>
   );
 }
