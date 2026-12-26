@@ -8,6 +8,7 @@ import EditPoll from './pages/EditPoll';
 import PollDetail from './pages/PollDetail';
 import AuthPage from './pages/AuthPage';
 import Profile from './pages/Profile';
+import PublicProfile from './pages/PublicProfile';
 import About from './pages/About';
 import NotFound from './pages/NotFound';
 
@@ -22,6 +23,7 @@ export default function App() {
           {/* Public to browse so shared links don't hit a login wall */}
           <Route path="/" element={<Home />} />
           <Route path="/poll/:id" element={<PollDetail />} />
+          <Route path="/profile/:username" element={<PublicProfile />} />
           <Route path="/about" element={<About />} />
 
           {/* Protected routes requiring sign-in */}
@@ -31,7 +33,7 @@ export default function App() {
 
           <Route path="*" element={<NotFound />} />
           <Route path="/admin" element={<AdminModeration />} />
-      </Routes>
+        </Routes>
       </BrowserRouter>
     </AuthProvider>
   );
