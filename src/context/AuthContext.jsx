@@ -48,6 +48,19 @@ export function AuthProvider({ children }) {
       options: { redirectTo },
     });
 
+  const resetPasswordForEmail = (email) =>
+    supabase.auth.resetPasswordForEmail(email);
+
+  const verifyRecoveryOtp = (email, token) =>
+    supabase.auth.verifyOtp({
+      email,
+      token,
+      type: 'recovery',
+    });
+
+  const updatePassword = (newPassword) =>
+    supabase.auth.updateUser({ password: newPassword });
+
   const signOut = () => supabase.auth.signOut();
 
   return (
@@ -59,6 +72,9 @@ export function AuthProvider({ children }) {
         signUp,
         signIn,
         signInWithGoogle,
+        resetPasswordForEmail,
+        verifyRecoveryOtp,
+        updatePassword,
         signOut,
       }}
     >
