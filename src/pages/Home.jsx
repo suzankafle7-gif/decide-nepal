@@ -1,273 +1,202 @@
 import { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
-import { Search, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Plus, Search } from 'lucide-react';
 import Layout from '../components/Layout';
 import PollCard from '../components/PollCard';
 import { supabase } from '../lib/supabaseClient';
-
-const CITIES = ['All', 'Kathmandu', 'Chitwan', 'Pokhara', 'Lalitpur'];
-const CATEGORIES = [
-  'All',
-  'General',
-  'Food & Hangouts',
-  'Tech',
-  'Fashion',
-  'Campus',
-  'Lifestyle',
-];
+import { CATEGORIES, CITIES } from '../data/constants';
 
 export default function Home() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const urlCity = searchParams.get('city') || 'All';
-  const urlCategory = searchParams.get('category') || 'All';
-
-  const [selectedCity, setSelectedCity] = useState(urlCity);
-  const [selectedCategory, setSelectedCategory] = useState(urlCategory);
-  const [sortBy, setSortBy] = useState('newest');
-  const [searchInput, setSearchInput] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
-
   const [polls, setPolls] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  // Sync filters whenever the URL query params change (e.g. clicking sidebar links)
-  useEffect(() => {
-    setSelectedCity(searchParams.get('city') || 'All');
-    setSelectedCategory(searchParams.get('category') || 'All');
-  }, [searchParams]);
+  const [sortBy, setSortBy] = useState('trending'); // trending | latest | top
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [selectedCity, setSelectedCity] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  // Debounce search input
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(searchInput.trim());
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  // Fetch polls from polls_with_meta
   useEffect(() => {
     let cancelled = false;
 
-    const fetchPolls = async () => {
+    const loadPolls = async () => {
       setLoading(true);
-      setError(null);
+      setErrorMsg('');
 
-      let query = supabase.from('polls_with_meta').select('*');
+      try {
+        let data = [];
+        let error = null;
 
-      if (selectedCity && selectedCity !== 'All') {
-        query = query.eq('city', selectedCity);
+        if (sortBy === 'trending') {
+          const res = await supabase.rpc('get_trending_polls', {
+            limit_count: 50,
+          });
+          data = res.data || [];
+          error = res.error;
+        } else {
+          let query = supabase.from('polls_with_meta').select('*').limit(50);
+          if (sortBy === 'top') {
+            query = query.order('vote_count', { ascending: false }).order('created_at', { ascending: false });
+          } else {
+            query = query.order('created_at', { ascending: false });
+          }
+          const res = await query;
+          data = res.data || [];
+          error = res.error;
+        }
+
+        if (error) throw error;
+        if (!cancelled) setPolls(data);
+      } catch (err) {
+        if (!cancelled) {
+          setErrorMsg(err.message || 'Could not load polls right now.');
+          setPolls([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
       }
-
-      if (selectedCategory && selectedCategory !== 'All') {
-        query = query.eq('category', selectedCategory);
-      }
-
-      if (debouncedSearch) {
-        query = query.ilike('question', `%${debouncedSearch}%`);
-      }
-
-      if (sortBy === 'trending') {
-        query = query.order('vote_count', { ascending: false });
-      } else if (sortBy === 'ending_soon') {
-        query = query
-          .eq('is_closed', false)
-          .eq('is_expired', false)
-          .not('expires_at', 'is', null)
-          .order('expires_at', { ascending: true });
-      } else {
-        query = query.order('created_at', { ascending: false });
-      }
-
-      const { data, error: fetchError } = await query;
-
-      if (cancelled) return;
-
-      if (fetchError) {
-        setError('Could not load polls right now. Please try again.');
-        setPolls([]);
-      } else {
-        setPolls(data || []);
-      }
-      setLoading(false);
     };
 
-    fetchPolls();
+    loadPolls();
     return () => {
       cancelled = true;
     };
-  }, [selectedCity, selectedCategory, sortBy, debouncedSearch]);
+  }, [sortBy]);
 
-  const updateFilterParams = (nextCity, nextCategory) => {
-    const nextParams = new URLSearchParams(searchParams);
-
-    if (nextCity && nextCity !== 'All') {
-      nextParams.set('city', nextCity);
-    } else {
-      nextParams.delete('city');
-    }
-
-    if (nextCategory && nextCategory !== 'All') {
-      nextParams.set('category', nextCategory);
-    } else {
-      nextParams.delete('category');
-    }
-
-    setSearchParams(nextParams, { replace: true });
-  };
-
-  const handleCityChange = (city) => {
-    setSelectedCity(city);
-    updateFilterParams(city, selectedCategory);
-  };
-
-  const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
-    updateFilterParams(selectedCity, category);
-  };
-
-  const handleClearFilters = () => {
-    setSelectedCity('All');
-    setSelectedCategory('All');
-    setSearchInput('');
-    setSearchParams({}, { replace: true });
-  };
-
-  const cityOptions = useMemo(() => {
-    if (selectedCity !== 'All' && !CITIES.includes(selectedCity)) {
-      return [...CITIES, selectedCity];
-    }
-    return CITIES;
-  }, [selectedCity]);
-
-  const categoryOptions = useMemo(() => {
-    if (selectedCategory !== 'All' && !CATEGORIES.includes(selectedCategory)) {
-      return [...CATEGORIES, selectedCategory];
-    }
-    return CATEGORIES;
-  }, [selectedCategory]);
-
-  const hasActiveFilter =
-    selectedCity !== 'All' || selectedCategory !== 'All' || Boolean(debouncedSearch);
+  const filteredPolls = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return polls.filter((poll) => {
+      if (selectedCategory !== 'All' && poll.category !== selectedCategory) {
+        return false;
+      }
+      if (selectedCity !== 'All' && poll.city !== selectedCity) {
+        return false;
+      }
+      if (q) {
+        const hay = `${poll.question || ''} ${poll.category || ''} ${poll.city || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [polls, selectedCategory, selectedCity, searchQuery]);
 
   return (
     <Layout>
       <div className="min-h-screen bg-white">
-        {/* Sticky feed header */}
-        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 space-y-3">
+        {/* Sticky header */}
+        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3">
           <div className="flex items-center justify-between gap-3">
-            <h1 className="text-[17px] font-bold text-zinc-900">Home</h1>
+            <div>
+              <h1 className="text-[19px] font-bold tracking-tight text-zinc-900">
+                Decide Nepal
+              </h1>
+              <p className="text-xs text-zinc-500">
+                Community polls across Nepal
+              </p>
+            </div>
             <Link
               to="/create"
-              className="lg:hidden inline-flex items-center gap-1.5 bg-[#b91c3c] hover:bg-[#9f1733] text-white text-xs font-semibold px-3 py-1.5 rounded-full transition-colors"
+              className="inline-flex items-center gap-1.5 bg-[#0f294a] hover:bg-[#0a1d36] text-white text-xs font-semibold px-3.5 py-2 rounded-full transition-colors"
             >
               <Plus className="h-3.5 w-3.5" />
-              Ask
+              New poll
             </Link>
           </div>
 
-          {/* Search & Sort row */}
-          <div className="flex items-center gap-2">
+          {/* Sort tabs */}
+          <div className="mt-3 flex items-center gap-1.5">
+            {[
+              { id: 'trending', label: 'Trending' },
+              { id: 'latest', label: 'Latest' },
+              { id: 'top', label: 'Most voted' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSortBy(tab.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
+                  sortBy === tab.id
+                    ? 'bg-[#0f294a] text-white'
+                    : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Search & Filters */}
+          <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Search className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search polls..."
-                className="w-full pl-9 pr-3 py-1.5 text-sm bg-zinc-100 rounded-full border border-transparent focus:bg-white focus:border-zinc-300 focus:outline-none transition-colors"
+                className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded-full pl-8 pr-3 py-1.5 focus:bg-white focus:border-[#0f294a] focus:outline-none transition-colors"
               />
             </div>
-
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Sort polls"
-              className="text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200/70 rounded-full px-3 py-1.5 border border-transparent focus:outline-none cursor-pointer"
-            >
-              <option value="newest">Newest</option>
-              <option value="trending">Trending</option>
-              <option value="ending_soon">Ending soon</option>
-            </select>
-          </div>
-
-          {/* City filter tabs */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-            {cityOptions.map((city) => {
-              const active = selectedCity === city;
-              return (
-                <button
-                  key={city}
-                  onClick={() => handleCityChange(city)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                    active
-                      ? 'bg-[#0f294a] text-white'
-                      : 'text-zinc-600 hover:bg-zinc-100'
-                  }`}
-                >
-                  {city}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Category filter pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-            {categoryOptions.map((cat) => {
-              const active = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => handleCategoryChange(cat)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-medium whitespace-nowrap border transition-colors ${
-                    active
-                      ? 'border-[#b91c3c] text-[#b91c3c] bg-[#b91c3c]/5'
-                      : 'border-zinc-200 text-zinc-600 hover:border-zinc-300 hover:text-zinc-900'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
+            <div className="flex gap-2">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="text-xs bg-zinc-50 border border-zinc-200 rounded-full px-3 py-1.5 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+                aria-label="Filter by category"
+              >
+                <option value="All">All categories</option>
+                {CATEGORIES.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                className="text-xs bg-zinc-50 border border-zinc-200 rounded-full px-3 py-1.5 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+                aria-label="Filter by city"
+              >
+                <option value="All">All cities</option>
+                {CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
         </div>
 
-        {/* Feed list with hairline dividers */}
-        {loading ? (
-          <div className="px-4 py-12 text-center text-sm text-zinc-500">
-            Loading polls...
-          </div>
-        ) : error ? (
-          <div className="px-4 py-12 text-center text-sm text-red-600">
-            {error}
-          </div>
-        ) : polls.length === 0 ? (
-          <div className="px-4 py-12 text-center space-y-3">
-            <p className="text-sm text-zinc-600">
-              No polls found{hasActiveFilter ? ' for these filters' : ''}.
-            </p>
-            {hasActiveFilter && (
+        {/* Feed */}
+        <div className="divide-y divide-zinc-200">
+          {loading ? (
+            <div className="px-4 py-12 text-center text-sm text-zinc-500">
+              Loading polls...
+            </div>
+          ) : errorMsg ? (
+            <div className="px-4 py-12 text-center text-sm text-red-600">
+              {errorMsg}
+            </div>
+          ) : filteredPolls.length === 0 ? (
+            <div className="px-4 py-12 text-center">
+              <p className="text-sm text-zinc-600">No polls match your filters.</p>
               <button
-                onClick={handleClearFilters}
-                className="text-xs font-semibold text-[#0f294a] hover:underline"
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSelectedCity('All');
+                  setSearchQuery('');
+                }}
+                className="mt-2 text-xs font-semibold text-[#0f294a] hover:underline"
               >
                 Clear filters
               </button>
-            )}
-          </div>
-        ) : (
-          <div className="divide-y divide-zinc-200">
-            {polls.map((poll) => (
-              <PollCard
-                key={poll.id}
-                poll={poll}
-                onDelete={(deletedId) =>
-                  setPolls((prev) => prev.filter((p) => p.id !== deletedId))
-                }
-              />
-            ))}
-          </div>
-        )}
+            </div>
+          ) : (
+            filteredPolls.map((poll) => <PollCard key={poll.id} poll={poll} />)
+          )}
+        </div>
       </div>
     </Layout>
   );
