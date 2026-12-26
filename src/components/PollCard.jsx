@@ -1,77 +1,185 @@
-import { Link } from 'react-router-dom';
-import { Users, MapPin, Share2, Trash2, Pencil, Check } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Heart,
+  MessageCircle,
+  Bookmark,
+  Share2,
+  Trash2,
+  MapPin,
+  Check,
+} from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
+import { useAuth } from '../context/AuthContext';
 
 export default function PollCard({ poll, onDelete }) {
-  const [options, setOptions] = useState(poll.options || []);
-  const [voteCount, setVoteCount] = useState(
-    poll.vote_count || poll.voteCount || (poll.options || []).reduce((sum, o) => sum + (o.votes || 0), 0)
-  );
-  const [userVote, setUserVote] = useState(null);
-  const [isVoting, setIsVoting] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
-  const storageKey = `decide_vote_${poll.id}`;
+  const isClosed = Boolean(poll.is_expired || poll.is_closed);
+  const options = Array.isArray(poll.options) ? poll.options : [];
+
+  const [liked, setLiked] = useState(false);
+  const [likesCount, setLikesCount] = useState(poll.likes || 0);
+  const [saved, setSaved] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [shareCount, setShareCount] = useState(poll.share_count || 0);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [voteCount, setVoteCount] = useState(poll.vote_count || 0);
+  const [voteCountsByOption, setVoteCountsByOption] = useState({});
+  const [voting, setVoting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    const saved = localStorage.getItem(storageKey);
-    if (saved) setUserVote(saved);
-  }, [storageKey]);
+    let cancelled = false;
 
-  const hasOptionImages = options.some((option) => option.image_url);
+    const loadUserState = async () => {
+      const [{ data: votesData }] = await Promise.all([
+        supabase
+          .from('poll_votes')
+          .select('option_index, user_id')
+          .eq('poll_id', poll.id),
+      ]);
 
-  const winningOption = options.reduce(
-    (max, option) => ((option.votes || 0) > (max.votes || 0) ? option : max),
-    { votes: 0 }
-  );
-
-  const handleVote = async (optionId) => {
-    if (isVoting || userVote === optionId) return;
-    setIsVoting(true);
-
-    const updatedOptions = options.map((opt) => {
-      if (opt.id === optionId) {
-        return { ...opt, votes: (opt.votes || 0) + 1 };
+      if (!cancelled && votesData) {
+        const counts = {};
+        let myVote = null;
+        votesData.forEach((v) => {
+          counts[v.option_index] = (counts[v.option_index] || 0) + 1;
+          if (user && v.user_id === user.id) {
+            myVote = v.option_index;
+          }
+        });
+        setVoteCountsByOption(counts);
+        setVoteCount(votesData.length);
+        setSelectedOption(myVote);
       }
-      if (userVote && opt.id === userVote) {
-        return { ...opt, votes: Math.max(0, (opt.votes || 0) - 1) };
+
+      if (user) {
+        const [{ data: likeRow }, { data: saveRow }] = await Promise.all([
+          supabase
+            .from('poll_likes')
+            .select('id')
+            .eq('poll_id', poll.id)
+            .eq('user_id', user.id)
+            .maybeSingle(),
+          supabase
+            .from('saved_polls')
+            .select('id')
+            .eq('poll_id', poll.id)
+            .eq('user_id', user.id)
+            .maybeSingle(),
+        ]);
+
+        if (!cancelled) {
+          setLiked(Boolean(likeRow));
+          setSaved(Boolean(saveRow));
+        }
       }
-      return opt;
-    });
+    };
 
-    const newTotal = userVote ? voteCount : voteCount + 1;
+    loadUserState();
+    return () => {
+      cancelled = true;
+    };
+  }, [poll.id, user]);
 
-    setOptions(updatedOptions);
-    setVoteCount(newTotal);
-    setUserVote(optionId);
-    localStorage.setItem(storageKey, optionId);
-
-    const { error } = await supabase
-      .from('polls')
-      .update({ options: updatedOptions, vote_count: newTotal })
-      .eq('id', poll.id);
-
-    if (error) {
-      console.error('Vote update failed:', error);
+  const requireAuth = () => {
+    if (!user) {
+      navigate('/login');
+      return false;
     }
-    setIsVoting(false);
+    return true;
   };
 
-  const handleDelete = async () => {
-    if (!window.confirm('Delete this poll permanently?')) return;
-    setIsDeleting(true);
-    const { error } = await supabase.from('polls').delete().eq('id', poll.id);
+  const handleVote = async (optionIndex) => {
+    if (isClosed || voting) return;
+    if (!requireAuth()) return;
+
+    setVoting(true);
+    setErrorMsg('');
+
+    const { error } = await supabase.from('poll_votes').upsert(
+      {
+        poll_id: poll.id,
+        user_id: user.id,
+        option_index: optionIndex,
+      },
+      { onConflict: 'user_id,poll_id' }
+    );
+
     if (error) {
-      alert(`Failed to delete poll: ${error.message}`);
-      setIsDeleting(false);
+      setErrorMsg(
+        error.message?.toLowerCase().includes('closed') ||
+          error.message?.toLowerCase().includes('expired')
+          ? 'This poll is closed for voting.'
+          : 'Could not save your vote. Please try again.'
+      );
+      setVoting(false);
       return;
     }
-    if (onDelete) {
-      onDelete(poll.id);
+
+    setVoteCountsByOption((prev) => {
+      const next = { ...prev };
+      if (selectedOption !== null && selectedOption !== optionIndex) {
+        next[selectedOption] = Math.max(0, (next[selectedOption] || 1) - 1);
+      }
+      if (selectedOption !== optionIndex) {
+        next[optionIndex] = (next[optionIndex] || 0) + 1;
+      }
+      return next;
+    });
+    if (selectedOption === null) {
+      setVoteCount((c) => c + 1);
+    }
+    setSelectedOption(optionIndex);
+    setVoting(false);
+  };
+
+  const handleToggleLike = async () => {
+    if (!requireAuth()) return;
+    const nextLiked = !liked;
+    setLiked(nextLiked);
+    setLikesCount((c) => Math.max(0, c + (nextLiked ? 1 : -1)));
+
+    if (nextLiked) {
+      const { error } = await supabase
+        .from('poll_likes')
+        .insert({ user_id: user.id, poll_id: poll.id });
+      if (error) {
+        setLiked(!nextLiked);
+        setLikesCount((c) => Math.max(0, c - 1));
+      }
     } else {
-      window.location.reload();
+      const { error } = await supabase
+        .from('poll_likes')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('poll_id', poll.id);
+      if (error) {
+        setLiked(!nextLiked);
+        setLikesCount((c) => c + 1);
+      }
+    }
+  };
+
+  const handleToggleSave = async () => {
+    if (!requireAuth()) return;
+    const nextSaved = !saved;
+    setSaved(nextSaved);
+
+    if (nextSaved) {
+      const { error } = await supabase
+        .from('saved_polls')
+        .insert({ user_id: user.id, poll_id: poll.id });
+      if (error) setSaved(!nextSaved);
+    } else {
+      const { error } = await supabase
+        .from('saved_polls')
+        .delete()
+        .eq('user_id', user.id)
+        .eq('poll_id', poll.id);
+      if (error) setSaved(!nextSaved);
     }
   };
 
@@ -82,183 +190,205 @@ export default function PollCard({ poll, onDelete }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      prompt('Copy this poll link:', url);
+      // Clipboard fallback ignored if blocked
+    }
+    const { error } = await supabase.rpc('increment_poll_share_count', {
+      target_poll_id: poll.id,
+    });
+    if (!error) setShareCount((c) => c + 1);
+  };
+
+  const handleDelete = async () => {
+    if (!user || user.id !== poll.user_id) return;
+    const confirmed = window.confirm('Delete this poll?');
+    if (!confirmed) return;
+
+    const { error } = await supabase.from('polls').delete().eq('id', poll.id);
+    if (!error && onDelete) {
+      onDelete(poll.id);
     }
   };
 
+  const showResults = selectedOption !== null || isClosed;
+  const formattedDate = poll.created_at
+    ? new Date(poll.created_at).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      })
+    : '';
+
   return (
-    <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 hover:shadow-md transition-all">
-      {/* Header Row */}
-      <div className="flex justify-between items-start mb-3">
-        <div className="flex items-center space-x-2">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#E14D2A]/10 text-[#E14D2A]">
-            {poll.category}
-          </span>
+    <article className="px-4 py-4 bg-white hover:bg-zinc-50/60 transition-colors">
+      {/* Meta row — flat text like X/Reddit */}
+      <div className="flex items-center justify-between gap-2 text-[13px] text-zinc-500 mb-1.5">
+        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+          {poll.category && (
+            <Link
+              to={`/?category=${encodeURIComponent(poll.category)}`}
+              className="font-semibold text-zinc-900 hover:underline truncate"
+            >
+              {poll.category}
+            </Link>
+          )}
           {poll.city && (
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-800">
-              <MapPin className="h-3 w-3 mr-1" />
-              {poll.city}
-            </span>
+            <>
+              <span>·</span>
+              <Link
+                to={`/?city=${encodeURIComponent(poll.city)}`}
+                className="inline-flex items-center gap-0.5 hover:underline"
+              >
+                <MapPin className="h-3 w-3 text-zinc-400" />
+                {poll.city}
+              </Link>
+            </>
+          )}
+          {formattedDate && (
+            <>
+              <span>·</span>
+              <span>{formattedDate}</span>
+            </>
           )}
         </div>
-        <div className="flex space-x-1">
-          <button
-            onClick={handleShare}
-            title="Copy link"
-            className="p-1.5 text-zinc-500 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition-colors"
-          >
-            {copied ? <Check className="h-4 w-4 text-green-600" /> : <Share2 className="h-4 w-4" />}
-          </button>
-          <Link
-            to={`/edit/${poll.id}`}
-            title="Edit poll"
-            className="p-1.5 text-zinc-500 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition-colors"
-          >
-            <Pencil className="h-4 w-4" />
-          </Link>
-          <button
-            onClick={handleDelete}
-            disabled={isDeleting}
-            title="Delete poll"
-            className="p-1.5 text-zinc-500 hover:text-red-600 rounded-full hover:bg-red-50 transition-colors disabled:opacity-50"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
-        </div>
-      </div>
 
-      {/* Question Text */}
-      <h3 className="text-[20px] font-bold leading-snug text-zinc-900 mb-4">
-        {poll.question}
-      </h3>
-
-      {/* Single legacy poll image if present */}
-      {poll.image_url && !hasOptionImages && (
-        <div className="mb-4">
-          <img loading="lazy"
-            src={poll.image_url}
-            alt="Poll related"
-            className="rounded-xl object-cover w-full max-h-96"
-          />
-        </div>
-      )}
-
-      {/* Voting Options: Side-by-side grid when options have images */}
-      {hasOptionImages ? (
-        <div className={`grid gap-3 mb-4 ${options.length === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-2'}`}>
-          {options.map((option) => {
-            const percentage = voteCount > 0 ? Math.round(((option.votes || 0) / voteCount) * 100) : 0;
-            const isSelected = userVote === option.id;
-            const isWinning = option.id === winningOption.id && voteCount > 0;
-
-            return (
-              <button
-                key={option.id}
-                onClick={() => handleVote(option.id)}
-                disabled={isVoting}
-                className={`group text-left rounded-xl border overflow-hidden transition-all flex flex-col ${
-                  isSelected
-                    ? 'border-[#E14D2A] ring-2 ring-[#E14D2A]/20 bg-[#E14D2A]/5'
-                    : 'border-zinc-200 hover:border-zinc-900 bg-white'
-                } ${isVoting ? 'opacity-75 cursor-not-allowed' : ''}`}
-              >
-                <div className="relative w-full aspect-square bg-zinc-100 overflow-hidden">
-                  {option.image_url ? (
-                    <img loading="lazy"
-                      src={option.image_url}
-                      alt={option.text}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-zinc-400 text-xs">
-                      No image
-                    </div>
-                  )}
-                  {isSelected && (
-                    <div className="absolute top-2 right-2 bg-[#E14D2A] text-white rounded-full p-1 shadow">
-                      <Check className="h-3.5 w-3.5" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="p-2.5 flex-1 flex flex-col justify-between gap-2">
-                  <span className="font-semibold text-sm text-zinc-900 leading-tight">
-                    {option.text}
-                  </span>
-                  <div>
-                    <div className="h-2 bg-zinc-100 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${
-                          isSelected || isWinning ? 'bg-[#E14D2A]' : 'bg-zinc-400'
-                        }`}
-                        style={{ width: `${percentage}%` }}
-                      />
-                    </div>
-                    <div className="flex justify-between items-center mt-1 text-xs">
-                      <span className="font-medium text-zinc-700">{percentage}%</span>
-                      <span className="text-zinc-500">{option.votes || 0} votes</span>
-                    </div>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      ) : (
-        <div className="space-y-3 mb-4">
-          {options.map((option) => {
-            const percentage = voteCount > 0 ? Math.round(((option.votes || 0) / voteCount) * 100) : 0;
-            const isSelected = userVote === option.id;
-            const isWinning = option.id === winningOption.id && voteCount > 0;
-
-            return (
-              <button
-                key={option.id}
-                onClick={() => handleVote(option.id)}
-                disabled={isVoting}
-                className={`w-full text-left p-3 rounded-xl border transition-all ${
-                  isSelected
-                    ? 'border-[#E14D2A] bg-[#E14D2A]/10'
-                    : 'border-zinc-200 hover:border-zinc-900 hover:bg-zinc-50'
-                } ${isVoting ? 'opacity-75 cursor-not-allowed' : ''}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-medium">{option.text}</span>
-                  {isSelected && <Check className="h-5 w-5 text-[#E14D2A]" />}
-                </div>
-                <div className="mt-2">
-                  <div className="h-2.5 bg-zinc-200/70 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        isSelected || isWinning ? 'bg-[#E14D2A]' : 'bg-zinc-400'
-                      }`}
-                      style={{ width: `${percentage}%` }}
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-between items-center mt-1">
-                  <span className="text-sm font-medium text-zinc-700">{percentage}%</span>
-                  <span className="text-xs text-zinc-500">{option.votes || 0} votes</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Footer Row */}
-      <div className="flex justify-between items-center text-sm text-zinc-500">
-        <div className="flex items-center space-x-2">
-          <Users className="h-4 w-4" />
-          <span>{voteCount} votes</span>
-        </div>
-        <Link
-          to={`/poll/${poll.id}`}
-          className="text-[#E14D2A] hover:text-[#d04526] font-medium text-sm"
+        <span
+          className={`text-[11px] font-medium ${
+            isClosed ? 'text-zinc-400' : 'text-emerald-700'
+          }`}
         >
-          View details
-        </Link>
+          {isClosed ? 'Closed' : 'Active'}
+        </span>
       </div>
-    </div>
+
+      {/* Question */}
+      <Link to={`/poll/${poll.id}`} className="block mb-3 group">
+        <h2 className="text-[16px] font-semibold text-zinc-950 leading-snug group-hover:underline">
+          {poll.question}
+        </h2>
+      </Link>
+
+      {/* Optional poll image */}
+      {poll.image_url && (
+        <Link to={`/poll/${poll.id}`} className="block mb-3">
+          <img
+            src={poll.image_url}
+            alt={poll.question}
+            className="w-full max-h-80 object-cover rounded-xl border border-zinc-200"
+            loading="lazy"
+          />
+        </Link>
+      )}
+
+      {/* Poll options — clean flat bars */}
+      <div className="space-y-2 mb-3">
+        {options.map((opt, idx) => {
+          const label = typeof opt === 'string' ? opt : opt?.text || `Option ${idx + 1}`;
+          const count = voteCountsByOption[idx] || 0;
+          const pct = voteCount > 0 ? Math.round((count / voteCount) * 100) : 0;
+          const isSelected = selectedOption === idx;
+
+          return (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => handleVote(idx)}
+              disabled={isClosed || voting}
+              className={`relative w-full text-left px-3.5 py-2 rounded-lg border text-[14px] overflow-hidden transition-colors ${
+                isSelected
+                  ? 'border-[#0f294a] text-zinc-950 font-medium'
+                  : 'border-zinc-200 text-zinc-800 hover:border-zinc-400'
+              } ${isClosed ? 'cursor-default opacity-85' : 'cursor-pointer'}`}
+            >
+              {showResults && (
+                <span
+                  className={`absolute inset-y-0 left-0 transition-all duration-300 ${
+                    isSelected ? 'bg-[#0f294a]/15' : 'bg-zinc-100'
+                  }`}
+                  style={{ width: `${pct}%` }}
+                />
+              )}
+              <span className="relative flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5">
+                  {isSelected && <Check className="h-3.5 w-3.5 text-[#0f294a]" />}
+                  {label}
+                </span>
+                {showResults && (
+                  <span className="text-[12px] text-zinc-600 tabular-nums">
+                    {pct}%
+                  </span>
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {errorMsg && <p className="text-xs text-red-600 mb-2">{errorMsg}</p>}
+
+      {/* Action bar — minimal X/Reddit style */}
+      <div className="flex items-center justify-between pt-1 text-[13px] text-zinc-500">
+        <div className="flex items-center gap-5">
+          <button
+            type="button"
+            onClick={handleToggleLike}
+            className={`inline-flex items-center gap-1.5 hover:text-[#b91c3c] transition-colors ${
+              liked ? 'text-[#b91c3c] font-medium' : ''
+            }`}
+            aria-label="Like poll"
+          >
+            <Heart className="h-4 w-4" fill={liked ? 'currentColor' : 'none'} />
+            <span className="tabular-nums">{likesCount}</span>
+          </button>
+
+          <Link
+            to={`/poll/${poll.id}`}
+            className="inline-flex items-center gap-1.5 hover:text-zinc-900 transition-colors"
+            aria-label="Comments"
+          >
+            <MessageCircle className="h-4 w-4" />
+            <span className="tabular-nums">{poll.comments_count || 0}</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-1.5 hover:text-zinc-900 transition-colors"
+            aria-label="Share poll"
+          >
+            <Share2 className="h-4 w-4" />
+            <span className="tabular-nums">
+              {copied ? 'Copied' : shareCount}
+            </span>
+          </button>
+
+          <span className="text-[12px] text-zinc-400 tabular-nums">
+            {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={handleToggleSave}
+            className={`hover:text-zinc-900 transition-colors ${
+              saved ? 'text-[#0f294a]' : ''
+            }`}
+            aria-label="Save poll"
+          >
+            <Bookmark className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} />
+          </button>
+
+          {user && user.id === poll.user_id && (
+            <button
+              type="button"
+              onClick={handleDelete}
+              className="hover:text-red-600 transition-colors"
+              aria-label="Delete poll"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }
