@@ -1,5 +1,5 @@
 import RecentActivity from '../components/RecentActivity';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -44,6 +44,8 @@ export default function Profile() {
   const [followRefreshKey, setFollowRefreshKey] = useState(0);
   const [followerCount, setFollowerCount] = useState(null);
   const [followingCount, setFollowingCount] = useState(null);
+  const countsRequestIdRef = useRef(0);
+  const lastUserIdRef = useRef(null);
 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -66,6 +68,8 @@ export default function Profile() {
   const fetchFollowCounts = useCallback(async (uid) => {
     if (!uid) return;
 
+    const requestId = ++countsRequestIdRef.current;
+
     const [followersRes, followingRes] = await Promise.all([
       supabase
         .from('follows')
@@ -77,6 +81,7 @@ export default function Profile() {
         .eq('follower_id', uid),
     ]);
 
+    if (requestId !== countsRequestIdRef.current) return;
     if (followersRes.error) throw followersRes.error;
     if (followingRes.error) throw followingRes.error;
 
@@ -85,9 +90,23 @@ export default function Profile() {
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user?.id) {
+      countsRequestIdRef.current += 1;
+      lastUserIdRef.current = null;
+      setFollowerCount(null);
+      setFollowingCount(null);
+      setFollowModalTab(null);
+      return;
+    }
+
+    if (lastUserIdRef.current !== user.id) {
+      lastUserIdRef.current = user.id;
+      setFollowerCount(null);
+      setFollowingCount(null);
+    }
 
     let cancelled = false;
+    setFollowModalTab(null);
 
     const loadProfileData = async () => {
       setDataLoading(true);
@@ -101,53 +120,62 @@ export default function Profile() {
         }
       });
 
-      const [{ data: createdData }, { data: votesData }, { data: savedData }] =
-        await Promise.all([
-          supabase
-            .from('polls_with_meta')
-            .select('*')
-            .eq('user_id', user.id)
-            .order('created_at', { ascending: false }),
-          supabase
-            .from('poll_votes')
-            .select('poll_id')
-            .eq('user_id', user.id),
-          supabase
-            .from('saved_polls')
-            .select('poll_id')
-            .eq('user_id', user.id),
+      try {
+        const [{ data: createdData }, { data: votesData }, { data: savedData }] =
+          await Promise.all([
+            supabase
+              .from('polls_with_meta')
+              .select('*')
+              .eq('user_id', user.id)
+              .order('created_at', { ascending: false }),
+            supabase
+              .from('poll_votes')
+              .select('poll_id')
+              .eq('user_id', user.id),
+            supabase
+              .from('saved_polls')
+              .select('poll_id')
+              .eq('user_id', user.id),
+          ]);
+
+        if (cancelled) return;
+        setMyPolls(createdData || []);
+
+        const votedIds = [...new Set((votesData || []).map((v) => v.poll_id).filter(Boolean))];
+        const savedIds = [...new Set((savedData || []).map((s) => s.poll_id).filter(Boolean))];
+
+        const [votedRes, savedRes] = await Promise.all([
+          votedIds.length
+            ? supabase
+                .from('polls_with_meta')
+                .select('*')
+                .in('id', votedIds)
+                .order('created_at', { ascending: false })
+            : Promise.resolve({ data: [] }),
+          savedIds.length
+            ? supabase
+                .from('polls_with_meta')
+                .select('*')
+                .in('id', savedIds)
+                .order('created_at', { ascending: false })
+            : Promise.resolve({ data: [] }),
         ]);
 
-      if (cancelled) return;
-      setMyPolls(createdData || []);
+        await countsPromise;
 
-      const votedIds = [...new Set((votesData || []).map((v) => v.poll_id).filter(Boolean))];
-      const savedIds = [...new Set((savedData || []).map((s) => s.poll_id).filter(Boolean))];
-
-      const [votedRes, savedRes] = await Promise.all([
-        votedIds.length
-          ? supabase
-              .from('polls_with_meta')
-              .select('*')
-              .in('id', votedIds)
-              .order('created_at', { ascending: false })
-          : Promise.resolve({ data: [] }),
-        savedIds.length
-          ? supabase
-              .from('polls_with_meta')
-              .select('*')
-              .in('id', savedIds)
-              .order('created_at', { ascending: false })
-          : Promise.resolve({ data: [] }),
-      ]);
-
-      await countsPromise;
-
-      if (cancelled) return;
-      setVotedPolls(votedRes.data || []);
-      setSavedPolls(savedRes.data || []);
-
-      setDataLoading(false);
+        if (cancelled) return;
+        setVotedPolls(votedRes.data || []);
+        setSavedPolls(savedRes.data || []);
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Error loading profile data:', err);
+          setError(err?.message || 'Could not load profile data.');
+        }
+      } finally {
+        if (!cancelled) {
+          setDataLoading(false);
+        }
+      }
     };
 
     loadProfileData();
@@ -155,7 +183,7 @@ export default function Profile() {
     return () => {
       cancelled = true;
     };
-  }, [user, location.key, fetchFollowCounts]);
+  }, [user?.id, location.key, fetchFollowCounts]);
 
   useEffect(() => {
     if (!user?.id) return;
@@ -184,10 +212,19 @@ export default function Profile() {
       }
     };
 
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        setFollowRefreshKey((prev) => prev + 1);
+        refreshLiveCounts();
+      }
+    };
+
     window.addEventListener(FOLLOW_CHANGED_EVENT, handleGlobalFollowChange);
+    window.addEventListener('pageshow', handlePageShow);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       window.removeEventListener(FOLLOW_CHANGED_EVENT, handleGlobalFollowChange);
+      window.removeEventListener('pageshow', handlePageShow);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [user?.id, fetchFollowCounts]);

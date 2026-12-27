@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, MapPin, User, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -27,9 +27,12 @@ export default function PublicProfile() {
   const [followingCount, setFollowingCount] = useState(0);
   const [followModalTab, setFollowModalTab] = useState(null);
   const [followRefreshKey, setFollowRefreshKey] = useState(0);
+  const countsRequestIdRef = useRef(0);
 
   const fetchFollowCounts = useCallback(async (targetProfileId) => {
     if (!targetProfileId) return;
+
+    const requestId = ++countsRequestIdRef.current;
 
     const [followersRes, followingRes] = await Promise.all([
       supabase
@@ -42,6 +45,7 @@ export default function PublicProfile() {
         .eq('follower_id', targetProfileId),
     ]);
 
+    if (requestId !== countsRequestIdRef.current) return;
     if (followersRes.error) throw followersRes.error;
     if (followingRes.error) throw followingRes.error;
 
@@ -54,8 +58,13 @@ export default function PublicProfile() {
     if (!userId) return;
 
     let cancelled = false;
+    const requestId = ++countsRequestIdRef.current;
     setFollowModalTab(null);
     setProfile(null);
+    setMyPolls([]);
+    setVotedPolls([]);
+    setSavedPolls([]);
+    setActiveTab('polls');
     setFollowerCount(0);
     setFollowingCount(0);
 
@@ -113,17 +122,19 @@ export default function PublicProfile() {
         setProfile(profileData);
         setMyPolls(createdData || []);
 
-        if (followersRes.error || followingRes.error) {
-          const countsErr = followersRes.error || followingRes.error;
-          console.error('Error fetching follow counts:', countsErr);
-          setFollowerCount(profileData.follower_count ?? 0);
-          setFollowingCount(profileData.following_count ?? 0);
-          setCountError(
-            countsErr?.message || 'Could not load live follower counts.'
-          );
-        } else {
-          setFollowerCount(followersRes.count ?? 0);
-          setFollowingCount(followingRes.count ?? 0);
+        if (requestId === countsRequestIdRef.current) {
+          if (followersRes.error || followingRes.error) {
+            const countsErr = followersRes.error || followingRes.error;
+            console.error('Error fetching follow counts:', countsErr);
+            setFollowerCount(profileData.follower_count ?? 0);
+            setFollowingCount(profileData.following_count ?? 0);
+            setCountError(
+              countsErr?.message || 'Could not load live follower counts.'
+            );
+          } else {
+            setFollowerCount(followersRes.count ?? 0);
+            setFollowingCount(followingRes.count ?? 0);
+          }
         }
 
         const votedIds = [
@@ -188,6 +199,7 @@ export default function PublicProfile() {
         detail.followingId === profile.id ||
         detail.followerId === profile.id
       ) {
+        setFollowRefreshKey((prev) => prev + 1);
         refreshLiveCounts();
       }
     };
@@ -198,10 +210,19 @@ export default function PublicProfile() {
       }
     };
 
+    const handlePageShow = (event) => {
+      if (event.persisted) {
+        setFollowRefreshKey((prev) => prev + 1);
+        refreshLiveCounts();
+      }
+    };
+
     window.addEventListener(FOLLOW_CHANGED_EVENT, handleGlobalFollowChange);
+    window.addEventListener('pageshow', handlePageShow);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       window.removeEventListener(FOLLOW_CHANGED_EVENT, handleGlobalFollowChange);
+      window.removeEventListener('pageshow', handlePageShow);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [profile?.id, fetchFollowCounts]);
