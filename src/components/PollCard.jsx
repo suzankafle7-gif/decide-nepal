@@ -41,7 +41,7 @@ export default function PollCard({ poll, onDelete }) {
       const [{ data: votesData }] = await Promise.all([
         supabase
           .from('poll_votes')
-          .select('option_index, user_id')
+          .select('option_id, user_id')
           .eq('poll_id', poll.id),
       ]);
 
@@ -49,9 +49,9 @@ export default function PollCard({ poll, onDelete }) {
         const counts = {};
         let myVote = null;
         votesData.forEach((v) => {
-          counts[v.option_index] = (counts[v.option_index] || 0) + 1;
+          counts[v.option_id] = (counts[v.option_id] || 0) + 1;
           if (user && v.user_id === user.id) {
-            myVote = v.option_index;
+            myVote = v.option_id;
           }
         });
         setVoteCountsByOption(counts);
@@ -96,14 +96,14 @@ export default function PollCard({ poll, onDelete }) {
           .eq('id', poll.user_id)
           .maybeSingle();
 
-        if (!cancelled && !error && profileData) {
-          setAuthor(profileData);
-        }
-        // Handle case where author fetch fails - we don't want to leave author as null
-        // when we have a user_id but couldn't fetch profile
-        else if (!cancelled && poll.user_id && !profileData && !error) {
-          // Set a default author object with just the ID for display purposes
-          setAuthor({ id: poll.user_id, username: null, full_name: null });
+        if (!cancelled && !error) {
+          if (profileData) {
+            setAuthor(profileData);
+          } else {
+            // When profile doesn't exist but no error occurred,
+            // set a default author object with just the ID for display purposes
+            setAuthor({ id: poll.user_id, username: null, full_name: null });
+          }
         }
       }
     };
@@ -133,7 +133,7 @@ export default function PollCard({ poll, onDelete }) {
       {
         poll_id: poll.id,
         user_id: user.id,
-        option_index: optionIndex,
+        option_id: optionIndex,
       },
       { onConflict: 'user_id,poll_id' }
     );

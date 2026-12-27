@@ -79,7 +79,7 @@ export default function PollDetail() {
       const [{ data: votesData }, { data: commentsData }] = await Promise.all([
         supabase
           .from('poll_votes')
-          .select('option_index, user_id')
+          .select('option_id, user_id')
           .eq('poll_id', id),
         supabase
           .from('comments')
@@ -92,9 +92,9 @@ export default function PollDetail() {
         const counts = {};
         let myVote = null;
         votesData.forEach((v) => {
-          counts[v.option_index] = (counts[v.option_index] || 0) + 1;
+          counts[v.option_id] = (counts[v.option_id] || 0) + 1;
           if (user && v.user_id === user.id) {
-            myVote = v.option_index;
+            myVote = v.option_id;
           }
         });
         setVoteCountsByOption(counts);
@@ -169,7 +169,7 @@ export default function PollDetail() {
       {
         poll_id: poll.id,
         user_id: user.id,
-        option_index: optionIndex,
+        option_id: optionIndex,
       },
       { onConflict: 'user_id,poll_id' }
     );
