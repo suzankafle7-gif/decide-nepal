@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import FollowButton, { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import FollowersModal from '../components/FollowersModal';
+import { getPollStatus } from '../lib/pollHelpers';
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -575,7 +576,7 @@ export default function PublicProfile() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {currentList.map((poll) => {
-                  const isClosed = poll.is_expired || poll.is_closed;
+                  const status = getPollStatus(poll);
                   return (
                     <Link
                       key={poll.id}
@@ -588,13 +589,15 @@ export default function PublicProfile() {
                             {poll.category || 'General'}
                           </span>
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                              isClosed
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
+                              status.tone === 'closed'
                                 ? 'bg-zinc-100 text-zinc-500'
+                                : status.tone === 'urgent'
+                                ? 'bg-amber-50 text-amber-800'
                                 : 'bg-emerald-50 text-emerald-700'
                             }`}
                           >
-                            {isClosed ? 'Closed' : 'Active'}
+                            {status.label}
                           </span>
                         </div>
                         <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">

@@ -1,24 +1,31 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Heart,
   MessageCircle,
   Bookmark,
   Share2,
+  Link2,
   Trash2,
   MapPin,
   Check,
   Flag,
+  Clock,
+  AlertCircle,
 } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
+import PollOptionList from './PollOptionList';
+import { getPollStatus } from '../lib/pollHelpers';
 
 export default function PollCard({ poll, onDelete }) {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const copyTimerRef = useRef(null);
 
-  const isClosed = Boolean(poll.is_expired || poll.is_closed);
+  const pollStatus = getPollStatus(poll);
+  const isClosed = pollStatus.isClosed;
   const options = Array.isArray(poll.options) ? poll.options : [];
 
   const [liked, setLiked] = useState(false);
@@ -36,23 +43,28 @@ export default function PollCard({ poll, onDelete }) {
   const [author, setAuthor] = useState(null);
 
   useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
 
     const loadUserState = async () => {
-      const [{ data: votesData }] = await Promise.all([
-        supabase
-          .from('poll_votes')
-          .select('option_id, user_id')
-          .eq('poll_id', poll.id),
-      ]);
+      const { data: votesData } = await supabase
+        .from('poll_votes')
+        .select('option_id, user_id')
+        .eq('poll_id', poll.id);
 
       if (!cancelled && votesData) {
         const counts = {};
         let myVote = null;
         votesData.forEach((v) => {
-          counts[v.option_id] = (counts[v.option_id] || 0) + 1;
+          const key = String(v.option_id);
+          counts[key] = (counts[key] || 0) + 1;
           if (user && v.user_id === user.id) {
-            myVote = v.option_id;
+            myVote = key;
           }
         });
         setVoteCountsByOption(counts);
@@ -110,7 +122,7 @@ export default function PollCard({ poll, onDelete }) {
     return () => {
       cancelled = true;
     };
-  }, [poll.id, user]);
+  }, [poll.id, poll.user_id, user]);
 
   const requireAuth = () => {
     if (!user) {
@@ -124,6 +136,7 @@ export default function PollCard({ poll, onDelete }) {
     if (isClosed || voting) return;
     if (!requireAuth()) return;
 
+    const optionKey = String(optionIndex);
     setVoting(true);
     setErrorMsg('');
 
@@ -131,7 +144,7 @@ export default function PollCard({ poll, onDelete }) {
       {
         poll_id: poll.id,
         user_id: user.id,
-        option_id: optionIndex,
+        option_id: optionKey,
       },
       { onConflict: 'user_id,poll_id' }
     );
@@ -149,23 +162,24 @@ export default function PollCard({ poll, onDelete }) {
 
     setVoteCountsByOption((prev) => {
       const next = { ...prev };
-      if (selectedOption !== null && selectedOption !== optionIndex) {
+      if (selectedOption !== null && selectedOption !== optionKey) {
         next[selectedOption] = Math.max(0, (next[selectedOption] || 1) - 1);
       }
-      if (selectedOption !== optionIndex) {
-        next[optionIndex] = (next[optionIndex] || 0) + 1;
+      if (selectedOption !== optionKey) {
+        next[optionKey] = (next[optionKey] || 0) + 1;
       }
       return next;
     });
     if (selectedOption === null) {
       setVoteCount((c) => c + 1);
     }
-    setSelectedOption(optionIndex);
+    setSelectedOption(optionKey);
     setVoting(false);
   };
 
   const handleToggleLike = async () => {
     if (!requireAuth()) return;
+    setErrorMsg('');
     const nextLiked = !liked;
     setLiked(nextLiked);
     setLikesCount((c) => Math.max(0, c + (nextLiked ? 1 : -1)));
@@ -177,6 +191,7 @@ export default function PollCard({ poll, onDelete }) {
       if (error) {
         setLiked(!nextLiked);
         setLikesCount((c) => Math.max(0, c - 1));
+        setErrorMsg('Could not update like. Please try again.');
       }
     } else {
       const { error } = await supabase
@@ -187,12 +202,14 @@ export default function PollCard({ poll, onDelete }) {
       if (error) {
         setLiked(!nextLiked);
         setLikesCount((c) => c + 1);
+        setErrorMsg('Could not update like. Please try again.');
       }
     }
   };
 
   const handleToggleSave = async () => {
     if (!requireAuth()) return;
+    setErrorMsg('');
     const nextSaved = !saved;
     setSaved(nextSaved);
 
@@ -200,14 +217,20 @@ export default function PollCard({ poll, onDelete }) {
       const { error } = await supabase
         .from('saved_polls')
         .insert({ user_id: user.id, poll_id: poll.id });
-      if (error) setSaved(!nextSaved);
+      if (error) {
+        setSaved(!nextSaved);
+        setErrorMsg('Could not save this poll. Please try again.');
+      }
     } else {
       const { error } = await supabase
         .from('saved_polls')
         .delete()
         .eq('user_id', user.id)
         .eq('poll_id', poll.id);
-      if (error) setSaved(!nextSaved);
+      if (error) {
+        setSaved(!nextSaved);
+        setErrorMsg('Could not remove poll from saved list. Please try again.');
+      }
     }
   };
 
@@ -232,7 +255,7 @@ export default function PollCard({ poll, onDelete }) {
       if (error.code === '23505') {
         setReported(true);
       } else {
-        setErrorMsg('Could not submit report. Please try again.');
+        setErrorMsg(error.message || 'Could not submit report. Please try again.');
       }
     } else {
       setReported(true);
@@ -242,13 +265,41 @@ export default function PollCard({ poll, onDelete }) {
 
   const handleShare = async () => {
     const url = `${window.location.origin}/poll/${poll.id}`;
+    let copiedOk = false;
+
     try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        copiedOk = true;
+      }
     } catch {
-      // Clipboard fallback ignored if blocked
+      copiedOk = false;
     }
+
+    if (!copiedOk) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = url;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        copiedOk = document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      } catch {
+        copiedOk = false;
+      }
+    }
+
+    if (copiedOk) {
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2200);
+    } else {
+      setErrorMsg('Could not copy poll link automatically.');
+    }
+
     const { error } = await supabase.rpc('increment_poll_share_count', {
       target_poll_id: poll.id,
     });
@@ -260,8 +311,11 @@ export default function PollCard({ poll, onDelete }) {
     const confirmed = window.confirm('Delete this poll?');
     if (!confirmed) return;
 
+    setErrorMsg('');
     const { error } = await supabase.from('polls').delete().eq('id', poll.id);
-    if (!error && onDelete) {
+    if (error) {
+      setErrorMsg(error.message || 'Could not delete poll. Please try again.');
+    } else if (onDelete) {
       onDelete(poll.id);
     }
   };
@@ -274,9 +328,16 @@ export default function PollCard({ poll, onDelete }) {
       })
     : '';
 
+  const badgeToneClasses =
+    pollStatus.tone === 'closed'
+      ? 'bg-zinc-100 text-zinc-500'
+      : pollStatus.tone === 'urgent'
+      ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+      : 'bg-emerald-50 text-emerald-700';
+
   return (
     <article className="group/card relative dn-card dn-card-interactive p-4 sm:p-5">
-      {/* Meta row + compact hover quick micro-actions */}
+      {/* Meta row + countdown badge + hover quick micro-actions */}
       <div className="flex items-center justify-between gap-2 text-[12px] text-zinc-500 mb-2">
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
           {poll.category && (
@@ -305,27 +366,27 @@ export default function PollCard({ poll, onDelete }) {
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          {/* Compact hover/focus quick save & share micro-actions */}
+          {/* Compact hover/focus quick copy & save micro-actions */}
           <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 transition-opacity duration-150">
             <button
               type="button"
               onClick={handleShare}
-              title={copied ? 'Link copied' : 'Copy poll link'}
-              aria-label="Quick share poll"
-              className={`p-1.5 rounded-full transition-colors dn-focus-ring ${
+              title={copied ? 'Link copied' : 'Copy link'}
+              aria-label="Copy poll link"
+              className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors dn-focus-ring ${
                 copied
                   ? 'bg-emerald-50 text-emerald-700'
                   : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-200/60'
               }`}
             >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
             </button>
             <button
               type="button"
               onClick={handleToggleSave}
               title={saved ? 'Remove from saved' : 'Save poll'}
               aria-label="Quick save poll"
-              className={`p-1.5 rounded-full transition-colors dn-focus-ring ${
+              className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors dn-focus-ring ${
                 saved
                   ? 'text-[#0f294a] bg-[#0f294a]/10'
                   : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-200/60'
@@ -336,19 +397,19 @@ export default function PollCard({ poll, onDelete }) {
           </div>
 
           <span
-            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-              isClosed
-                ? 'bg-zinc-100 text-zinc-500'
-                : 'bg-emerald-50 text-emerald-700'
-            }`}
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${badgeToneClasses}`}
           >
-            <span
-              aria-hidden="true"
-              className={`h-1.5 w-1.5 rounded-full ${
-                isClosed ? 'bg-zinc-400' : 'bg-emerald-500'
-              }`}
-            />
-            {isClosed ? 'Closed' : 'Active'}
+            {pollStatus.tone === 'countdown' || pollStatus.tone === 'urgent' ? (
+              <Clock className="h-3 w-3 shrink-0" />
+            ) : (
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isClosed ? 'bg-zinc-400' : 'bg-emerald-500'
+                }`}
+              />
+            )}
+            <span>{pollStatus.label}</span>
           </span>
         </div>
       </div>
@@ -385,9 +446,12 @@ export default function PollCard({ poll, onDelete }) {
         </h2>
       </Link>
 
-      {/* Optional poll image */}
+      {/* Optional single cover photo */}
       {poll.image_url && (
-        <Link to={`/poll/${poll.id}`} className="block mb-3 overflow-hidden rounded-xl border border-zinc-200/80 dn-focus-ring">
+        <Link
+          to={`/poll/${poll.id}`}
+          className="block mb-3 overflow-hidden rounded-xl border border-zinc-200/80 dn-focus-ring"
+        >
           <img
             src={poll.image_url}
             alt={poll.question}
@@ -397,63 +461,39 @@ export default function PollCard({ poll, onDelete }) {
         </Link>
       )}
 
-      {/* Poll options — smooth hover lift, selected contrast, GPU-animated vote bars without layout shift */}
-      <div className="space-y-2 mb-3">
-        {options.map((opt, idx) => {
-          const label = typeof opt === 'string' ? opt : opt?.text || `Option ${idx + 1}`;
-          const count = voteCountsByOption[idx] || 0;
-          const pct = voteCount > 0 ? Math.round((count / voteCount) * 100) : 0;
-          const isSelected = selectedOption === idx;
-
-          return (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => handleVote(idx)}
-              disabled={isClosed || voting}
-              aria-pressed={isSelected}
-              className={`dn-poll-option dn-focus-ring w-full min-h-[48px] text-left px-4 py-3 rounded-xl border text-[14px] overflow-hidden bg-white ${
-                isSelected
-                  ? 'border-[#0f294a] ring-1 ring-[#0f294a]/20 text-zinc-950 font-semibold'
-                  : 'border-zinc-200/90 text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50/40'
-              } ${isClosed ? 'cursor-default opacity-90' : 'cursor-pointer'}`}
-            >
-              <span
-                aria-hidden="true"
-                className={`dn-vote-bar pointer-events-none absolute inset-0 w-full ${
-                  isSelected ? 'bg-[#0f294a]/[0.13]' : 'bg-zinc-100/95'
-                }`}
-                style={{
-                  transform: `scaleX(${showResults ? pct / 100 : 0})`,
-                  opacity: showResults ? 1 : 0,
-                }}
-              />
-              <span className="relative flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 min-w-0">
-                  {isSelected && (
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0f294a] text-white">
-                      <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                    </span>
-                  )}
-                  <span className="leading-snug">{label}</span>
-                </span>
-                <span
-                  className={`min-w-[3rem] text-right text-[12px] font-semibold tabular-nums shrink-0 transition-opacity duration-200 ${
-                    showResults ? 'opacity-100' : 'opacity-0'
-                  } ${isSelected ? 'text-[#0f294a]' : 'text-zinc-600'}`}
-                >
-                  {showResults ? `${pct}%` : ''}
-                </span>
-              </span>
-            </button>
-          );
-        })}
+      {/* Poll options (visual photo grid or compact text rows) */}
+      <div className="mb-3">
+        <PollOptionList
+          options={options}
+          selectedOption={selectedOption}
+          voteCount={voteCount}
+          voteCountsByOption={voteCountsByOption}
+          isClosed={isClosed}
+          voting={voting}
+          showResults={showResults}
+          onVote={handleVote}
+        />
       </div>
 
+      {copied && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-zinc-900 text-white px-3 py-1 text-[11px] font-semibold shadow-sm"
+        >
+          <Check className="h-3 w-3 text-emerald-400" />
+          <span>Link copied</span>
+        </div>
+      )}
+
       {errorMsg && (
-        <p role="alert" className="text-xs text-red-600 mb-2">
-          {errorMsg}
-        </p>
+        <div
+          role="alert"
+          className="mb-2 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+        >
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <span>{errorMsg}</span>
+        </div>
       )}
 
       {/* Action bar — 44x44px minimum touch targets */}
@@ -486,10 +526,11 @@ export default function PollCard({ poll, onDelete }) {
             onClick={handleShare}
             className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
               copied
-                ? 'text-emerald-700 bg-emerald-50 font-medium'
+                ? 'text-emerald-700 bg-emerald-50 font-semibold'
                 : 'hover:bg-zinc-100 hover:text-zinc-900'
             }`}
-            aria-label="Share poll"
+            aria-label="Copy link and share poll"
+            title="Copy link"
           >
             {copied ? <Check className="h-4 w-4 shrink-0" /> : <Share2 className="h-4 w-4 shrink-0" />}
             <span className="tabular-nums">{copied ? 'Copied' : shareCount}</span>

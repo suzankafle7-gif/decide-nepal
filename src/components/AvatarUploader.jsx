@@ -1,6 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  Camera,
   Upload,
   Trash2,
   ZoomIn,
@@ -11,13 +10,15 @@ import {
   Loader2,
   AlertCircle,
   Move,
+  Undo2,
 } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB (matches Supabase profile-media bucket limit)
+const MAX_INPUT_BYTES = 5 * 1024 * 1024; // 5 MB raw input before client crop/compress
+const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // 2 MB Supabase avatars bucket limit
 const PREVIEW_FRAME_PX = 240;
 const OUTPUT_SIZE_PX = 512;
 
@@ -67,11 +68,11 @@ function renderCroppedBlob(image, naturalSize, zoom, offset) {
             resolve({ blob: jpegBlob, mimeType: 'image/jpeg', ext: 'jpg' });
           },
           'image/jpeg',
-          0.9
+          0.88
         );
       },
       'image/webp',
-      0.9
+      0.88
     );
   });
 }
@@ -81,12 +82,12 @@ export default function AvatarUploader({
   displayName,
   username,
   onAvatarChange,
-  compact = false,
 }) {
   const { user, refreshProfile } = useAuth();
   const fileInputRef = useRef(null);
   const imageRef = useRef(null);
   const dragRef = useRef(null);
+  const undoTimerRef = useRef(null);
 
   const [selectedSrc, setSelectedSrc] = useState(null);
   const [naturalSize, setNaturalSize] = useState(null);
@@ -94,6 +95,9 @@ export default function AvatarUploader({
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [uploading, setUploading] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
+  const [undoAvatarUrl, setUndoAvatarUrl] = useState('');
+  const [restoring, setRestoring] = useState(false);
   const [error, setError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
 
@@ -101,6 +105,9 @@ export default function AvatarUploader({
     return () => {
       if (selectedSrc) {
         URL.revokeObjectURL(selectedSrc);
+      }
+      if (undoTimerRef.current) {
+        clearTimeout(undoTimerRef.current);
       }
     };
   }, [selectedSrc]);
@@ -154,6 +161,7 @@ export default function AvatarUploader({
   const handleFileChange = (e) => {
     setError('');
     setSuccessMsg('');
+    setConfirmingRemove(false);
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -163,9 +171,9 @@ export default function AvatarUploader({
       return;
     }
 
-    if (file.size > MAX_FILE_BYTES) {
+    if (file.size > MAX_INPUT_BYTES) {
       const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
-      setError(`Image is too large (${sizeMb} MB). Maximum allowed size is 5 MB.`);
+      setError(`Image is too large (${sizeMb} MB). Maximum file size is 5 MB.`);
       e.target.value = '';
       return;
     }
@@ -234,6 +242,7 @@ export default function AvatarUploader({
     setUploading(true);
     setError('');
     setSuccessMsg('');
+    setUndoAvatarUrl('');
 
     try {
       const { blob, mimeType, ext } = await renderCroppedBlob(
@@ -243,17 +252,17 @@ export default function AvatarUploader({
         offset
       );
 
-      if (blob.size > MAX_FILE_BYTES) {
-        throw new Error('Cropped image exceeds the 5 MB upload limit.');
+      if (blob.size > MAX_AVATAR_BYTES) {
+        throw new Error('Processed avatar exceeds the 2 MB storage limit. Try another image.');
       }
 
-      const filePath = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const filePath = `${user.id}/avatar.${ext}`;
       const { error: uploadError } = await supabase.storage
-        .from('profile-media')
+        .from('avatars')
         .upload(filePath, blob, {
           contentType: mimeType,
           cacheControl: '3600',
-          upsert: false,
+          upsert: true,
         });
 
       if (uploadError) {
@@ -261,17 +270,20 @@ export default function AvatarUploader({
       }
 
       const { data: urlData } = supabase.storage
-        .from('profile-media')
+        .from('avatars')
         .getPublicUrl(filePath);
 
-      const publicUrl = urlData?.publicUrl;
-      if (!publicUrl) {
-        throw new Error('Upload succeeded but could not resolve image URL.');
+      const basePublicUrl = urlData?.publicUrl;
+      if (!basePublicUrl) {
+        throw new Error('Upload succeeded but could not resolve avatar URL.');
       }
+
+      // Append cache-buster so browsers immediately show the upserted avatar
+      const versionedUrl = `${basePublicUrl}?v=${Date.now()}`;
 
       const { error: profileError } = await supabase.from('profiles').upsert({
         id: user.id,
-        avatar_url: publicUrl,
+        avatar_url: versionedUrl,
         updated_at: new Date().toISOString(),
       });
 
@@ -280,7 +292,7 @@ export default function AvatarUploader({
       }
 
       await refreshProfile();
-      onAvatarChange?.(publicUrl);
+      onAvatarChange?.(versionedUrl);
       setSuccessMsg('Profile photo updated.');
       closeCropper();
     } catch (err) {
@@ -294,9 +306,11 @@ export default function AvatarUploader({
     }
   };
 
-  const handleRemoveAvatar = async () => {
+  const handleConfirmRemoveAvatar = async () => {
     if (!user?.id || !avatarUrl || removing) return;
+    const previousUrl = avatarUrl;
     setRemoving(true);
+    setConfirmingRemove(false);
     setError('');
     setSuccessMsg('');
 
@@ -313,12 +327,46 @@ export default function AvatarUploader({
 
       await refreshProfile();
       onAvatarChange?.('');
-      setSuccessMsg('Profile photo removed.');
+      setUndoAvatarUrl(previousUrl);
+      if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = setTimeout(() => {
+        setUndoAvatarUrl('');
+      }, 8000);
     } catch (err) {
       console.error('Avatar remove failed:', err);
       setError(err?.message || 'Could not remove profile photo. Please try again.');
     } finally {
       setRemoving(false);
+    }
+  };
+
+  const handleUndoRemove = async () => {
+    if (!user?.id || !undoAvatarUrl || restoring) return;
+    const urlToRestore = undoAvatarUrl;
+    setRestoring(true);
+    setError('');
+
+    try {
+      const { error: restoreError } = await supabase
+        .from('profiles')
+        .update({
+          avatar_url: urlToRestore,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', user.id);
+
+      if (restoreError) throw restoreError;
+
+      if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+      setUndoAvatarUrl('');
+      await refreshProfile();
+      onAvatarChange?.(urlToRestore);
+      setSuccessMsg('Profile photo restored.');
+    } catch (err) {
+      console.error('Avatar restore failed:', err);
+      setError(err?.message || 'Could not restore previous profile photo.');
+    } finally {
+      setRestoring(false);
     }
   };
 
@@ -349,83 +397,103 @@ export default function AvatarUploader({
         aria-label="Choose profile picture"
       />
 
-      {compact ? (
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <UserAvatar
-              src={avatarUrl}
-              name={displayName}
-              username={username}
-              size="xl"
-              className="border-4 border-white shadow-md"
-            />
+      <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+        <UserAvatar
+          src={avatarUrl}
+          name={displayName}
+          username={username}
+          size="xl"
+          className="ring-2 ring-zinc-200/90"
+        />
+        <div className="space-y-2 flex-1 min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              disabled={uploading || removing}
-              aria-label="Upload or change profile picture"
-              title="Change profile photo"
-              className="absolute -bottom-1 -right-1 h-11 w-11 rounded-full bg-white text-[#0f294a] border border-zinc-200 shadow-md hover:bg-zinc-50 inline-flex items-center justify-center transition-colors dn-tactile-btn dn-focus-ring"
+              disabled={uploading || removing || restoring}
+              className="min-h-[44px] px-4 py-2 bg-[#0f294a] hover:bg-[#173b69] text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
             >
-              <Camera className="h-4 w-4" />
+              <Upload className="h-4 w-4" />
+              <span>{avatarUrl ? 'Replace photo' : 'Upload photo'}</span>
             </button>
-          </div>
-          {avatarUrl && (
-            <button
-              type="button"
-              onClick={handleRemoveAvatar}
-              disabled={removing || uploading}
-              className="min-h-[44px] px-3.5 py-2 text-xs font-medium text-zinc-600 hover:text-red-600 border border-zinc-200 rounded-xl hover:bg-red-50 transition-colors inline-flex items-center gap-1.5 dn-focus-ring"
-            >
-              {removing ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Trash2 className="h-3.5 w-3.5" />
-              )}
-              <span>Remove photo</span>
-            </button>
-          )}
-        </div>
-      ) : (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <UserAvatar
-            src={avatarUrl}
-            name={displayName}
-            username={username}
-            size="xl"
-            className="ring-2 ring-zinc-200/90"
-          />
-          <div className="space-y-2 flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
+
+            {avatarUrl && !confirmingRemove && (
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={uploading || removing}
-                className="min-h-[44px] px-4 py-2 bg-[#0f294a] hover:bg-[#173b69] text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
+                onClick={() => {
+                  setConfirmingRemove(true);
+                  setError('');
+                  setSuccessMsg('');
+                }}
+                disabled={removing || uploading || restoring}
+                className="min-h-[44px] px-4 py-2 text-sm font-medium text-zinc-700 hover:text-red-600 border border-zinc-200 hover:border-red-200 hover:bg-red-50 rounded-xl inline-flex items-center gap-2 transition-colors dn-focus-ring disabled:opacity-60"
               >
-                <Upload className="h-4 w-4" />
-                <span>{avatarUrl ? 'Change photo' : 'Upload photo'}</span>
+                <Trash2 className="h-4 w-4" />
+                <span>Remove photo</span>
               </button>
-              {avatarUrl && (
+            )}
+          </div>
+
+          {confirmingRemove && (
+            <div
+              role="region"
+              aria-label="Confirm remove profile photo"
+              className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3 py-2 text-xs"
+            >
+              <span className="font-medium text-amber-900">Remove your profile photo?</span>
+              <div className="flex items-center gap-1.5 ml-auto">
                 <button
                   type="button"
-                  onClick={handleRemoveAvatar}
-                  disabled={removing || uploading}
-                  className="min-h-[44px] px-4 py-2 text-sm font-medium text-zinc-700 hover:text-red-600 border border-zinc-200 hover:border-red-200 hover:bg-red-50 rounded-xl inline-flex items-center gap-2 transition-colors dn-focus-ring disabled:opacity-60"
+                  onClick={() => setConfirmingRemove(false)}
+                  disabled={removing}
+                  className="min-h-[44px] px-3 py-1.5 rounded-lg border border-zinc-200 bg-white text-zinc-700 font-semibold hover:bg-zinc-50 dn-focus-ring"
+                >
+                  Keep
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmRemoveAvatar}
+                  disabled={removing}
+                  className="min-h-[44px] px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold inline-flex items-center gap-1.5 dn-focus-ring disabled:opacity-60"
                 >
                   {removing ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
-                    <Trash2 className="h-4 w-4" />
+                    <Trash2 className="h-3.5 w-3.5" />
                   )}
-                  <span>Remove</span>
+                  <span>{removing ? 'Removing...' : 'Yes, remove'}</span>
                 </button>
-              )}
+              </div>
             </div>
-            <p className="text-xs text-zinc-500">
-              JPEG, PNG, or WebP up to 5 MB. Drag and zoom to crop before saving.
-            </p>
-          </div>
+          )}
+
+          <p className="text-xs text-zinc-500">
+            JPEG, PNG, or WebP. Drag and zoom to crop before saving.
+          </p>
+        </div>
+      </div>
+
+      {/* Undo toast after removing avatar */}
+      {undoAvatarUrl && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-center justify-between gap-3 rounded-xl bg-zinc-900 text-white px-4 py-2.5 text-xs shadow-md"
+        >
+          <span>Profile photo removed.</span>
+          <button
+            type="button"
+            onClick={handleUndoRemove}
+            disabled={restoring}
+            className="min-h-[44px] px-3 py-1.5 -my-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold inline-flex items-center gap-1.5 transition-colors dn-focus-ring disabled:opacity-50"
+          >
+            {restoring ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Undo2 className="h-3.5 w-3.5" />
+            )}
+            <span>{restoring ? 'Restoring...' : 'Undo'}</span>
+          </button>
         </div>
       )}
 

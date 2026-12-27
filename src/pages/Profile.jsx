@@ -18,10 +18,12 @@ import {
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import AvatarUploader from '../components/AvatarUploader';
+import UserAvatar from '../components/UserAvatar';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import FollowersModal from '../components/FollowersModal';
+import { getPollStatus } from '../lib/pollHelpers';
 
 export default function Profile() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
@@ -388,12 +390,12 @@ export default function Profile() {
             <div className="h-24 bg-gradient-to-r from-[#0f294a] via-[#1c3d6e] to-[#b91c3c]" />
             <div className="px-5 sm:px-6 pb-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 mb-4">
-                <AvatarUploader
-                  compact
-                  avatarUrl={avatarUrl}
-                  displayName={displayName}
+                <UserAvatar
+                  src={avatarUrl}
+                  name={displayName}
                   username={username}
-                  onAvatarChange={(url) => setAvatarUrl(url)}
+                  size="xl"
+                  className="border-4 border-white shadow-md"
                 />
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -452,7 +454,16 @@ export default function Profile() {
               )}
 
               {editing && (
-                <form onSubmit={handleSave} className="mt-5 pt-5 border-t border-zinc-100 space-y-4">
+                <form onSubmit={handleSave} className="mt-5 pt-5 border-t border-zinc-100 space-y-5">
+                  <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 space-y-2">
+                    <p className="text-xs font-semibold text-zinc-700">Profile Picture</p>
+                    <AvatarUploader
+                      avatarUrl={avatarUrl}
+                      displayName={displayName}
+                      username={username}
+                      onAvatarChange={(url) => setAvatarUrl(url)}
+                    />
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
@@ -669,7 +680,7 @@ export default function Profile() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {currentList.map((poll) => {
-                  const isClosed = poll.is_expired || poll.is_closed;
+                  const status = getPollStatus(poll);
                   return (
                     <Link
                       key={poll.id}
@@ -682,13 +693,15 @@ export default function Profile() {
                             {poll.category || 'General'}
                           </span>
                           <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-                              isClosed
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
+                              status.tone === 'closed'
                                 ? 'bg-zinc-100 text-zinc-500'
+                                : status.tone === 'urgent'
+                                ? 'bg-amber-50 text-amber-800'
                                 : 'bg-emerald-50 text-emerald-700'
                             }`}
                           >
-                            {isClosed ? 'Closed' : 'Active'}
+                            {status.label}
                           </span>
                         </div>
                         <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">

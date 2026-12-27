@@ -200,6 +200,14 @@
     will-change: transform;
   }
 
+  .dn-option-img {
+    transition: transform 280ms var(--dn-ease-out);
+  }
+
+  .group\/opt:not(:disabled):hover .dn-option-img {
+    transform: scale(1.03);
+  }
+
   .dn-fab {
     box-shadow: var(--dn-shadow-float);
     bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
@@ -336,6 +344,10 @@
   .dn-vote-bar {
     transition: none !important;
   }
+
+  .group\/opt:not(:disabled):hover .dn-option-img {
+    transform: none !important;
+  }
 }
 
 :root[data-reduced-motion='true'] *,
@@ -360,4 +372,8 @@
 
 :root[data-reduced-motion='true'] .dn-vote-bar {
   transition: none !important;
+}
+
+:root[data-reduced-motion='true'] .group\/opt:not(:disabled):hover .dn-option-img {
+  transform: none !important;
 }

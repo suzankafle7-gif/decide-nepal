@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
   Heart,
   MessageCircle,
   Bookmark,
-  Share2,
+  Link2,
   Trash2,
   MapPin,
   Check,
@@ -13,17 +13,24 @@ import {
   Flag,
   Pencil,
   Lock,
+  Clock,
+  AlertCircle,
 } from 'lucide-react';
 import Layout from '../components/Layout';
+import UserAvatar from '../components/UserAvatar';
+import PollOptionList from '../components/PollOptionList';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
+import { getPollStatus } from '../lib/pollHelpers';
 
 export default function PollDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
+  const copyTimerRef = useRef(null);
 
   const [poll, setPoll] = useState(null);
+  const [author, setAuthor] = useState(null);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -40,7 +47,7 @@ export default function PollDetail() {
   const [voteCount, setVoteCount] = useState(0);
   const [voteCountsByOption, setVoteCountsByOption] = useState({});
   const [voting, setVoting] = useState(false);
-  const [voteError, setVoteError] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const [comments, setComments] = useState([]);
   const [commentsCount, setCommentsCount] = useState(0);
@@ -50,11 +57,18 @@ export default function PollDetail() {
   const [deletingCommentId, setDeletingCommentId] = useState(null);
 
   useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
 
     const loadPoll = async () => {
       setLoading(true);
       setErrorMsg('');
+      setActionError('');
 
       const { data: pollData, error: pollError } = await supabase
         .from('polls_with_meta')
@@ -92,9 +106,10 @@ export default function PollDetail() {
         const counts = {};
         let myVote = null;
         votesData.forEach((v) => {
-          counts[v.option_id] = (counts[v.option_id] || 0) + 1;
+          const key = String(v.option_id);
+          counts[key] = (counts[key] || 0) + 1;
           if (user && v.user_id === user.id) {
-            myVote = v.option_id;
+            myVote = key;
           }
         });
         setVoteCountsByOption(counts);
@@ -105,6 +120,18 @@ export default function PollDetail() {
       if (!cancelled && commentsData) {
         setComments(commentsData);
         setCommentsCount(commentsData.length);
+      }
+
+      if (pollData.user_id) {
+        const { data: authorData } = await supabase
+          .from('profiles')
+          .select('username, full_name, avatar_url')
+          .eq('id', pollData.user_id)
+          .maybeSingle();
+
+        if (!cancelled && authorData) {
+          setAuthor(authorData);
+        }
       }
 
       if (user) {
@@ -153,7 +180,8 @@ export default function PollDetail() {
     return true;
   };
 
-  const isClosed = Boolean(poll?.is_expired || poll?.is_closed);
+  const pollStatus = getPollStatus(poll);
+  const isClosed = pollStatus.isClosed;
   const isOwner = Boolean(user && poll && user.id === poll.user_id);
   const options = Array.isArray(poll?.options) ? poll.options : [];
   const showResults = selectedOption !== null || isClosed;
@@ -162,21 +190,22 @@ export default function PollDetail() {
     if (!poll || isClosed || voting) return;
     if (!requireAuth()) return;
 
+    const optionKey = String(optionIndex);
     setVoting(true);
-    setVoteError('');
+    setActionError('');
 
     const { error } = await supabase.from('poll_votes').upsert(
       {
         poll_id: poll.id,
         user_id: user.id,
-        option_id: optionIndex,
+        option_id: optionKey,
       },
       { onConflict: 'user_id,poll_id' }
     );
 
     if (error) {
       const msg = error.message?.toLowerCase() || '';
-      setVoteError(
+      setActionError(
         msg.includes('closed') || msg.includes('expired')
           ? 'This poll is closed for voting.'
           : 'Could not save your vote. Please try again.'
@@ -187,23 +216,24 @@ export default function PollDetail() {
 
     setVoteCountsByOption((prev) => {
       const next = { ...prev };
-      if (selectedOption !== null && selectedOption !== optionIndex) {
+      if (selectedOption !== null && selectedOption !== optionKey) {
         next[selectedOption] = Math.max(0, (next[selectedOption] || 1) - 1);
       }
-      if (selectedOption !== optionIndex) {
-        next[optionIndex] = (next[optionIndex] || 0) + 1;
+      if (selectedOption !== optionKey) {
+        next[optionKey] = (next[optionKey] || 0) + 1;
       }
       return next;
     });
     if (selectedOption === null) {
       setVoteCount((c) => c + 1);
     }
-    setSelectedOption(optionIndex);
+    setSelectedOption(optionKey);
     setVoting(false);
   };
 
   const handleToggleLike = async () => {
     if (!poll || !requireAuth()) return;
+    setActionError('');
     const nextLiked = !liked;
     setLiked(nextLiked);
     setLikesCount((c) => Math.max(0, c + (nextLiked ? 1 : -1)));
@@ -215,6 +245,7 @@ export default function PollDetail() {
       if (error) {
         setLiked(!nextLiked);
         setLikesCount((c) => Math.max(0, c - 1));
+        setActionError('Could not update like. Please try again.');
       }
     } else {
       const { error } = await supabase
@@ -225,12 +256,14 @@ export default function PollDetail() {
       if (error) {
         setLiked(!nextLiked);
         setLikesCount((c) => c + 1);
+        setActionError('Could not update like. Please try again.');
       }
     }
   };
 
   const handleToggleSave = async () => {
     if (!poll || !requireAuth()) return;
+    setActionError('');
     const nextSaved = !saved;
     setSaved(nextSaved);
 
@@ -238,14 +271,20 @@ export default function PollDetail() {
       const { error } = await supabase
         .from('saved_polls')
         .insert({ user_id: user.id, poll_id: poll.id });
-      if (error) setSaved(!nextSaved);
+      if (error) {
+        setSaved(!nextSaved);
+        setActionError('Could not save poll. Please try again.');
+      }
     } else {
       const { error } = await supabase
         .from('saved_polls')
         .delete()
         .eq('user_id', user.id)
         .eq('poll_id', poll.id);
-      if (error) setSaved(!nextSaved);
+      if (error) {
+        setSaved(!nextSaved);
+        setActionError('Could not remove saved poll. Please try again.');
+      }
     }
   };
 
@@ -258,7 +297,7 @@ export default function PollDetail() {
     if (!reasonInput || !reasonInput.trim()) return;
 
     setReporting(true);
-    setVoteError('');
+    setActionError('');
 
     const { error } = await supabase.from('reports').insert({
       user_id: user.id,
@@ -270,7 +309,7 @@ export default function PollDetail() {
       if (error.code === '23505') {
         setReported(true);
       } else {
-        setVoteError('Could not submit report. Please try again.');
+        setActionError(error.message || 'Could not submit report. Please try again.');
       }
     } else {
       setReported(true);
@@ -281,13 +320,41 @@ export default function PollDetail() {
   const handleShare = async () => {
     if (!poll) return;
     const url = `${window.location.origin}/poll/${poll.id}`;
+    let copiedOk = false;
+
     try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        copiedOk = true;
+      }
     } catch {
-      // Ignore if clipboard is blocked
+      copiedOk = false;
     }
+
+    if (!copiedOk) {
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = url;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        copiedOk = document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      } catch {
+        copiedOk = false;
+      }
+    }
+
+    if (copiedOk) {
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2200);
+    } else {
+      setActionError('Could not copy link automatically.');
+    }
+
     const { error } = await supabase.rpc('increment_poll_share_count', {
       target_poll_id: poll.id,
     });
@@ -299,7 +366,7 @@ export default function PollDetail() {
     if (!window.confirm('Close this poll? No one will be able to vote after closing.')) return;
 
     setClosingPoll(true);
-    setVoteError('');
+    setActionError('');
 
     const { error } = await supabase
       .from('polls')
@@ -307,7 +374,7 @@ export default function PollDetail() {
       .eq('id', poll.id);
 
     if (error) {
-      setVoteError('Could not close poll. Please try again.');
+      setActionError(error.message || 'Could not close poll. Please try again.');
     } else {
       setPoll((prev) => (prev ? { ...prev, is_closed: true } : prev));
     }
@@ -318,8 +385,11 @@ export default function PollDetail() {
     if (!isOwner) return;
     if (!window.confirm('Delete this poll?')) return;
 
+    setActionError('');
     const { error } = await supabase.from('polls').delete().eq('id', poll.id);
-    if (!error) {
+    if (error) {
+      setActionError(error.message || 'Could not delete poll. Please try again.');
+    } else {
       navigate('/');
     }
   };
@@ -333,11 +403,18 @@ export default function PollDetail() {
     setSubmittingComment(true);
     setCommentError('');
 
+    const displayAuthor =
+      profile?.full_name ||
+      (profile?.username ? `@${profile.username}` : null) ||
+      user.user_metadata?.full_name ||
+      'Member';
+
     const { data, error } = await supabase
       .from('comments')
       .insert({
         poll_id: poll.id,
         user_id: user.id,
+        author: displayAuthor,
         content: text,
       })
       .select()
@@ -369,7 +446,7 @@ export default function PollDetail() {
       .eq('user_id', user.id);
 
     if (error) {
-      setCommentError('Could not delete reply. Please try again.');
+      setCommentError(error.message || 'Could not delete reply. Please try again.');
     } else {
       setComments((prev) => prev.filter((c) => c.id !== commentId));
       setCommentsCount((c) => Math.max(0, c - 1));
@@ -384,6 +461,13 @@ export default function PollDetail() {
           day: 'numeric',
         })
       : '';
+
+  const badgeToneClasses =
+    pollStatus.tone === 'closed'
+      ? 'bg-zinc-100 text-zinc-500'
+      : pollStatus.tone === 'urgent'
+      ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
+      : 'bg-emerald-50 text-emerald-700';
 
   return (
     <Layout>
@@ -439,10 +523,13 @@ export default function PollDetail() {
             </div>
           </div>
         ) : errorMsg || !poll ? (
-          <div className="px-4 py-12 text-center space-y-2">
-            <p className="text-sm text-zinc-600">{errorMsg || 'Poll not found.'}</p>
-            <Link to="/" className="text-xs font-semibold text-[#0f294a] hover:underline">
-              Back to Home
+          <div role="alert" className="px-4 py-12 text-center space-y-3">
+            <p className="text-sm font-medium text-zinc-700">{errorMsg || 'Poll not found.'}</p>
+            <Link
+              to="/"
+              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#0f294a] text-white text-xs font-semibold inline-flex items-center dn-focus-ring"
+            >
+              Back to Feed
             </Link>
           </div>
         ) : (
@@ -450,27 +537,24 @@ export default function PollDetail() {
             {/* Main poll section */}
             <article className="px-4 py-5">
               {/* Meta row */}
-              <div className="flex items-center justify-between gap-2 text-[13px] text-zinc-500 mb-2">
+              <div className="flex items-center justify-between gap-2 text-[13px] text-zinc-500 mb-2.5">
                 <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                   {poll.category && (
                     <Link
                       to={`/?category=${encodeURIComponent(poll.category)}`}
-                      className="font-semibold text-zinc-900 hover:underline truncate"
+                      className="px-2.5 py-0.5 rounded-full bg-[#0f294a]/[0.07] text-[#0f294a] text-xs font-semibold hover:bg-[#0f294a]/15 truncate dn-focus-ring"
                     >
                       {poll.category}
                     </Link>
                   )}
                   {poll.city && (
-                    <>
-                      <span>·</span>
-                      <Link
-                        to={`/?city=${encodeURIComponent(poll.city)}`}
-                        className="inline-flex items-center gap-0.5 hover:underline"
-                      >
-                        <MapPin className="h-3 w-3 text-zinc-400" />
-                        {poll.city}
-                      </Link>
-                    </>
+                    <Link
+                      to={`/?city=${encodeURIComponent(poll.city)}`}
+                      className="inline-flex items-center gap-0.5 hover:underline"
+                    >
+                      <MapPin className="h-3 w-3 text-[#b91c3c]/70" />
+                      {poll.city}
+                    </Link>
                   )}
                   {poll.created_at && (
                     <>
@@ -481,20 +565,52 @@ export default function PollDetail() {
                 </div>
 
                 <span
-                  className={`text-[11px] font-medium ${
-                    isClosed ? 'text-zinc-400' : 'text-emerald-700'
-                  }`}
+                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tabular-nums shrink-0 ${badgeToneClasses}`}
                 >
-                  {isClosed ? 'Closed' : 'Active'}
+                  {pollStatus.tone === 'countdown' || pollStatus.tone === 'urgent' ? (
+                    <Clock className="h-3 w-3 shrink-0" />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isClosed ? 'bg-zinc-400' : 'bg-emerald-500'
+                      }`}
+                    />
+                  )}
+                  <span>{pollStatus.label}</span>
                 </span>
               </div>
+
+              {/* Author */}
+              {author && (
+                <div className="mb-2.5">
+                  <Link
+                    to={
+                      author.username
+                        ? `/profile/${encodeURIComponent(author.username)}`
+                        : `/profile/${poll.user_id}`
+                    }
+                    className="min-h-[36px] inline-flex items-center gap-2 py-1 group rounded-full dn-focus-ring"
+                  >
+                    <UserAvatar
+                      src={author.avatar_url}
+                      name={author.full_name}
+                      username={author.username}
+                      size="xs"
+                    />
+                    <span className="text-[13px] font-semibold text-zinc-700 group-hover:text-[#0f294a] group-hover:underline">
+                      {author.full_name || author.username || 'User'}
+                    </span>
+                  </Link>
+                </div>
+              )}
 
               {/* Question */}
               <h2 className="text-[20px] font-bold text-zinc-950 leading-snug mb-3">
                 {poll.question}
               </h2>
 
-              {/* Optional image */}
+              {/* Optional single cover image */}
               {poll.image_url && (
                 <img
                   src={poll.image_url}
@@ -503,60 +619,48 @@ export default function PollDetail() {
                 />
               )}
 
-              {/* Voting options — smooth hover lift, selected contrast, GPU-animated vote bar */}
-              <div className="space-y-2.5 mb-3">
-                {options.map((opt, idx) => {
-                  const label = typeof opt === 'string' ? opt : opt?.text || `Option ${idx + 1}`;
-                  const count = voteCountsByOption[idx] || 0;
-                  const pct = voteCount > 0 ? Math.round((count / voteCount) * 100) : 0;
-                  const isSelected = selectedOption === idx;
-
-                  return (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => handleVote(idx)}
-                      disabled={isClosed || voting}
-                      aria-pressed={isSelected}
-                      className={`dn-poll-option dn-focus-ring w-full min-h-[48px] text-left px-4 py-3 rounded-xl border text-[14px] overflow-hidden bg-white ${
-                        isSelected
-                          ? 'border-[#0f294a] ring-1 ring-[#0f294a]/20 text-zinc-950 font-semibold'
-                          : 'border-zinc-200/90 text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50/40'
-                      } ${isClosed ? 'cursor-default opacity-90' : 'cursor-pointer'}`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`dn-vote-bar pointer-events-none absolute inset-0 w-full ${
-                          isSelected ? 'bg-[#0f294a]/[0.13]' : 'bg-zinc-100/95'
-                        }`}
-                        style={{
-                          transform: `scaleX(${showResults ? pct / 100 : 0})`,
-                          opacity: showResults ? 1 : 0,
-                        }}
-                      />
-                      <span className="relative flex items-center justify-between gap-3">
-                        <span className="inline-flex items-center gap-2 min-w-0">
-                          {isSelected && (
-                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0f294a] text-white">
-                              <Check className="h-2.5 w-2.5" strokeWidth={3} />
-                            </span>
-                          )}
-                          <span className="leading-snug">{label}</span>
-                        </span>
-                        <span
-                          className={`min-w-[4.75rem] text-right text-[12px] font-semibold tabular-nums shrink-0 transition-opacity duration-200 ${
-                            showResults ? 'opacity-100' : 'opacity-0'
-                          } ${isSelected ? 'text-[#0f294a]' : 'text-zinc-600'}`}
-                        >
-                          {showResults ? `${pct}% (${count})` : ''}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
+              {/* Voting options (photo grid or text rows) */}
+              <div className="mb-3">
+                <PollOptionList
+                  options={options}
+                  selectedOption={selectedOption}
+                  voteCount={voteCount}
+                  voteCountsByOption={voteCountsByOption}
+                  isClosed={isClosed}
+                  voting={voting}
+                  showResults={showResults}
+                  showVoteCount
+                  onVote={handleVote}
+                />
               </div>
 
-              {voteError && <p className="text-xs text-red-600 mb-3">{voteError}</p>}
+              {isClosed && (
+                <p className="mb-3 text-xs text-zinc-500 inline-flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>Voting is closed for this poll.</span>
+                </p>
+              )}
+
+              {copied && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-900 text-white px-3.5 py-1.5 text-xs font-semibold shadow-sm"
+                >
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Poll link copied to clipboard</span>
+                </div>
+              )}
+
+              {actionError && (
+                <div
+                  role="alert"
+                  className="mb-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{actionError}</span>
+                </div>
+              )}
 
               {/* Action bar — 44x44px minimum touch targets */}
               <div className="flex items-center justify-between pt-2 text-[13px] text-zinc-500">
@@ -582,16 +686,16 @@ export default function PollDetail() {
                   <button
                     type="button"
                     onClick={handleShare}
-                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-full transition-colors dn-focus-ring ${
                       copied
-                        ? 'text-emerald-700 bg-emerald-50 font-medium'
+                        ? 'text-emerald-700 bg-emerald-50 font-semibold'
                         : 'hover:bg-zinc-100 hover:text-zinc-900'
                     }`}
-                    aria-label="Share poll"
+                    aria-label="Copy poll link"
                   >
-                    {copied ? <Check className="h-4 w-4 shrink-0" /> : <Share2 className="h-4 w-4 shrink-0" />}
+                    {copied ? <Check className="h-4 w-4 shrink-0" /> : <Link2 className="h-4 w-4 shrink-0" />}
                     <span className="tabular-nums">
-                      {copied ? 'Copied' : shareCount}
+                      {copied ? 'Copied' : `Copy link${shareCount > 0 ? ` (${shareCount})` : ''}`}
                     </span>
                   </button>
 
@@ -656,14 +760,20 @@ export default function PollDetail() {
                     <button
                       type="submit"
                       disabled={submittingComment || !commentText.trim()}
-                      className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full bg-[#0f294a] text-white hover:bg-[#0a1d36] disabled:opacity-40 transition-colors dn-focus-ring"
+                      className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full bg-[#0f294a] text-white hover:bg-[#173b69] disabled:opacity-40 transition-colors dn-focus-ring"
                       aria-label="Post reply"
                     >
                       <Send className="h-4 w-4" />
                     </button>
                   </div>
                   {commentError && (
-                    <p role="alert" className="text-xs text-red-600 pl-2">{commentError}</p>
+                    <div
+                      role="alert"
+                      className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+                    >
+                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span>{commentError}</span>
+                    </div>
                   )}
                 </form>
               ) : (
@@ -678,7 +788,7 @@ export default function PollDetail() {
 
             {/* Comments list */}
             <section>
-              <div className="px-4 py-2.5 border-b border-zinc-100 text-xs font-semibold text-zinc-500">
+              <div className="px-4 py-2.5 border-b border-zinc-100 text-xs font-semibold text-zinc-500 tabular-nums">
                 Replies ({commentsCount})
               </div>
 
@@ -693,7 +803,13 @@ export default function PollDetail() {
                     return (
                       <div key={comment.id} className="px-4 py-3.5 space-y-1">
                         <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
-                          <span>{formatDate(comment.created_at)}</span>
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="font-semibold text-zinc-800 truncate">
+                              {comment.author || 'Member'}
+                            </span>
+                            <span className="text-zinc-300">·</span>
+                            <span className="shrink-0">{formatDate(comment.created_at)}</span>
+                          </div>
                           {isCommentOwner && (
                             <button
                               type="button"

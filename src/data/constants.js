@@ -36,5 +36,5 @@ export const DURATION_OPTIONS = [
   { label: '7 days', value: 168 },
   { label: '14 days', value: 336 },
   { label: '30 days', value: 720 },
-  { label: 'No expiry', value: 0 },
+  { label: 'Never', value: 0 },
 ];
