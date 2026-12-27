@@ -94,10 +94,16 @@ export default function PollCard({ poll, onDelete }) {
           .from('profiles')
           .select('username, full_name')
           .eq('id', poll.user_id)
-          .single();
+          .maybeSingle();
 
         if (!cancelled && !error && profileData) {
           setAuthor(profileData);
+        }
+        // Handle case where author fetch fails - we don't want to leave author as null
+        // when we have a user_id but couldn't fetch profile
+        else if (!cancelled && poll.user_id && !profileData && !error) {
+          // Set a default author object with just the ID for display purposes
+          setAuthor({ id: poll.user_id, username: null, full_name: null });
         }
       }
     };
