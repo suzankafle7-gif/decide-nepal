@@ -5,6 +5,7 @@ import {
   X,
   Home,
   PlusSquare,
+  Plus,
   Info,
   User,
   LogOut,
@@ -80,19 +81,31 @@ export default function Layout({ children }) {
     { path: '/about', label: 'About', icon: Info },
   ];
 
+  const showFloatingCreate =
+    location.pathname !== '/create' &&
+    location.pathname !== '/login' &&
+    location.pathname !== '/signup' &&
+    !location.pathname.startsWith('/edit/');
+
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
-      {/* Desktop Layout — flat X/Reddit column structure */}
+      {/* Desktop Layout — refined editorial three-column shell */}
       <div className="hidden lg:flex flex-1 max-w-6xl mx-auto w-full">
         {/* Left Navigation */}
-        <aside className="w-56 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-zinc-200 flex flex-col">
-          <Link to="/" className="px-3 mb-6 inline-flex items-center gap-2">
-            <span className="text-lg font-extrabold tracking-tight text-[#0f294a]">
-              Decide<span className="text-[#b91c3c]">.</span>np
-            </span>
-          </Link>
+        <aside className="w-56 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-zinc-200/80 flex flex-col bg-white">
+          <div className="px-3 mb-6 flex items-center justify-between gap-2">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-2 rounded-lg dn-focus-ring"
+            >
+              <span className="text-lg font-extrabold tracking-tight text-[#0f294a]">
+                Decide<span className="text-[#b91c3c]">.</span>np
+              </span>
+            </Link>
+            <NotificationsBell />
+          </div>
 
-          <nav className="flex-1">
+          <nav className="flex-1" aria-label="Primary navigation">
             <ul className="space-y-1">
               {navItems.map((item) => {
                 const active = location.pathname === item.path;
@@ -100,14 +113,14 @@ export default function Layout({ children }) {
                   <li key={item.path}>
                     <Link
                       to={item.path}
-                      className={`flex items-center gap-3.5 px-3 py-2.5 rounded-full text-[15px] transition-colors ${
+                      className={`flex items-center gap-3.5 px-3.5 py-2.5 rounded-full text-[15px] transition-colors dn-focus-ring ${
                         active
-                          ? 'font-bold text-zinc-950'
-                          : 'font-normal text-zinc-700 hover:bg-zinc-100'
+                          ? 'bg-[#0f294a]/[0.07] font-bold text-[#0f294a]'
+                          : 'font-medium text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-950'
                       }`}
                     >
                       <item.icon
-                        className="h-[22px] w-[22px]"
+                        className="h-[20px] w-[20px]"
                         strokeWidth={active ? 2.4 : 1.8}
                       />
                       <span>{item.label}</span>
@@ -119,16 +132,17 @@ export default function Layout({ children }) {
 
             <Link
               to="/create"
-              className="mt-5 w-full bg-[#b91c3c] hover:bg-[#9f1733] text-white py-2.5 rounded-full transition-colors text-[15px] font-semibold text-center block"
+              className="mt-5 w-full bg-[#b91c3c] hover:bg-[#9f1733] active:scale-[0.98] text-white py-2.5 rounded-full transition-all text-[14px] font-semibold text-center block shadow-sm dn-focus-ring"
             >
-              Ask
+              Ask a Question
             </Link>
           </nav>
 
           {user && (
             <button
+              type="button"
               onClick={handleSignOut}
-              className="mt-auto flex items-center gap-3 px-3 py-2.5 rounded-full text-sm text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+              className="mt-auto flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
             >
               <LogOut className="h-4 w-4" />
               <span>Log out</span>
@@ -137,14 +151,16 @@ export default function Layout({ children }) {
         </aside>
 
         {/* Main Feed Column */}
-        <main className="flex-1 min-w-0 border-r border-zinc-200">{children}</main>
+        <main className="flex-1 min-w-0 border-r border-zinc-200/80">{children}</main>
 
-        {/* Right Sidebar — minimal X-style lists, no floating boxes */}
-        <aside className="w-72 flex-shrink-0 sticky top-0 h-screen px-5 py-5 overflow-y-auto space-y-6">
+        {/* Right Sidebar — crisp editorial trends & cities */}
+        <aside className="w-72 flex-shrink-0 sticky top-0 h-screen px-5 py-5 overflow-y-auto space-y-6 bg-white">
           {/* Trending Topics */}
-          <section className="pb-5 border-b border-zinc-200">
-            <h2 className="text-[15px] font-bold text-zinc-900 mb-3">Trending</h2>
-            <div className="space-y-3">
+          <section className="pb-5 border-b border-zinc-200/80">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
+              Trending Topics
+            </h2>
+            <div className="space-y-1.5">
               {(topTopics.length > 0
                 ? topTopics
                 : [
@@ -156,23 +172,25 @@ export default function Layout({ children }) {
                 <Link
                   key={topic.name}
                   to={`/?category=${encodeURIComponent(topic.name)}`}
-                  className="block group"
+                  className="flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 transition-colors group dn-focus-ring"
                 >
-                  <div className="text-[14px] font-semibold text-zinc-900 group-hover:underline">
+                  <span className="text-[14px] font-semibold text-zinc-900 group-hover:text-[#0f294a] truncate">
                     {topic.name}
-                  </div>
-                  <div className="text-[12px] text-zinc-500">
+                  </span>
+                  <span className="text-[12px] text-zinc-500 tabular-nums shrink-0 ml-2">
                     {topic.count} {topic.count === 1 ? 'poll' : 'polls'}
-                  </div>
+                  </span>
                 </Link>
               ))}
             </div>
           </section>
 
           {/* Cities */}
-          <section className="pb-5 border-b border-zinc-200">
-            <h2 className="text-[15px] font-bold text-zinc-900 mb-3">Cities</h2>
-            <div className="space-y-2.5">
+          <section className="pb-5 border-b border-zinc-200/80">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
+              Cities
+            </h2>
+            <div className="space-y-1">
               {(topCities.length > 0
                 ? topCities
                 : [
@@ -184,26 +202,28 @@ export default function Layout({ children }) {
                 <Link
                   key={city.name}
                   to={`/?city=${encodeURIComponent(city.name)}`}
-                  className="flex items-center justify-between text-[14px] text-zinc-800 hover:text-[#0f294a] group"
+                  className="flex items-center justify-between px-2.5 py-1.5 -mx-2.5 rounded-xl text-[14px] text-zinc-800 hover:bg-zinc-50 hover:text-[#0f294a] transition-colors group dn-focus-ring"
                 >
-                  <span className="inline-flex items-center gap-1.5 group-hover:underline">
-                    <MapPin className="h-3.5 w-3.5 text-zinc-400" />
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <MapPin className="h-3.5 w-3.5 text-[#b91c3c]/75" />
                     {city.name}
                   </span>
-                  <span className="text-[12px] text-zinc-500">{city.count}</span>
+                  <span className="text-[12px] font-medium text-zinc-500 tabular-nums">
+                    {city.count}
+                  </span>
                 </Link>
               ))}
             </div>
           </section>
 
-          {/* Simple plain-text footer stats (like Reddit/X) */}
+          {/* Editorial footer stats */}
           <footer className="text-[12px] text-zinc-500 space-y-2 leading-relaxed">
-            <p>
-              <span className="font-semibold text-zinc-800">{stats.totalPolls}</span> polls ·{' '}
-              <span className="font-semibold text-zinc-800">{stats.totalVotes}</span> votes
+            <p className="tabular-nums">
+              <span className="font-semibold text-zinc-900">{stats.totalPolls}</span> polls ·{' '}
+              <span className="font-semibold text-zinc-900">{stats.totalVotes}</span> votes
             </p>
-            <div className="flex flex-wrap gap-x-3 gap-y-1">
-              <Link to="/about" className="hover:underline">
+            <div className="flex flex-wrap gap-x-2.5 gap-y-1">
+              <Link to="/about" className="hover:text-zinc-800 hover:underline dn-focus-ring rounded">
                 About
               </Link>
               <span>·</span>
@@ -215,34 +235,43 @@ export default function Layout({ children }) {
 
       {/* Mobile Layout */}
       <div className="lg:hidden flex flex-col min-h-screen bg-white">
-        <header className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="text-base font-extrabold tracking-tight text-[#0f294a]">
+        <header className="sticky top-0 z-20 dn-frosted border-b border-zinc-200/80 px-4 h-14 flex items-center justify-between gap-2">
+          <Link
+            to="/"
+            className="text-base font-extrabold tracking-tight text-[#0f294a] rounded-lg dn-focus-ring"
+          >
             Decide<span className="text-[#b91c3c]">.</span>np
           </Link>
 
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="p-1.5 rounded-full hover:bg-zinc-100"
-          >
-            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-          <NotificationsBell />
-      </header>
+          <div className="flex items-center gap-1.5">
+            <NotificationsBell />
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="p-2 rounded-full text-zinc-700 hover:bg-zinc-100 transition-colors dn-focus-ring"
+              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </header>
 
         {isMobileMenuOpen && (
-          <div className="border-b border-zinc-200 bg-white px-4 py-2 space-y-1">
+          <div className="border-b border-zinc-200/80 bg-white px-4 py-2 space-y-1 shadow-sm">
             <Link
               to="/profile"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-2 py-2 text-sm text-zinc-800"
+              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
             >
-              <User className="h-4 w-4" />
+              <User className="h-4 w-4 text-[#0f294a]" />
               <span>Profile</span>
             </Link>
             {user && (
               <button
+                type="button"
                 onClick={handleSignOut}
-                className="w-full flex items-center gap-2.5 px-2 py-2 text-sm text-red-600"
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 dn-focus-ring"
               >
                 <LogOut className="h-4 w-4" />
                 <span>Log out</span>
@@ -251,28 +280,52 @@ export default function Layout({ children }) {
           </div>
         )}
 
-        <div className="flex-1">{children}</div>
+        <div className="flex-1 pb-4">{children}</div>
 
-        <nav className="sticky bottom-0 bg-white border-t border-zinc-200 px-2 py-2 flex justify-around">
+        <nav
+          aria-label="Mobile navigation"
+          className="sticky bottom-0 z-20 dn-frosted border-t border-zinc-200/80 px-2 py-1.5 flex justify-around"
+        >
           {navItems.map((item) => {
             const active = location.pathname === item.path;
             return (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`p-2 rounded-full transition-colors ${
-                  active ? 'text-zinc-950' : 'text-zinc-500'
+                aria-label={item.label}
+                className={`relative p-2.5 rounded-full transition-colors dn-focus-ring ${
+                  active ? 'text-[#0f294a]' : 'text-zinc-500 hover:text-zinc-800'
                 }`}
               >
                 <item.icon
                   className="h-6 w-6"
                   strokeWidth={active ? 2.4 : 1.8}
                 />
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 left-1/2 -translate-x-1/2 h-1 w-4 rounded-full bg-[#0f294a]"
+                  />
+                )}
               </Link>
             );
           })}
         </nav>
       </div>
+
+      {/* Restrained Floating Create Poll CTA */}
+      {showFloatingCreate && (
+        <Link
+          to="/create"
+          aria-label="Create new poll"
+          className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-30 inline-flex items-center gap-2 h-11 px-4 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs sm:text-sm font-semibold dn-fab dn-focus-ring"
+        >
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15">
+            <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
+          </span>
+          <span>New poll</span>
+        </Link>
+      )}
     </div>
   );
 }

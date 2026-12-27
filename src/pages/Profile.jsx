@@ -375,20 +375,20 @@ export default function Profile() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
-      {/* Dedicated Top Bar */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-zinc-200/80">
+      {/* Dedicated Frosted Top Bar */}
+      <header className="sticky top-0 z-20 dn-frosted border-b border-zinc-200/80">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 hover:text-[#0f294a]"
+            className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 hover:text-[#0f294a] rounded-lg px-1 py-0.5 dn-focus-ring"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Feed
           </Link>
-          <span className="text-sm font-bold text-[#0f294a]">Profile</span>
+          <span className="text-sm font-bold tracking-tight text-[#0f294a]">Profile</span>
           <Link
             to="/create"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#b91c3c] hover:bg-[#9f1733] text-white rounded-lg text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#b91c3c] hover:bg-[#9f1733] active:scale-[0.98] text-white rounded-full text-xs font-semibold shadow-sm transition-all dn-focus-ring"
           >
             <Plus className="h-3.5 w-3.5" />
             New Poll
@@ -530,15 +530,15 @@ export default function Profile() {
 
         {/* Compact Stats */}
         <section className="grid grid-cols-3 gap-3">
-          <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center">
+          <div className="dn-card p-4 text-center">
             <BarChart3 className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
-            <div className="text-xl font-bold text-zinc-900">{myPolls.length}</div>
+            <div className="text-xl font-bold text-zinc-900 tabular-nums">{myPolls.length}</div>
             <div className="text-xs text-zinc-500">My Polls</div>
           </div>
           <button
             type="button"
             onClick={() => setFollowModalTab('followers')}
-            className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center hover:bg-zinc-50 transition-colors"
+            className="dn-card p-4 text-center hover:bg-zinc-50 hover:border-zinc-300 transition-all dn-focus-ring"
           >
             <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
             <div className="text-xl font-bold text-zinc-900 tabular-nums">
@@ -553,7 +553,7 @@ export default function Profile() {
           <button
             type="button"
             onClick={() => setFollowModalTab('following')}
-            className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center hover:bg-zinc-50 transition-colors"
+            className="dn-card p-4 text-center hover:bg-zinc-50 hover:border-zinc-300 transition-all dn-focus-ring"
           >
             <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
             <div className="text-xl font-bold text-zinc-900 tabular-nums">
@@ -569,35 +569,94 @@ export default function Profile() {
 
         {/* Pill Tabs */}
         <section className="space-y-4">
-          <div className="flex gap-2 bg-zinc-200/60 p-1 rounded-xl w-fit">
+          <div
+            role="tablist"
+            aria-label="Profile poll lists"
+            className="flex gap-1 bg-zinc-200/65 p-1 rounded-xl w-fit"
+          >
             {[
-              { id: 'polls', label: `My Polls (${myPolls.length})` },
-              { id: 'votes', label: `My Votes (${votedPolls.length})` },
-              { id: 'saved', label: `Saved (${savedPolls.length})` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  activeTab === tab.id
-                    ? 'bg-white text-[#0f294a] shadow-sm'
-                    : 'text-zinc-600 hover:text-zinc-900'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+              { id: 'polls', label: 'My Polls', count: myPolls.length },
+              { id: 'votes', label: 'My Votes', count: votedPolls.length },
+              { id: 'saved', label: 'Saved', count: savedPolls.length },
+            ].map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 dn-focus-ring ${
+                    isSelected
+                      ? 'bg-white text-[#0f294a] shadow-sm ring-1 ring-zinc-200/80'
+                      : 'text-zinc-600 hover:text-zinc-950'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`tabular-nums text-[11px] ${
+                      isSelected ? 'text-[#0f294a]/75' : 'text-zinc-400'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {dataLoading ? (
-            <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center text-sm text-zinc-500">
-              Loading...
+            <div aria-label="Loading polls" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[0, 1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="dn-card p-4 space-y-3 animate-pulse"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="h-4 w-16 rounded-full bg-zinc-200" />
+                    <div className="h-4 w-12 rounded-full bg-zinc-100" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="h-4 w-full rounded bg-zinc-200" />
+                    <div className="h-4 w-2/3 rounded bg-zinc-100" />
+                  </div>
+                  <div className="flex items-center justify-between pt-2 border-t border-zinc-100">
+                    <div className="h-3 w-16 rounded bg-zinc-100" />
+                    <div className="h-3 w-12 rounded bg-zinc-100" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : currentList.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center text-sm text-zinc-500">
-              {activeTab === 'polls' && 'You haven’t created any polls yet.'}
-              {activeTab === 'votes' && 'You haven’t voted on any polls yet.'}
-              {activeTab === 'saved' && 'You haven’t saved any polls yet.'}
+            <div className="dn-card p-10 text-center flex flex-col items-center">
+              <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                {activeTab === 'polls' && <BarChart3 className="h-5 w-5" />}
+                {activeTab === 'votes' && <Vote className="h-5 w-5" />}
+                {activeTab === 'saved' && <Bookmark className="h-5 w-5" />}
+              </div>
+              <p className="text-sm font-semibold text-zinc-900">
+                {activeTab === 'polls' && 'No polls created yet'}
+                {activeTab === 'votes' && 'No votes yet'}
+                {activeTab === 'saved' && 'No saved polls yet'}
+              </p>
+              <p className="mt-1 text-xs text-zinc-500 max-w-xs">
+                {activeTab === 'polls' &&
+                  'Ask the community a question and see how Nepal votes.'}
+                {activeTab === 'votes' &&
+                  'Polls you vote on across the feed will show up here.'}
+                {activeTab === 'saved' &&
+                  'Bookmark polls to revisit their results anytime.'}
+              </p>
+              {activeTab === 'polls' && (
+                <Link
+                  to="/create"
+                  className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold transition-colors dn-focus-ring"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Create your first poll
+                </Link>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -607,7 +666,7 @@ export default function Profile() {
                   <Link
                     key={poll.id}
                     to={`/poll/${poll.id}`}
-                    className="bg-white rounded-2xl border border-zinc-200/80 p-4 hover:border-[#0f294a]/30 hover:shadow-sm transition-all flex flex-col justify-between gap-3"
+                    className="dn-card p-4 hover:border-[#0f294a]/30 hover:-translate-y-0.5 hover:shadow-md transition-all flex flex-col justify-between gap-3 dn-focus-ring"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
@@ -624,13 +683,13 @@ export default function Profile() {
                           {isClosed ? 'Closed' : 'Active'}
                         </span>
                       </div>
-                      <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2">
+                      <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
                         {poll.question}
                       </h3>
                     </div>
                     <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
                       <span>{poll.city || 'Nepal'}</span>
-                      <span className="font-medium text-zinc-700">
+                      <span className="font-semibold text-zinc-700 tabular-nums">
                         {poll.vote_count || 0} votes
                       </span>
                     </div>

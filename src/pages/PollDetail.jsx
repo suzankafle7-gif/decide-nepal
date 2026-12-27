@@ -388,12 +388,12 @@ export default function PollDetail() {
   return (
     <Layout>
       <div className="min-h-screen bg-white">
-        {/* Sticky top header */}
-        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center justify-between gap-3">
+        {/* Frosted sticky top header */}
+        <div className="sticky top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="p-1.5 -ml-1.5 rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+              className="p-1.5 -ml-1.5 rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
               aria-label="Back to feed"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -405,7 +405,7 @@ export default function PollDetail() {
             <div className="flex items-center gap-2">
               <Link
                 to={`/edit/${poll.id}`}
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:text-zinc-950 px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:text-zinc-950 px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 transition-colors dn-focus-ring"
               >
                 <Pencil className="h-3.5 w-3.5" />
                 <span>Edit</span>
@@ -415,7 +415,7 @@ export default function PollDetail() {
                   type="button"
                   onClick={handleClosePoll}
                   disabled={closingPoll}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:text-amber-800 px-2.5 py-1 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:text-amber-800 px-2.5 py-1 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 transition-colors dn-focus-ring"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   <span>{closingPoll ? 'Closing...' : 'Close'}</span>
@@ -426,8 +426,17 @@ export default function PollDetail() {
         </div>
 
         {loading ? (
-          <div className="px-4 py-12 text-center text-sm text-zinc-500">
-            Loading poll...
+          <div aria-label="Loading poll" className="px-4 py-6 space-y-4 animate-pulse">
+            <div className="flex items-center gap-2">
+              <div className="h-5 w-16 rounded-full bg-zinc-200" />
+              <div className="h-4 w-24 rounded bg-zinc-100" />
+            </div>
+            <div className="h-7 w-4/5 rounded bg-zinc-200" />
+            <div className="space-y-2.5 pt-2">
+              <div className="h-12 w-full rounded-xl bg-zinc-100" />
+              <div className="h-12 w-full rounded-xl bg-zinc-100" />
+              <div className="h-12 w-full rounded-xl bg-zinc-100" />
+            </div>
           </div>
         ) : errorMsg || !poll ? (
           <div className="px-4 py-12 text-center space-y-2">
@@ -494,8 +503,8 @@ export default function PollDetail() {
                 />
               )}
 
-              {/* Voting options */}
-              <div className="space-y-2 mb-3">
+              {/* Voting options — smooth hover lift, selected contrast, GPU-animated vote bar */}
+              <div className="space-y-2.5 mb-3">
                 {options.map((opt, idx) => {
                   const label = typeof opt === 'string' ? opt : opt?.text || `Option ${idx + 1}`;
                   const count = voteCountsByOption[idx] || 0;
@@ -508,30 +517,39 @@ export default function PollDetail() {
                       type="button"
                       onClick={() => handleVote(idx)}
                       disabled={isClosed || voting}
-                      className={`relative w-full text-left px-3.5 py-2.5 rounded-lg border text-[14px] overflow-hidden transition-colors ${
+                      aria-pressed={isSelected}
+                      className={`dn-poll-option dn-focus-ring w-full min-h-[46px] text-left px-3.5 py-2.5 rounded-xl border text-[14px] overflow-hidden bg-white ${
                         isSelected
-                          ? 'border-[#0f294a] text-zinc-950 font-medium'
-                          : 'border-zinc-200 text-zinc-800 hover:border-zinc-400'
-                      } ${isClosed ? 'cursor-default opacity-85' : 'cursor-pointer'}`}
+                          ? 'border-[#0f294a] ring-1 ring-[#0f294a]/20 text-zinc-950 font-semibold'
+                          : 'border-zinc-200/90 text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50/40'
+                      } ${isClosed ? 'cursor-default opacity-90' : 'cursor-pointer'}`}
                     >
-                      {showResults && (
-                        <span
-                          className={`absolute inset-y-0 left-0 transition-all duration-300 ${
-                            isSelected ? 'bg-[#0f294a]/15' : 'bg-zinc-100'
-                          }`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      )}
-                      <span className="relative flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5">
-                          {isSelected && <Check className="h-3.5 w-3.5 text-[#0f294a]" />}
-                          {label}
+                      <span
+                        aria-hidden="true"
+                        className={`dn-vote-bar pointer-events-none absolute inset-0 w-full ${
+                          isSelected ? 'bg-[#0f294a]/[0.13]' : 'bg-zinc-100/95'
+                        }`}
+                        style={{
+                          transform: `scaleX(${showResults ? pct / 100 : 0})`,
+                          opacity: showResults ? 1 : 0,
+                        }}
+                      />
+                      <span className="relative flex items-center justify-between gap-3">
+                        <span className="inline-flex items-center gap-2 min-w-0">
+                          {isSelected && (
+                            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#0f294a] text-white">
+                              <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                            </span>
+                          )}
+                          <span className="leading-snug">{label}</span>
                         </span>
-                        {showResults && (
-                          <span className="text-[12px] text-zinc-600 tabular-nums">
-                            {pct}% ({count})
-                          </span>
-                        )}
+                        <span
+                          className={`min-w-[4.75rem] text-right text-[12px] font-semibold tabular-nums shrink-0 transition-opacity duration-200 ${
+                            showResults ? 'opacity-100' : 'opacity-0'
+                          } ${isSelected ? 'text-[#0f294a]' : 'text-zinc-600'}`}
+                        >
+                          {showResults ? `${pct}% (${count})` : ''}
+                        </span>
                       </span>
                     </button>
                   );

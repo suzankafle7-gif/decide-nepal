@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, MapPin, User, BarChart3 } from 'lucide-react';
+import { ArrowLeft, MapPin, User, BarChart3, Vote, Bookmark } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import FollowButton, { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
@@ -259,8 +259,38 @@ export default function PublicProfile() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6">
-        <p className="text-sm text-zinc-500">Loading profile...</p>
+      <div className="min-h-screen bg-zinc-50">
+        <header className="sticky top-0 z-20 dn-frosted border-b border-zinc-200/80">
+          <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+            <div className="h-4 w-14 rounded bg-zinc-200 animate-pulse" />
+            <span className="text-sm font-bold text-[#0f294a]">Profile</span>
+            <div className="w-6" />
+          </div>
+        </header>
+        <main className="max-w-3xl mx-auto px-4 py-6 space-y-6 animate-pulse" aria-label="Loading profile">
+          <div className="dn-card overflow-hidden">
+            <div className="h-24 bg-zinc-200" />
+            <div className="px-6 pb-6">
+              <div className="flex items-end justify-between -mt-10 mb-4">
+                <div className="w-20 h-20 rounded-full bg-zinc-300 border-4 border-white" />
+                <div className="h-9 w-24 rounded-xl bg-zinc-200" />
+              </div>
+              <div className="space-y-2">
+                <div className="h-5 w-40 rounded bg-zinc-200" />
+                <div className="h-3.5 w-24 rounded bg-zinc-100" />
+              </div>
+              <div className="grid grid-cols-3 gap-4 mt-5 pt-4 border-t border-zinc-100">
+                <div className="h-10 rounded-xl bg-zinc-100" />
+                <div className="h-10 rounded-xl bg-zinc-100" />
+                <div className="h-10 rounded-xl bg-zinc-100" />
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="dn-card p-4 h-32 bg-white" />
+            <div className="dn-card p-4 h-32 bg-white" />
+          </div>
+        </main>
       </div>
     );
   }
@@ -299,25 +329,25 @@ export default function PublicProfile() {
 
   return (
     <div className="min-h-screen bg-zinc-50">
-      {/* Dedicated Top Bar */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-zinc-200/80">
+      {/* Dedicated Frosted Top Bar */}
+      <header className="sticky top-0 z-20 dn-frosted border-b border-zinc-200/80">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate(-1)}
-            className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 hover:text-[#0f294a]"
+            className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 hover:text-[#0f294a] rounded-lg px-1 py-0.5 dn-focus-ring"
           >
             <ArrowLeft className="h-4 w-4" />
             Back
           </button>
-          <span className="text-sm font-bold text-[#0f294a]">Profile</span>
+          <span className="text-sm font-bold tracking-tight text-[#0f294a]">Profile</span>
           <div className="w-6" />
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-6">
         {/* Profile Header Card */}
-        <section className="bg-white rounded-2xl border border-zinc-200/80 overflow-hidden shadow-sm">
+        <section className="dn-card overflow-hidden">
           <div className="h-24 bg-gradient-to-r from-[#0f294a] via-[#1c3d6e] to-[#b91c3c]" />
           <div className="px-6 pb-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 mb-4">
@@ -376,7 +406,7 @@ export default function PublicProfile() {
               <button
                 type="button"
                 onClick={() => setFollowModalTab('followers')}
-                className="text-center flex-1 py-1.5 rounded-xl hover:bg-zinc-50 transition-colors"
+                className="text-center flex-1 py-1.5 rounded-xl hover:bg-zinc-50 transition-colors dn-focus-ring"
               >
                 <div className="text-lg font-bold text-zinc-900 tabular-nums">
                   {followerCount}
@@ -386,7 +416,7 @@ export default function PublicProfile() {
               <button
                 type="button"
                 onClick={() => setFollowModalTab('following')}
-                className="text-center flex-1 py-1.5 rounded-xl hover:bg-zinc-50 transition-colors"
+                className="text-center flex-1 py-1.5 rounded-xl hover:bg-zinc-50 transition-colors dn-focus-ring"
               >
                 <div className="text-lg font-bold text-zinc-900 tabular-nums">
                   {followingCount}
@@ -405,32 +435,60 @@ export default function PublicProfile() {
 
         {/* Pill Tabs */}
         <section className="space-y-4">
-          <div className="flex gap-2 bg-zinc-200/60 p-1 rounded-xl w-fit">
+          <div
+            role="tablist"
+            aria-label="User poll lists"
+            className="flex gap-1 bg-zinc-200/65 p-1 rounded-xl w-fit"
+          >
             {[
-              { id: 'polls', label: `Polls (${myPolls.length})` },
-              { id: 'votes', label: `Votes (${votedPolls.length})` },
-              { id: 'saved', label: `Saved (${savedPolls.length})` },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  activeTab === tab.id
-                    ? 'bg-white text-[#0f294a] shadow-sm'
-                    : 'text-zinc-600 hover:text-zinc-900'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+              { id: 'polls', label: 'Polls', count: myPolls.length },
+              { id: 'votes', label: 'Votes', count: votedPolls.length },
+              { id: 'saved', label: 'Saved', count: savedPolls.length },
+            ].map((tab) => {
+              const isSelected = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  type="button"
+                  aria-selected={isSelected}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all inline-flex items-center gap-1.5 dn-focus-ring ${
+                    isSelected
+                      ? 'bg-white text-[#0f294a] shadow-sm ring-1 ring-zinc-200/80'
+                      : 'text-zinc-600 hover:text-zinc-950'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`tabular-nums text-[11px] ${
+                      isSelected ? 'text-[#0f294a]/75' : 'text-zinc-400'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           {currentList.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center text-sm text-zinc-500">
-              {activeTab === 'polls' && "This user hasn't created any polls yet."}
-              {activeTab === 'votes' && "This user hasn't voted on any polls yet."}
-              {activeTab === 'saved' && "This user hasn't saved any polls yet."}
+            <div className="dn-card p-10 text-center flex flex-col items-center">
+              <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                {activeTab === 'polls' && <BarChart3 className="h-5 w-5" />}
+                {activeTab === 'votes' && <Vote className="h-5 w-5" />}
+                {activeTab === 'saved' && <Bookmark className="h-5 w-5" />}
+              </div>
+              <p className="text-sm font-semibold text-zinc-900">
+                {activeTab === 'polls' && 'No polls yet'}
+                {activeTab === 'votes' && 'No votes yet'}
+                {activeTab === 'saved' && 'No saved polls yet'}
+              </p>
+              <p className="mt-1 text-xs text-zinc-500">
+                {activeTab === 'polls' && "This user hasn't created any polls yet."}
+                {activeTab === 'votes' && "This user hasn't voted on any polls yet."}
+                {activeTab === 'saved' && "This user hasn't saved any polls yet."}
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -440,7 +498,7 @@ export default function PublicProfile() {
                   <Link
                     key={poll.id}
                     to={`/poll/${poll.id}`}
-                    className="bg-white rounded-2xl border border-zinc-200/80 p-4 hover:border-[#0f294a]/30 hover:shadow-sm transition-all flex flex-col justify-between gap-3"
+                    className="dn-card p-4 hover:border-[#0f294a]/30 hover:-translate-y-0.5 hover:shadow-md transition-all flex flex-col justify-between gap-3 dn-focus-ring"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
@@ -457,13 +515,13 @@ export default function PublicProfile() {
                           {isClosed ? 'Closed' : 'Active'}
                         </span>
                       </div>
-                      <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2">
+                      <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
                         {poll.question}
                       </h3>
                     </div>
                     <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
                       <span>{poll.city || 'Nepal'}</span>
-                      <span className="font-medium text-zinc-700">
+                      <span className="font-semibold text-zinc-700 tabular-nums">
                         {poll.vote_count || 0} votes
                       </span>
                     </div>

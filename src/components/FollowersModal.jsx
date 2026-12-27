@@ -248,14 +248,14 @@ export default function FollowersModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-[2px]"
+      className="dn-backdrop-surface fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-[3px]"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={activeTab === 'followers' ? 'Followers' : 'Following'}
-        className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md h-[75vh] sm:h-auto sm:max-h-[78vh] overflow-hidden flex flex-col shadow-2xl border border-zinc-200/80"
+        className="dn-modal-surface bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md h-[75vh] sm:h-auto sm:max-h-[78vh] overflow-hidden flex flex-col border border-zinc-200/80"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -266,18 +266,18 @@ export default function FollowersModal({
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-3 p-1.5 rounded-full text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 transition-colors"
+            className="absolute right-3 p-1.5 rounded-full text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 transition-colors dn-focus-ring"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Instant-switch Tabs */}
+        {/* Instant-switch Tabs with sliding active bar */}
         <div
           role="tablist"
           aria-label="Follow lists"
-          className="grid grid-cols-2 border-b border-zinc-200 shrink-0 bg-white"
+          className="relative grid grid-cols-2 border-b border-zinc-200 shrink-0 bg-white"
         >
           {[
             {
@@ -299,7 +299,7 @@ export default function FollowersModal({
                 type="button"
                 aria-selected={isSelected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 ${
+                className={`relative py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 dn-focus-ring ${
                   isSelected
                     ? 'text-[#0f294a]'
                     : 'text-zinc-500 hover:text-zinc-800'
@@ -315,15 +315,17 @@ export default function FollowersModal({
                     {tab.count}
                   </span>
                 )}
-                <span
-                  aria-hidden="true"
-                  className={`absolute bottom-0 inset-x-4 h-0.5 rounded-full transition-opacity duration-150 ${
-                    isSelected ? 'bg-[#0f294a] opacity-100' : 'opacity-0'
-                  }`}
-                />
               </button>
             );
           })}
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute bottom-0 left-0 h-0.5 w-1/2 px-5 transition-transform duration-200 ${
+              activeTab === 'following' ? 'translate-x-full' : 'translate-x-0'
+            }`}
+          >
+            <span className="block h-full w-full rounded-full bg-[#0f294a]" />
+          </span>
         </div>
 
         {/* Content */}
@@ -396,7 +398,7 @@ export default function FollowersModal({
                   <button
                     type="button"
                     onClick={() => handleUserClick(person)}
-                    className="flex items-center gap-3 flex-1 min-w-0 text-left group"
+                    className="flex items-center gap-3 flex-1 min-w-0 text-left group rounded-lg dn-focus-ring"
                   >
                     <div className="relative shrink-0">
                       {person.avatar_url ? (

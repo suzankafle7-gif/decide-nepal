@@ -1,20 +1,32 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { Plus, Search } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Plus, Search, SlidersHorizontal } from 'lucide-react';
 import Layout from '../components/Layout';
 import PollCard from '../components/PollCard';
 import { supabase } from '../lib/supabaseClient';
 import { CATEGORIES, CITIES } from '../data/constants';
 
 export default function Home() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [polls, setPolls] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
   const [sortBy, setSortBy] = useState('trending'); // trending | latest | top
-  const [selectedCategory, setSelectedCategory] = useState('All');
-  const [selectedCity, setSelectedCity] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState(
+    () => searchParams.get('category') || 'All'
+  );
+  const [selectedCity, setSelectedCity] = useState(
+    () => searchParams.get('city') || 'All'
+  );
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const paramCat = searchParams.get('category');
+    const paramCity = searchParams.get('city');
+    if (paramCat) setSelectedCategory(paramCat);
+    if (paramCity) setSelectedCity(paramCity);
+  }, [searchParams]);
 
   useEffect(() => {
     let cancelled = false;
@@ -36,7 +48,9 @@ export default function Home() {
         } else {
           let query = supabase.from('polls_with_meta').select('*').limit(50);
           if (sortBy === 'top') {
-            query = query.order('vote_count', { ascending: false }).order('created_at', { ascending: false });
+            query = query
+              .order('vote_count', { ascending: false })
+              .order('created_at', { ascending: false });
           } else {
             query = query.order('created_at', { ascending: false });
           }
@@ -63,6 +77,26 @@ export default function Home() {
     };
   }, [sortBy]);
 
+  const handleCategoryChange = (value) => {
+    setSelectedCategory(value);
+    const next = new URLSearchParams(searchParams);
+    if (value === 'All') next.delete('category');
+    else next.set('category', value);
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleCityChange = (value) => {
+    setSelectedCity(value);
+    const next = new URLSearchParams(searchParams);
+    if (value === 'All') next.delete('city');
+    else next.set('city', value);
+    setSearchParams(next, { replace: true });
+  };
+
+  const handleDeletePoll = (deletedId) => {
+    setPolls((prev) => prev.filter((p) => p.id !== deletedId));
+  };
+
   const filteredPolls = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return polls.filter((poll) => {
@@ -83,20 +117,20 @@ export default function Home() {
   return (
     <Layout>
       <div className="min-h-screen bg-white">
-        {/* Sticky header */}
-        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3">
+        {/* Frosted editorial sticky header */}
+        <div className="sticky top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3.5">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-[19px] font-bold tracking-tight text-zinc-900">
+              <h1 className="text-[20px] font-extrabold tracking-tight text-zinc-950 leading-tight">
                 Decide Nepal
               </h1>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-zinc-500 mt-0.5">
                 Community polls across Nepal
               </p>
             </div>
             <Link
               to="/create"
-              className="inline-flex items-center gap-1.5 bg-[#0f294a] hover:bg-[#0a1d36] text-white text-xs font-semibold px-3.5 py-2 rounded-full transition-colors"
+              className="inline-flex items-center gap-1.5 bg-[#0f294a] hover:bg-[#173b69] active:scale-[0.98] text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-sm transition-all dn-focus-ring"
             >
               <Plus className="h-3.5 w-3.5" />
               New poll
@@ -104,44 +138,47 @@ export default function Home() {
           </div>
 
           {/* Sort tabs */}
-          <div className="mt-3 flex items-center gap-1.5">
+          <div className="mt-3 flex items-center gap-1 bg-zinc-100/90 p-1 rounded-full w-fit">
             {[
               { id: 'trending', label: 'Trending' },
               { id: 'latest', label: 'Latest' },
               { id: 'top', label: 'Most voted' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSortBy(tab.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
-                  sortBy === tab.id
-                    ? 'bg-[#0f294a] text-white'
-                    : 'bg-zinc-100 text-zinc-600 hover:bg-zinc-200'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ].map((tab) => {
+              const active = sortBy === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setSortBy(tab.id)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all dn-focus-ring ${
+                    active
+                      ? 'bg-[#0f294a] text-white shadow-sm'
+                      : 'text-zinc-600 hover:text-zinc-950'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Search & Filters */}
           <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search polls..."
-                className="w-full text-xs bg-zinc-50 border border-zinc-200 rounded-full pl-8 pr-3 py-1.5 focus:bg-white focus:border-[#0f294a] focus:outline-none transition-colors"
+                className="w-full text-xs bg-zinc-50/90 border border-zinc-200/90 rounded-full pl-8 pr-3 py-2 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
               />
             </div>
             <div className="flex gap-2">
               <select
                 value={selectedCategory}
-                onChange={(e) => setSelectedCategory(e.target.value)}
-                className="text-xs bg-zinc-50 border border-zinc-200 rounded-full px-3 py-1.5 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+                onChange={(e) => handleCategoryChange(e.target.value)}
+                className="text-xs font-medium bg-zinc-50/90 border border-zinc-200/90 rounded-full px-3 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
                 aria-label="Filter by category"
               >
                 <option value="All">All categories</option>
@@ -153,8 +190,8 @@ export default function Home() {
               </select>
               <select
                 value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-                className="text-xs bg-zinc-50 border border-zinc-200 rounded-full px-3 py-1.5 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+                onChange={(e) => handleCityChange(e.target.value)}
+                className="text-xs font-medium bg-zinc-50/90 border border-zinc-200/90 rounded-full px-3 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
                 aria-label="Filter by city"
               >
                 <option value="All">All cities</option>
@@ -169,32 +206,63 @@ export default function Home() {
         </div>
 
         {/* Feed */}
-        <div className="divide-y divide-zinc-200">
+        <div className="divide-y divide-zinc-200/80">
           {loading ? (
-            <div className="px-4 py-12 text-center text-sm text-zinc-500">
-              Loading polls...
+            <div aria-label="Loading polls" className="divide-y divide-zinc-200/80">
+              {[0, 1, 2].map((idx) => (
+                <div key={idx} className="px-4 py-5 space-y-3 animate-pulse">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="h-5 w-16 rounded-full bg-zinc-200" />
+                      <div className="h-3.5 w-24 rounded bg-zinc-100" />
+                    </div>
+                    <div className="h-4 w-12 rounded-full bg-zinc-100" />
+                  </div>
+                  <div className="h-5 w-4/5 rounded bg-zinc-200" />
+                  <div className="space-y-2 pt-1">
+                    <div className="h-11 w-full rounded-xl bg-zinc-100" />
+                    <div className="h-11 w-full rounded-xl bg-zinc-100" />
+                  </div>
+                  <div className="flex items-center gap-5 pt-1">
+                    <div className="h-4 w-10 rounded bg-zinc-100" />
+                    <div className="h-4 w-10 rounded bg-zinc-100" />
+                    <div className="h-4 w-14 rounded bg-zinc-100" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : errorMsg ? (
-            <div className="px-4 py-12 text-center text-sm text-red-600">
+            <div role="alert" className="px-4 py-12 text-center text-sm text-red-600">
               {errorMsg}
             </div>
           ) : filteredPolls.length === 0 ? (
-            <div className="px-4 py-12 text-center">
-              <p className="text-sm text-zinc-600">No polls match your filters.</p>
+            <div className="px-6 py-14 text-center">
+              <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto mb-3">
+                <SlidersHorizontal className="h-5 w-5" />
+              </div>
+              <p className="text-sm font-semibold text-zinc-900">
+                No polls match your filters
+              </p>
+              <p className="text-xs text-zinc-500 mt-1">
+                Try broadening your search or switching categories.
+              </p>
               <button
                 type="button"
                 onClick={() => {
                   setSelectedCategory('All');
                   setSelectedCity('All');
                   setSearchQuery('');
+                  setSearchParams({}, { replace: true });
                 }}
-                className="mt-2 text-xs font-semibold text-[#0f294a] hover:underline"
+                className="mt-3 px-4 py-1.5 rounded-full text-xs font-semibold text-[#0f294a] bg-[#0f294a]/8 hover:bg-[#0f294a]/15 transition-colors dn-focus-ring"
               >
                 Clear filters
               </button>
             </div>
           ) : (
-            filteredPolls.map((poll) => <PollCard key={poll.id} poll={poll} />)
+            filteredPolls.map((poll) => (
+              <PollCard key={poll.id} poll={poll} onDelete={handleDeletePoll} />
+            ))
           )}
         </div>
       </div>
