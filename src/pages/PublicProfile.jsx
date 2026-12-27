@@ -1,73 +1,114 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabaseClient';
+import {
+  ArrowLeft,
+  MapPin,
+  User,
+  Plus,
+  Check,
+  Edit3,
+  X,
+  Bookmark,
+  Vote,
+  BarChart3,
+  Upload,
+  Heart,
+  MessageCircle,
+  Share2,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import RecentActivity from '../components/RecentActivity';
+import { supabase } from '../lib/supabaseClient';
 import FollowButton from '../components/FollowButton';
-import PollCard from '../components/PollCard';
 
 export default function PublicProfile() {
-  const { user } = useAuth();
-  const { username } = useParams();
+  const { user, profile: currentUserProfile } = useAuth();
+  const { userId } = useParams();
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
-  const [polls, setPolls] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [myPolls, setMyPolls] = useState([]);
+  const [votedPolls, setVotedPolls] = useState([]);
+  const [savedPolls, setSavedPolls] = useState([]);
   const [activeTab, setActiveTab] = useState('polls');
+  const [dataLoading, setDataLoading] = useState(false);
 
   useEffect(() => {
+    if (!userId) return;
+
     const fetchProfileData = async () => {
-      if (!username) {
-        setError('No username provided');
-        setLoading(false);
-        return;
-      }
+      setLoading(true);
+      setError(null);
 
       try {
-        // Fetch user profile by username
+        // Fetch profile data
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
           .select('*')
-          .eq('username', username)
+          .eq('id', userId)
           .single();
 
-        if (profileError) {
-          if (profileError.code === 'PGRST116') {
-            setError('User not found');
-          } else {
-            setError(profileError.message);
-          }
-          setLoading(false);
-          return;
-        }
+        if (profileError) throw profileError;
+        if (!profileData) throw new Error('Profile not found');
 
-        // Set the profile
         setProfile(profileData);
 
         // Fetch user's polls
-        const { data: pollsData, error: pollsError } = await supabase
-          .from('polls_with_meta')
-          .select('*')
-          .eq('user_id', profileData.id)
-          .order('created_at', { ascending: false });
+        const [{ data: createdData }, { data: votesData }, { data: savedData }] =
+          await Promise.all([
+            supabase
+              .from('polls_with_meta')
+              .select('*')
+              .eq('user_id', userId)
+              .order('created_at', { ascending: false }),
+            supabase
+              .from('poll_votes')
+              .select('poll_id')
+              .eq('user_id', userId),
+            supabase
+              .from('saved_polls')
+              .select('poll_id')
+              .eq('user_id', userId),
+          ]);
 
-        if (pollsError) {
-          setError(pollsError.message);
-        } else {
-          setPolls(pollsData || []);
-        }
+        setMyPolls(createdData || []);
 
-        setLoading(false);
+        const votedIds = [...new Set((votesData || []).map((v) => v.poll_id).filter(Boolean))];
+        const savedIds = [...new Set((savedData || []).map((s) => s.poll_id).filter(Boolean))];
+
+        const [votedRes, savedRes] = await Promise.all([
+          votedIds.length
+            ? supabase
+                .from('polls_with_meta')
+                .select('*')
+                .in('id', votedIds)
+                .order('created_at', { ascending: false })
+            : Promise.resolve({ data: [] }),
+          savedIds.length
+            ? supabase
+                .from('polls_with_meta')
+                .select('*')
+                .in('id', savedIds)
+                .order('created_at', { ascending: false })
+            : Promise.resolve({ data: [] }),
+        ]);
+
+        setVotedPolls(votedRes.data || []);
+        setSavedPolls(savedRes.data || []);
       } catch (err) {
         setError(err.message);
+        console.error('Error fetching profile:', err);
+      } finally {
         setLoading(false);
       }
     };
 
     fetchProfileData();
-  }, [username]);
+  }, [userId]);
+
+  const currentList =
+    activeTab === 'polls' ? myPolls : activeTab === 'votes' ? votedPolls : savedPolls;
 
   if (loading) {
     return (
@@ -77,31 +118,30 @@ export default function PublicProfile() {
     );
   }
 
-  if (error) {
+  if (error || !profile) {
     return (
-      <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-2xl border border-zinc-200/80 p-6 max-w-md text-center">
-          <p className="text-sm text-red-600">{error}</p>
+      <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-zinc-200/80 p-8 text-center space-y-4 shadow-sm">
+          <div className="w-12 h-12 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center">
+            <User className="h-6 w-6" />
+          </div>
+          <h1 className="text-xl font-bold text-zinc-900">Profile Not Found</h1>
+          <p className="text-sm text-zinc-500">
+            {error || 'The requested profile could not be found.'}
+          </p>
           <button
             onClick={() => navigate('/')}
-            className="mt-4 px-4 py-2 bg-[#0f294a] hover:bg-[#173b69] text-white rounded-xl text-sm font-medium"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#0f294a] hover:bg-[#173b69] text-white rounded-xl text-sm font-medium"
           >
-            Back to Home
+            <ArrowLeft className="h-4 w-4" />
+            Back to Feed
           </button>
         </div>
       </div>
     );
   }
 
-  if (!profile) {
-    return (
-      <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-6">
-        <p className="text-sm text-zinc-500">Profile not found</p>
-      </div>
-    );
-  }
-
-  const displayName = profile.full_name || profile.user_metadata?.full_name || 'Decide Nepal Member';
+  const displayName = profile.full_name || profile.username || 'User';
   const initials = (displayName || profile.email || '?')
     .split(' ')
     .map((part) => part[0])
@@ -109,22 +149,20 @@ export default function PublicProfile() {
     .slice(0, 2)
     .toUpperCase();
 
-  const followerCount = profile.follower_count || 0;
-  const followingCount = profile.following_count || 0;
-
   return (
     <div className="min-h-screen bg-zinc-50">
-      {/* Top Bar */}
+      {/* Dedicated Top Bar */}
       <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-zinc-200/80">
         <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
           <button
             onClick={() => navigate(-1)}
             className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 hover:text-[#0f294a]"
           >
-            <span>←</span> Back
+            <ArrowLeft className="h-4 w-4" />
+            Back
           </button>
           <span className="text-sm font-bold text-[#0f294a]">Profile</span>
-          <div></div>
+          <div className="w-6" /> {/* Spacer for alignment */}
         </div>
       </header>
 
@@ -138,9 +176,16 @@ export default function PublicProfile() {
                 {initials}
               </div>
               <div className="flex items-center gap-2">
-                {user && user.id !== profile.id && (
-                  <FollowButton userId={profile.id} username={username} />
+                {currentUserProfile?.id !== userId && (
+                  <FollowButton userId={userId} username={profile.username} />
                 )}
+                <button
+                  onClick={() => navigate('/')}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-600 hover:text-[#0f294a] border border-zinc-200 rounded-xl hover:bg-zinc-50 transition-colors"
+                >
+                  <BarChart3 className="h-3.5 w-3.5" />
+                  Home
+                </button>
               </div>
             </div>
 
@@ -149,44 +194,70 @@ export default function PublicProfile() {
                 <h1 className="text-xl font-bold text-zinc-900">{displayName}</h1>
                 {profile.city && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700">
-                    <span className="h-3 w-3 text-[#b91c3c]">📍</span>
+                    <MapPin className="h-3 w-3 text-[#b91c3c]" />
                     {profile.city}
                   </span>
                 )}
               </div>
-              <p className="text-xs text-zinc-500">{profile.email}</p>
+              {profile.username && (
+                <p className="text-sm text-zinc-500">@{profile.username}</p>
+              )}
               {profile.bio && <p className="text-sm text-zinc-700 pt-1">{profile.bio}</p>}
+            </div>
 
-              {/* Follower/Following counts */}
-              <div className="flex gap-4 mt-3">
-                <span className="text-sm font-medium text-zinc-700">
-                  <span className="font-bold">{followerCount}</span> followers
-                </span>
-                <span className="text-sm font-medium text-zinc-700">
-                  <span className="font-bold">{followingCount}</span> following
-                </span>
+            {/* Stats */}
+            <div className="flex gap-4 mt-4 pt-4 border-t border-zinc-100">
+              <div className="text-center">
+                <div className="text-lg font-bold text-zinc-900">{profile.follower_count || 0}</div>
+                <div className="text-xs text-zinc-500">Followers</div>
+              </div>
+              <div className="text-center">
+                <div className="text-lg font-bold text-zinc-900">{profile.following_count || 0}</div>
+                <div className="text-xs text-zinc-500">Following</div>
+              </div>
+              <div className="text-center">
+                <div className="text-lg font-bold text-zinc-900">{myPolls.length}</div>
+                <div className="text-xs text-zinc-500">Polls</div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Recent Activity */}
-        <section>
-          <h2 className="text-lg font-bold text-zinc-900 mb-4">Recent Activity</h2>
-          <RecentActivity />
-        </section>
+        {/* Pill Tabs */}
+        <section className="space-y-4">
+          <div className="flex gap-2 bg-zinc-200/60 p-1 rounded-xl w-fit">
+            {[
+              { id: 'polls', label: `Polls (${myPolls.length})` },
+              { id: 'votes', label: `Votes (${votedPolls.length})` },
+              { id: 'saved', label: `Saved (${savedPolls.length})` },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-4 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-white text-[#0f294a] shadow-sm'
+                    : 'text-zinc-600 hover:text-zinc-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
-        {/* Polls Section */}
-        <section>
-          <h2 className="text-lg font-bold text-zinc-900 mb-4">Polls</h2>
-
-          {polls.length === 0 ? (
+          {dataLoading ? (
             <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center text-sm text-zinc-500">
-              No polls created yet.
+              Loading...
+            </div>
+          ) : currentList.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-zinc-200/80 p-8 text-center text-sm text-zinc-500">
+              {activeTab === 'polls' && 'This user hasn\'t created any polls yet.'}
+              {activeTab === 'votes' && 'This user hasn\'t voted on any polls yet.'}
+              {activeTab === 'saved' && 'This user hasn\'t saved any polls yet.'}
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {polls.map((poll) => {
+              {currentList.map((poll) => {
                 const isClosed = poll.is_expired || poll.is_closed;
                 return (
                   <Link

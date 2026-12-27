@@ -1,5 +1,42 @@
 -- Supabase Schema for Decide Nepal
 
+-- Create profiles table
+CREATE TABLE profiles (
+  id UUID PRIMARY KEY REFERENCES auth.users ON DELETE CASCADE,
+  full_name TEXT,
+  username TEXT UNIQUE,
+  city TEXT,
+  bio TEXT,
+  avatar_url TEXT,
+  updated_at TIMESTAMP DEFAULT NOW(),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Enable RLS (Row Level Security)
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+
+-- Create policies
+CREATE POLICY "Public profile is viewable by everyone" ON profiles FOR SELECT USING (true);
+CREATE POLICY "Users can insert their own profile" ON profiles FOR INSERT WITH CHECK (auth.uid() = id);
+CREATE POLICY "Users can update their own profile" ON profiles FOR UPDATE USING (auth.uid() = id);
+
+-- Create follows table
+CREATE TABLE follows (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  follower_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  following_id UUID REFERENCES profiles(id) ON DELETE CASCADE,
+  created_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(follower_id, following_id)
+);
+
+-- Enable RLS for follows table
+ALTER TABLE follows ENABLE ROW LEVEL SECURITY;
+
+-- Create policies for follows table
+CREATE POLICY "Follows are viewable by everyone" ON follows FOR SELECT USING (true);
+CREATE POLICY "Users can insert their own follow" ON follows FOR INSERT WITH CHECK (auth.uid() = follower_id);
+CREATE POLICY "Users can delete their own follow" ON follows FOR DELETE USING (auth.uid() = follower_id);
+
 -- Create polls table
 CREATE TABLE polls (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -42,21 +79,12 @@ CREATE TABLE reports (
   is_resolved BOOLEAN DEFAULT FALSE
 );
 
--- Enable RLS (Row Level Security)
-ALTER TABLE polls ENABLE ROW LEVEL SECURITY;
-ALTER TABLE poll_options ENABLE ROW LEVEL SECURITY;
-ALTER TABLE votes ENABLE ROW LEVEL SECURITY;
-ALTER TABLE reports ENABLE ROW LEVEL SECURITY;
-
--- Create policies
-CREATE POLICY "Everyone can view polls" ON polls FOR SELECT USING (true);
-CREATE POLICY "Everyone can view poll options" ON poll_options FOR SELECT USING (true);
-CREATE POLICY "Everyone can vote" ON votes FOR INSERT WITH CHECK (true);
-CREATE POLICY "Everyone can report polls" ON reports FOR INSERT WITH CHECK (true);
-
 -- Create indexes
+CREATE INDEX idx_profiles_username ON profiles(username);
 CREATE INDEX idx_polls_category ON polls(category);
 CREATE INDEX idx_polls_city ON polls(city);
 CREATE INDEX idx_polls_created_at ON polls(created_at);
 CREATE INDEX idx_poll_options_poll_id ON poll_options(poll_id);
 CREATE INDEX idx_votes_poll_id ON votes(poll_id);
+CREATE INDEX idx_follows_follower_id ON follows(follower_id);
+CREATE INDEX idx_follows_following_id ON follows(following_id);

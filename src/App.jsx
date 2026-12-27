@@ -23,7 +23,7 @@ export default function App() {
           {/* Public to browse so shared links don't hit a login wall */}
           <Route path="/" element={<Home />} />
           <Route path="/poll/:id" element={<PollDetail />} />
-          <Route path="/profile/:username" element={<PublicProfile />} />
+          <Route path="/profile/:userId" element={<PublicProfile />} />
           <Route path="/about" element={<About />} />
 
           {/* Protected routes requiring sign-in */}

@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState(null);
 
   useEffect(() => {
     let mounted = true;
@@ -16,6 +17,11 @@ export function AuthProvider({ children }) {
       setSession(currentSession);
       setUser(currentSession?.user ?? null);
       setLoading(false);
+
+      // Fetch profile when user is available
+      if (currentSession?.user) {
+        fetchProfile(currentSession.user.id);
+      }
     });
 
     const {
@@ -24,6 +30,11 @@ export function AuthProvider({ children }) {
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       setLoading(false);
+
+      // Fetch profile when user is available
+      if (nextSession?.user) {
+        fetchProfile(nextSession.user.id);
+      }
     });
 
     return () => {
@@ -31,6 +42,34 @@ export function AuthProvider({ children }) {
       subscription.unsubscribe();
     };
   }, []);
+
+  const fetchProfile = async (userId) => {
+    if (!userId) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (error) {
+        console.error('Error fetching profile:', error);
+        setProfile(null);
+      } else {
+        setProfile(data);
+      }
+    } catch (err) {
+      console.error('Error in fetchProfile:', err);
+      setProfile(null);
+    }
+  };
+
+  const refreshProfile = async () => {
+    if (user?.id) {
+      await fetchProfile(user.id);
+    }
+  };
 
   const signUp = (email, password, metadata = {}) =>
     supabase.auth.signUp({
@@ -69,6 +108,8 @@ export function AuthProvider({ children }) {
         user,
         session,
         loading,
+        profile,
+        refreshProfile,
         signUp,
         signIn,
         signInWithGoogle,

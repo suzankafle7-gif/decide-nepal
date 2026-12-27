@@ -14,6 +14,7 @@ import {
   Bookmark,
   Vote,
   BarChart3,
+  Upload,
 } from 'lucide-react';
 import PollCard from '../components/PollCard';
 import { useAuth } from '../context/AuthContext';
@@ -26,8 +27,11 @@ export default function Profile() {
   const [activeTab, setActiveTab] = useState('polls');
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
   const [city, setCity] = useState('');
   const [bio, setBio] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [coverPhotoUrl, setCoverPhotoUrl] = useState('');
 
   const [myPolls, setMyPolls] = useState([]);
   const [votedPolls, setVotedPolls] = useState([]);
@@ -37,12 +41,16 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [coverPhotoUploading, setCoverPhotoUploading] = useState(false);
 
   useEffect(() => {
     if (profile) {
       setFullName(profile.full_name || '');
+      setUsername(profile.username || '');
       setCity(profile.city || '');
       setBio(profile.bio || '');
+      setAvatarUrl(profile.avatar_url || '');
     } else if (user?.user_metadata?.full_name) {
       setFullName(user.user_metadata.full_name);
     }
@@ -111,8 +119,10 @@ export default function Profile() {
     const { error: upsertError } = await supabase.from('profiles').upsert({
       id: user.id,
       full_name: fullName.trim() || null,
+      username: username.trim() || null,
       city: city.trim() || null,
       bio: bio.trim() || null,
+      avatar_url: avatarUrl || null,
       updated_at: new Date().toISOString(),
     });
 
@@ -125,6 +135,45 @@ export default function Profile() {
       setTimeout(() => setSaved(false), 2000);
     }
     setSaving(false);
+  };
+
+  const handleAvatarUpload = async (e) => {
+    if (!user || !e.target.files[0]) return;
+
+    setAvatarUploading(true);
+    setError(null);
+
+    try {
+      const file = e.target.files[0];
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}/avatar-${Date.now()}.${fileExt}`;
+      const filePath = `profile-images/${fileName}`;
+
+      // Upload to Supabase Storage
+      const { error: uploadError } = await supabase.storage
+        .from('profile-images')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: true,
+        });
+
+      if (uploadError) {
+        throw uploadError;
+      }
+
+      // Get the public URL
+      const { data: urlData } = supabase.storage
+        .from('profile-images')
+        .getPublicUrl(filePath);
+
+      if (urlData?.publicUrl) {
+        setAvatarUrl(urlData.publicUrl);
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setAvatarUploading(false);
+    }
   };
 
   const handleSignOut = async () => {
@@ -211,8 +260,22 @@ export default function Profile() {
           <div className="h-24 bg-gradient-to-r from-[#0f294a] via-[#1c3d6e] to-[#b91c3c]" />
           <div className="px-6 pb-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 mb-4">
-              <div className="w-20 h-20 rounded-full bg-[#0f294a] text-white border-4 border-white shadow-md flex items-center justify-center font-bold text-2xl">
-                {initials}
+              <div className="relative">
+                <div className="w-20 h-20 rounded-full bg-[#0f294a] text-white border-4 border-white shadow-md flex items-center justify-center font-bold text-2xl">
+                  {initials}
+                </div>
+                {editing && (
+                  <label className="absolute -bottom-1 -right-1 bg-white rounded-full p-1 shadow-md cursor-pointer hover:bg-zinc-50">
+                    <Upload className="h-4 w-4 text-[#0f294a]" />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarUpload}
+                      disabled={avatarUploading}
+                      className="hidden"
+                    />
+                  </label>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <button
@@ -274,6 +337,18 @@ export default function Profile() {
                       className="w-full p-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a] focus:border-transparent"
                     />
                   </div>
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-700 mb-1">Username</label>
+                    <input
+                      type="text"
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="Username (optional)"
+                      className="w-full p-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a] focus:border-transparent"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-medium text-zinc-700 mb-1">City</label>
                     <div className="relative">
