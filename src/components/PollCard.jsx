@@ -32,6 +32,7 @@ export default function PollCard({ poll, onDelete }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [reported, setReported] = useState(false);
   const [reporting, setReporting] = useState(false);
+  const [author, setAuthor] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,6 +85,19 @@ export default function PollCard({ poll, onDelete }) {
           setLiked(Boolean(likeRow));
           setSaved(Boolean(saveRow));
           setReported(Boolean(reportRow));
+        }
+      }
+
+      // Fetch author information
+      if (poll.user_id) {
+        const { data: profileData, error } = await supabase
+          .from('profiles')
+          .select('username, full_name')
+          .eq('id', poll.user_id)
+          .single();
+
+        if (!cancelled && !error && profileData) {
+          setAuthor(profileData);
         }
       }
     };
@@ -297,6 +311,21 @@ export default function PollCard({ poll, onDelete }) {
           {isClosed ? 'Closed' : 'Active'}
         </span>
       </div>
+
+      {/* Author information */}
+      {author && (
+        <div className="mb-2">
+          <Link
+            to={author.username
+              ? `/profile/${author.username}`
+              : `/profile/${poll.user_id}`}
+            className="text-sm font-medium text-[#0f294a] hover:underline"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {author.full_name || author.username || 'User'}
+          </Link>
+        </div>
+      )}
 
       {/* Question */}
       <Link to={`/poll/${poll.id}`} className="block mb-3 group">
