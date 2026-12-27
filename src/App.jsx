@@ -9,6 +9,8 @@ import PollDetail from './pages/PollDetail';
 import AuthPage from './pages/AuthPage';
 import Profile from './pages/Profile';
 import PublicProfile from './pages/PublicProfile';
+import Settings from './pages/Settings';
+import Notifications from './pages/Notifications';
 import About from './pages/About';
 import NotFound from './pages/NotFound';
 
@@ -22,6 +24,7 @@ export default function App() {
 
           {/* Public to browse so shared links don't hit a login wall */}
           <Route path="/" element={<Home />} />
+          <Route path="/explore" element={<Home mode="explore" />} />
           <Route path="/poll/:id" element={<PollDetail />} />
           <Route path="/profile/:userId" element={<PublicProfile />} />
           <Route path="/about" element={<About />} />
@@ -30,9 +33,11 @@ export default function App() {
           <Route path="/create" element={<ProtectedRoute><CreatePoll /></ProtectedRoute>} />
           <Route path="/edit/:id" element={<ProtectedRoute><EditPoll /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+          <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
 
-          <Route path="*" element={<NotFound />} />
           <Route path="/admin" element={<AdminModeration />} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

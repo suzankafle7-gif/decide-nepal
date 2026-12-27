@@ -116,25 +116,26 @@ export default function NotificationsBell() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Notifications"
-        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0f294a] transition hover:bg-slate-50"
+        aria-expanded={open}
+        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0f294a] transition hover:bg-slate-50 dn-focus-ring"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white tabular-nums">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+        <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2">
             <h3 className="text-sm font-bold text-[#0f294a]">Notifications</h3>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-900"
+                className="min-h-[44px] px-2 -mr-2 flex items-center gap-1 text-xs font-medium text-sky-700 hover:text-sky-900 rounded-lg dn-focus-ring"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Mark all read
@@ -203,6 +204,15 @@ export default function NotificationsBell() {
                 );
               })
             )}
+          </div>
+          <div className="border-t border-slate-100 bg-slate-50/70 px-3 py-1">
+            <Link
+              to="/notifications"
+              onClick={() => setOpen(false)}
+              className="min-h-[44px] w-full flex items-center justify-center text-xs font-semibold text-[#0f294a] hover:underline rounded-lg dn-focus-ring"
+            >
+              View all notifications
+            </Link>
           </div>
         </div>
       )}

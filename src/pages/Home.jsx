@@ -6,13 +6,14 @@ import PollCard from '../components/PollCard';
 import { supabase } from '../lib/supabaseClient';
 import { CATEGORIES, CITIES } from '../data/constants';
 
-export default function Home() {
+export default function Home({ mode = 'feed' }) {
+  const isExplore = mode === 'explore';
   const [searchParams, setSearchParams] = useSearchParams();
   const [polls, setPolls] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
-  const [sortBy, setSortBy] = useState('trending'); // trending | latest | top
+  const [sortBy, setSortBy] = useState(isExplore ? 'top' : 'trending'); // trending | latest | top
   const [selectedCategory, setSelectedCategory] = useState(
     () => searchParams.get('category') || 'All'
   );
@@ -20,6 +21,10 @@ export default function Home() {
     () => searchParams.get('city') || 'All'
   );
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    setSortBy(isExplore ? 'top' : 'trending');
+  }, [isExplore]);
 
   useEffect(() => {
     const paramCat = searchParams.get('category');
@@ -118,21 +123,23 @@ export default function Home() {
     <Layout>
       <div className="min-h-screen bg-white">
         {/* Frosted editorial sticky header */}
-        <div className="sticky top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3.5">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3.5">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h1 className="text-[20px] font-extrabold tracking-tight text-zinc-950 leading-tight">
-                Decide Nepal
+                {isExplore ? 'Explore Polls' : 'Decide Nepal'}
               </h1>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Community polls across Nepal
+                {isExplore
+                  ? 'Discover top topics and local voices across Nepal'
+                  : 'Community polls across Nepal'}
               </p>
             </div>
             <Link
               to="/create"
-              className="inline-flex items-center gap-1.5 bg-[#0f294a] hover:bg-[#173b69] active:scale-[0.98] text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-sm transition-all dn-focus-ring"
+              className="min-h-[44px] inline-flex items-center gap-1.5 bg-[#0f294a] hover:bg-[#173b69] active:scale-[0.98] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-sm transition-all dn-tactile-btn dn-focus-ring"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
               New poll
             </Link>
           </div>
@@ -150,7 +157,7 @@ export default function Home() {
                   key={tab.id}
                   type="button"
                   onClick={() => setSortBy(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all dn-focus-ring ${
+                  className={`min-h-[40px] sm:min-h-[38px] px-4 py-2 rounded-full text-xs font-semibold transition-all dn-focus-ring ${
                     active
                       ? 'bg-[#0f294a] text-white shadow-sm'
                       : 'text-zinc-600 hover:text-zinc-950'
@@ -165,20 +172,20 @@ export default function Home() {
           {/* Search & Filters */}
           <div className="mt-3 flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Search className="h-3.5 w-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search polls..."
-                className="w-full text-xs bg-zinc-50/90 border border-zinc-200/90 rounded-full pl-8 pr-3 py-2 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
+                className="w-full min-h-[44px] text-sm sm:text-xs bg-zinc-50/90 border border-zinc-200/90 rounded-full pl-9 pr-3.5 py-2.5 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
               />
             </div>
             <div className="flex gap-2">
               <select
                 value={selectedCategory}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="text-xs font-medium bg-zinc-50/90 border border-zinc-200/90 rounded-full px-3 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
+                className="flex-1 sm:flex-initial min-h-[44px] text-xs font-medium bg-zinc-50/90 border border-zinc-200/90 rounded-full px-3.5 py-2.5 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
                 aria-label="Filter by category"
               >
                 <option value="All">All categories</option>
@@ -191,7 +198,7 @@ export default function Home() {
               <select
                 value={selectedCity}
                 onChange={(e) => handleCityChange(e.target.value)}
-                className="text-xs font-medium bg-zinc-50/90 border border-zinc-200/90 rounded-full px-3 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
+                className="flex-1 sm:flex-initial min-h-[44px] text-xs font-medium bg-zinc-50/90 border border-zinc-200/90 rounded-full px-3.5 py-2.5 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
                 aria-label="Filter by city"
               >
                 <option value="All">All cities</option>
@@ -203,6 +210,28 @@ export default function Home() {
               </select>
             </div>
           </div>
+
+          {isExplore && (
+            <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+              {['All', ...CATEGORIES].map((cat) => {
+                const active = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => handleCategoryChange(cat)}
+                    className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
+                      active
+                        ? 'bg-[#0f294a] text-white border-[#0f294a]'
+                        : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50'
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Feed */}
@@ -254,7 +283,7 @@ export default function Home() {
                   setSearchQuery('');
                   setSearchParams({}, { replace: true });
                 }}
-                className="mt-3 px-4 py-1.5 rounded-full text-xs font-semibold text-[#0f294a] bg-[#0f294a]/8 hover:bg-[#0f294a]/15 transition-colors dn-focus-ring"
+                className="mt-3 min-h-[44px] px-5 py-2 rounded-full text-xs font-semibold text-[#0f294a] bg-[#0f294a]/8 hover:bg-[#0f294a]/15 transition-colors dn-focus-ring"
               >
                 Clear filters
               </button>

@@ -12,17 +12,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
-
-function getAuthorInitials(author) {
-  const label = author?.full_name || author?.username || 'U';
-  return label
-    .trim()
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
+import UserAvatar from './UserAvatar';
 
 export default function PollCard({ poll, onDelete }) {
   const { user } = useAuth();
@@ -102,7 +92,7 @@ export default function PollCard({ poll, onDelete }) {
       if (poll.user_id) {
         const { data: profileData, error } = await supabase
           .from('profiles')
-          .select('username, full_name')
+          .select('username, full_name, avatar_url')
           .eq('id', poll.user_id)
           .maybeSingle();
 
@@ -110,7 +100,7 @@ export default function PollCard({ poll, onDelete }) {
           if (profileData) {
             setAuthor(profileData);
           } else {
-            setAuthor({ id: poll.user_id, username: null, full_name: null });
+            setAuthor({ id: poll.user_id, username: null, full_name: null, avatar_url: null });
           }
         }
       }
@@ -372,12 +362,15 @@ export default function PollCard({ poll, onDelete }) {
                 ? `/profile/${encodeURIComponent(author.username)}`
                 : `/profile/${poll.user_id}`
             }
-            className="inline-flex items-center gap-2 group/author rounded-full dn-focus-ring"
+            className="min-h-[36px] inline-flex items-center gap-2 py-1 group/author rounded-full dn-focus-ring"
             onClick={(e) => e.stopPropagation()}
           >
-            <span className="h-5 w-5 rounded-full bg-[#0f294a]/10 text-[#0f294a] text-[10px] font-bold flex items-center justify-center ring-1 ring-[#0f294a]/15">
-              {getAuthorInitials(author)}
-            </span>
+            <UserAvatar
+              src={author.avatar_url}
+              name={author.full_name}
+              username={author.username}
+              size="xs"
+            />
             <span className="text-[13px] font-semibold text-zinc-700 group-hover/author:text-[#0f294a] group-hover/author:underline transition-colors">
               {author.full_name || author.username || 'User'}
             </span>
@@ -419,7 +412,7 @@ export default function PollCard({ poll, onDelete }) {
               onClick={() => handleVote(idx)}
               disabled={isClosed || voting}
               aria-pressed={isSelected}
-              className={`dn-poll-option dn-focus-ring w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl border text-[14px] overflow-hidden bg-white ${
+              className={`dn-poll-option dn-focus-ring w-full min-h-[48px] text-left px-4 py-3 rounded-xl border text-[14px] overflow-hidden bg-white ${
                 isSelected
                   ? 'border-[#0f294a] ring-1 ring-[#0f294a]/20 text-zinc-950 font-semibold'
                   : 'border-zinc-200/90 text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50/40'
@@ -463,85 +456,85 @@ export default function PollCard({ poll, onDelete }) {
         </p>
       )}
 
-      {/* Action bar */}
-      <div className="flex items-center justify-between pt-1.5 text-[13px] text-zinc-500">
-        <div className="flex items-center gap-4 sm:gap-5">
+      {/* Action bar — 44x44px minimum touch targets */}
+      <div className="flex items-center justify-between pt-1 text-[13px] text-zinc-500">
+        <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={handleToggleLike}
-            className={`inline-flex items-center gap-1.5 py-1 px-1.5 -ml-1.5 rounded-full hover:bg-rose-50 hover:text-[#b91c3c] transition-colors dn-focus-ring ${
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#b91c3c] transition-colors dn-focus-ring ${
               liked ? 'text-[#b91c3c] font-semibold' : ''
             }`}
             aria-label="Like poll"
             aria-pressed={liked}
           >
-            <Heart className="h-4 w-4" fill={liked ? 'currentColor' : 'none'} />
+            <Heart className="h-4 w-4 shrink-0" fill={liked ? 'currentColor' : 'none'} />
             <span className="tabular-nums">{likesCount}</span>
           </button>
 
           <Link
             to={`/poll/${poll.id}`}
-            className="inline-flex items-center gap-1.5 py-1 px-1.5 rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
             aria-label="Comments"
           >
-            <MessageCircle className="h-4 w-4" />
+            <MessageCircle className="h-4 w-4 shrink-0" />
             <span className="tabular-nums">{poll.comments_count || 0}</span>
           </Link>
 
           <button
             type="button"
             onClick={handleShare}
-            className={`inline-flex items-center gap-1.5 py-1 px-1.5 rounded-full transition-colors dn-focus-ring ${
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
               copied
                 ? 'text-emerald-700 bg-emerald-50 font-medium'
                 : 'hover:bg-zinc-100 hover:text-zinc-900'
             }`}
             aria-label="Share poll"
           >
-            {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-4 w-4" />}
+            {copied ? <Check className="h-4 w-4 shrink-0" /> : <Share2 className="h-4 w-4 shrink-0" />}
             <span className="tabular-nums">{copied ? 'Copied' : shareCount}</span>
           </button>
 
-          <span className="text-[12px] text-zinc-400 tabular-nums">
+          <span className="text-[12px] text-zinc-400 tabular-nums pl-1">
             {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-0.5 -mr-1.5">
           <button
             type="button"
             onClick={handleReport}
             disabled={reported || reporting}
-            className={`inline-flex items-center gap-1 p-1.5 rounded-full text-[12px] hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring ${
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-2 rounded-full text-[12px] hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring ${
               reported ? 'text-red-600 cursor-default' : ''
             }`}
             aria-label={reported ? 'Reported' : 'Report poll'}
             title={reported ? 'You reported this poll' : 'Report poll'}
           >
-            <Flag className="h-3.5 w-3.5" fill={reported ? 'currentColor' : 'none'} />
+            <Flag className="h-4 w-4 shrink-0" fill={reported ? 'currentColor' : 'none'} />
             {reported && <span className="text-[11px] font-medium">Reported</span>}
           </button>
 
           <button
             type="button"
             onClick={handleToggleSave}
-            className={`p-1.5 rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring ${
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring ${
               saved ? 'text-[#0f294a]' : ''
             }`}
             aria-label="Save poll"
             aria-pressed={saved}
           >
-            <Bookmark className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} />
+            <Bookmark className="h-4 w-4 shrink-0" fill={saved ? 'currentColor' : 'none'} />
           </button>
 
           {user && user.id === poll.user_id && (
             <button
               type="button"
               onClick={handleDelete}
-              className="p-1.5 rounded-full hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring"
               aria-label="Delete poll"
             >
-              <Trash2 className="h-4 w-4" />
+              <Trash2 className="h-4 w-4 shrink-0" />
             </button>
           )}
         </div>

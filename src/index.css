@@ -48,6 +48,26 @@
   --dn-font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
+/* High-contrast accessibility preference */
+:root[data-contrast='high'] {
+  --dn-ink: #020617;
+  --dn-ink-muted: #27272a;
+  --dn-border: rgba(113, 113, 122, 0.72);
+  --dn-border-strong: rgba(39, 39, 42, 0.9);
+  --dn-frosted-bg: rgba(255, 255, 255, 0.96);
+}
+
+:root[data-contrast='high'] .text-zinc-500,
+:root[data-contrast='high'] .text-zinc-400 {
+  color: #3f3f46;
+}
+
+:root[data-contrast='high'] .border-zinc-200,
+:root[data-contrast='high'] .border-zinc-200\/80,
+:root[data-contrast='high'] .border-zinc-200\/90 {
+  border-color: rgba(113, 113, 122, 0.75);
+}
+
 @layer base {
   html {
     font-family: var(--dn-font-sans);
@@ -182,7 +202,7 @@
 
   .dn-fab {
     box-shadow: var(--dn-shadow-float);
-    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
     right: 1rem;
     transition:
       transform var(--dn-dur-fast) var(--dn-ease-spring),
@@ -291,7 +311,7 @@
   animation: blobPulse 8s ease-in-out infinite;
 }
 
-/* Respect user reduced-motion preferences */
+/* Respect user reduced-motion preferences (OS media query + explicit Settings toggle) */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -316,4 +336,28 @@
   .dn-vote-bar {
     transition: none !important;
   }
+}
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-reduced-motion='true'] .dn-card-interactive:hover,
+:root[data-reduced-motion='true'] .dn-card-interactive:active,
+:root[data-reduced-motion='true'] .dn-tactile-btn:not(:disabled):hover,
+:root[data-reduced-motion='true'] .dn-tactile-btn:not(:disabled):active,
+:root[data-reduced-motion='true'] .dn-poll-option:not(:disabled):hover,
+:root[data-reduced-motion='true'] .dn-poll-option:not(:disabled):active,
+:root[data-reduced-motion='true'] .dn-fab:hover,
+:root[data-reduced-motion='true'] .dn-fab:active {
+  transform: none !important;
+}
+
+:root[data-reduced-motion='true'] .dn-vote-bar {
+  transition: none !important;
 }

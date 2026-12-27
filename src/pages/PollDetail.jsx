@@ -389,23 +389,23 @@ export default function PollDetail() {
     <Layout>
       <div className="min-h-screen bg-white">
         {/* Frosted sticky top header */}
-        <div className="sticky top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-2.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 min-w-0">
             <Link
               to="/"
-              className="p-1.5 -ml-1.5 rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
+              className="h-11 w-11 -ml-2 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
               aria-label="Back to feed"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-5 w-5" />
             </Link>
-            <h1 className="text-[17px] font-bold text-zinc-900">Poll</h1>
+            <h1 className="text-[17px] font-bold text-zinc-900 truncate">Poll</h1>
           </div>
 
           {isOwner && (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <Link
                 to={`/edit/${poll.id}`}
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-700 hover:text-zinc-950 px-2.5 py-1 rounded-full border border-zinc-200 hover:bg-zinc-50 transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700 hover:text-zinc-950 px-3.5 py-2 rounded-full border border-zinc-200 hover:bg-zinc-50 transition-colors dn-focus-ring"
               >
                 <Pencil className="h-3.5 w-3.5" />
                 <span>Edit</span>
@@ -415,7 +415,7 @@ export default function PollDetail() {
                   type="button"
                   onClick={handleClosePoll}
                   disabled={closingPoll}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 hover:text-amber-800 px-2.5 py-1 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 transition-colors dn-focus-ring"
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-800 px-3.5 py-2 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 transition-colors dn-focus-ring"
                 >
                   <Lock className="h-3.5 w-3.5" />
                   <span>{closingPoll ? 'Closing...' : 'Close'}</span>
@@ -518,7 +518,7 @@ export default function PollDetail() {
                       onClick={() => handleVote(idx)}
                       disabled={isClosed || voting}
                       aria-pressed={isSelected}
-                      className={`dn-poll-option dn-focus-ring w-full min-h-[46px] text-left px-3.5 py-2.5 rounded-xl border text-[14px] overflow-hidden bg-white ${
+                      className={`dn-poll-option dn-focus-ring w-full min-h-[48px] text-left px-4 py-3 rounded-xl border text-[14px] overflow-hidden bg-white ${
                         isSelected
                           ? 'border-[#0f294a] ring-1 ring-[#0f294a]/20 text-zinc-950 font-semibold'
                           : 'border-zinc-200/90 text-zinc-800 hover:border-zinc-300 hover:bg-zinc-50/40'
@@ -558,77 +558,83 @@ export default function PollDetail() {
 
               {voteError && <p className="text-xs text-red-600 mb-3">{voteError}</p>}
 
-              {/* Action bar */}
+              {/* Action bar — 44x44px minimum touch targets */}
               <div className="flex items-center justify-between pt-2 text-[13px] text-zinc-500">
-                <div className="flex items-center gap-5">
+                <div className="flex items-center gap-1 sm:gap-2">
                   <button
                     type="button"
                     onClick={handleToggleLike}
-                    className={`inline-flex items-center gap-1.5 hover:text-[#b91c3c] transition-colors ${
-                      liked ? 'text-[#b91c3c] font-medium' : ''
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#b91c3c] transition-colors dn-focus-ring ${
+                      liked ? 'text-[#b91c3c] font-semibold' : ''
                     }`}
                     aria-label="Like poll"
+                    aria-pressed={liked}
                   >
-                    <Heart className="h-4 w-4" fill={liked ? 'currentColor' : 'none'} />
+                    <Heart className="h-4 w-4 shrink-0" fill={liked ? 'currentColor' : 'none'} />
                     <span className="tabular-nums">{likesCount}</span>
                   </button>
 
-                  <span className="inline-flex items-center gap-1.5">
-                    <MessageCircle className="h-4 w-4" />
+                  <span className="min-h-[44px] inline-flex items-center gap-1.5 px-2">
+                    <MessageCircle className="h-4 w-4 shrink-0" />
                     <span className="tabular-nums">{commentsCount}</span>
                   </span>
 
                   <button
                     type="button"
                     onClick={handleShare}
-                    className="inline-flex items-center gap-1.5 hover:text-zinc-900 transition-colors"
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
+                      copied
+                        ? 'text-emerald-700 bg-emerald-50 font-medium'
+                        : 'hover:bg-zinc-100 hover:text-zinc-900'
+                    }`}
                     aria-label="Share poll"
                   >
-                    <Share2 className="h-4 w-4" />
+                    {copied ? <Check className="h-4 w-4 shrink-0" /> : <Share2 className="h-4 w-4 shrink-0" />}
                     <span className="tabular-nums">
                       {copied ? 'Copied' : shareCount}
                     </span>
                   </button>
 
-                  <span className="text-[12px] text-zinc-400 tabular-nums">
+                  <span className="text-[12px] text-zinc-400 tabular-nums pl-1">
                     {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-0.5 -mr-1.5">
                   <button
                     type="button"
                     onClick={handleReport}
                     disabled={reported || reporting}
-                    className={`inline-flex items-center gap-1 text-[12px] hover:text-red-600 transition-colors ${
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-2 rounded-full text-[12px] hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring ${
                       reported ? 'text-red-600 cursor-default' : ''
                     }`}
                     aria-label={reported ? 'Reported' : 'Report poll'}
                     title={reported ? 'You reported this poll' : 'Report poll'}
                   >
-                    <Flag className="h-3.5 w-3.5" fill={reported ? 'currentColor' : 'none'} />
+                    <Flag className="h-4 w-4 shrink-0" fill={reported ? 'currentColor' : 'none'} />
                     {reported && <span>Reported</span>}
                   </button>
 
                   <button
                     type="button"
                     onClick={handleToggleSave}
-                    className={`hover:text-zinc-900 transition-colors ${
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring ${
                       saved ? 'text-[#0f294a]' : ''
                     }`}
                     aria-label="Save poll"
+                    aria-pressed={saved}
                   >
-                    <Bookmark className="h-4 w-4" fill={saved ? 'currentColor' : 'none'} />
+                    <Bookmark className="h-4 w-4 shrink-0" fill={saved ? 'currentColor' : 'none'} />
                   </button>
 
                   {isOwner && (
                     <button
                       type="button"
                       onClick={handleDeletePoll}
-                      className="hover:text-red-600 transition-colors"
+                      className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring"
                       aria-label="Delete poll"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-4 w-4 shrink-0" />
                     </button>
                   )}
                 </div>
@@ -645,19 +651,19 @@ export default function PollDetail() {
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
                       placeholder="Write a reply..."
-                      className="flex-1 text-sm bg-zinc-100 rounded-full px-4 py-2 border border-transparent focus:bg-white focus:border-zinc-300 focus:outline-none transition-colors"
+                      className="flex-1 min-h-[44px] text-sm bg-zinc-100 rounded-full px-4 py-2.5 border border-transparent focus:bg-white focus:border-zinc-300 focus:outline-none transition-colors"
                     />
                     <button
                       type="submit"
                       disabled={submittingComment || !commentText.trim()}
-                      className="p-2 rounded-full bg-[#0f294a] text-white hover:bg-[#0a1d36] disabled:opacity-40 transition-colors"
+                      className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full bg-[#0f294a] text-white hover:bg-[#0a1d36] disabled:opacity-40 transition-colors dn-focus-ring"
                       aria-label="Post reply"
                     >
                       <Send className="h-4 w-4" />
                     </button>
                   </div>
                   {commentError && (
-                    <p className="text-xs text-red-600 pl-2">{commentError}</p>
+                    <p role="alert" className="text-xs text-red-600 pl-2">{commentError}</p>
                   )}
                 </form>
               ) : (
@@ -693,11 +699,11 @@ export default function PollDetail() {
                               type="button"
                               onClick={() => handleDeleteComment(comment.id)}
                               disabled={deletingCommentId === comment.id}
-                              className="text-zinc-400 hover:text-red-600 disabled:opacity-40 transition-colors"
+                              className="h-11 w-11 -mr-2 inline-flex items-center justify-center rounded-full text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-colors dn-focus-ring"
                               aria-label="Delete reply"
                               title="Delete reply"
                             >
-                              <Trash2 className="h-3.5 w-3.5" />
+                              <Trash2 className="h-4 w-4" />
                             </button>
                           )}
                         </div>

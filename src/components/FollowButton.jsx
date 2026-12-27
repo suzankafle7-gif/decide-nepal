@@ -192,8 +192,8 @@ export default function FollowButton({
 
   const isSmall = size === 'sm';
   const sizeClasses = isSmall
-    ? 'h-8 min-w-[88px] px-3 rounded-lg text-xs font-semibold'
-    : 'h-9 min-w-[108px] px-4 rounded-xl text-sm font-semibold';
+    ? 'min-h-[44px] sm:min-h-[38px] min-w-[92px] px-3.5 rounded-xl text-xs font-semibold'
+    : 'min-h-[44px] min-w-[112px] px-4 rounded-xl text-sm font-semibold';
 
   if (!hasChecked) {
     return (

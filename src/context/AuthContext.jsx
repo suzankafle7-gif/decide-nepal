@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { applyUiPrefs, readStoredUiPrefs } from '../lib/uiPreferences';
 
 const AuthContext = createContext(null);
 
@@ -8,6 +9,10 @@ export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    applyUiPrefs(readStoredUiPrefs());
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -34,6 +39,8 @@ export function AuthProvider({ children }) {
       // Fetch profile when user is available
       if (nextSession?.user) {
         fetchProfile(nextSession.user.id);
+      } else {
+        setProfile(null);
       }
     });
 
@@ -58,6 +65,9 @@ export function AuthProvider({ children }) {
         setProfile(null);
       } else {
         setProfile(data);
+        if (data?.ui_prefs) {
+          applyUiPrefs(data.ui_prefs);
+        }
       }
     } catch (err) {
       console.error('Error in fetchProfile:', err);

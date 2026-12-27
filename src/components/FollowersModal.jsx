@@ -4,21 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import FollowButton from './FollowButton';
+import UserAvatar from './UserAvatar';
 
 function formatSupabaseError(err, fallbackMessage) {
   if (!err) return fallbackMessage;
   return err.message || err.details || err.hint || fallbackMessage;
-}
-
-function getInitials(person) {
-  const label = person.full_name || person.username || '?';
-  return label
-    .trim()
-    .split(/\s+/)
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
 }
 
 async function fetchTabRows(targetUserId, tab) {
@@ -259,14 +249,14 @@ export default function FollowersModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="relative flex items-center justify-center px-4 h-12 border-b border-zinc-100 shrink-0">
+        <div className="relative flex items-center justify-center px-4 h-14 border-b border-zinc-100 shrink-0">
           <h2 className="text-sm font-bold tracking-tight text-zinc-900">
             {activeTab === 'followers' ? 'Followers' : 'Following'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="absolute right-3 p-1.5 rounded-full text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 transition-colors dn-focus-ring"
+            className="absolute right-2 h-11 w-11 inline-flex items-center justify-center rounded-full text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 transition-colors dn-focus-ring"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -299,7 +289,7 @@ export default function FollowersModal({
                 type="button"
                 aria-selected={isSelected}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 dn-focus-ring ${
+                className={`relative min-h-[48px] py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 dn-focus-ring ${
                   isSelected
                     ? 'text-[#0f294a]'
                     : 'text-zinc-500 hover:text-zinc-800'
@@ -359,7 +349,7 @@ export default function FollowersModal({
               <button
                 type="button"
                 onClick={() => setLocalRefreshKey((prev) => prev + 1)}
-                className="px-3.5 py-1.5 text-xs font-semibold bg-white border border-red-200 text-red-700 rounded-lg hover:bg-red-100 transition-colors"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold bg-white border border-red-200 text-red-700 rounded-xl hover:bg-red-100 transition-colors dn-focus-ring"
               >
                 Try again
               </button>
@@ -398,21 +388,14 @@ export default function FollowersModal({
                   <button
                     type="button"
                     onClick={() => handleUserClick(person)}
-                    className="flex items-center gap-3 flex-1 min-w-0 text-left group rounded-lg dn-focus-ring"
+                    className="min-h-[48px] flex items-center gap-3 flex-1 min-w-0 text-left group rounded-lg py-1 dn-focus-ring"
                   >
-                    <div className="relative shrink-0">
-                      {person.avatar_url ? (
-                        <img
-                          src={person.avatar_url}
-                          alt={person.full_name || person.username || 'User'}
-                          className="w-11 h-11 rounded-full object-cover ring-1 ring-zinc-200"
-                        />
-                      ) : (
-                        <div className="w-11 h-11 rounded-full bg-[#0f294a]/10 text-[#0f294a] ring-1 ring-[#0f294a]/15 flex items-center justify-center text-xs font-bold">
-                          {getInitials(person)}
-                        </div>
-                      )}
-                    </div>
+                    <UserAvatar
+                      src={person.avatar_url}
+                      name={person.full_name}
+                      username={person.username}
+                      size="md"
+                    />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-semibold text-zinc-900 group-hover:text-[#0f294a] truncate transition-colors">
                         {person.full_name || person.username || 'User'}
