@@ -285,7 +285,7 @@ export default function AuthPage() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder="name@email.com"
                       required
                       className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
                     />
@@ -378,7 +378,7 @@ export default function AuthPage() {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
+                      placeholder="name@email.com"
                       required
                       className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
                     />
