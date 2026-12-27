@@ -197,7 +197,7 @@ export default function Layout({ children }) {
         </aside>
 
         {/* Single Main Feed Column */}
-        <main className="flex-1 min-w-0 lg:border-r border-zinc-200/80 pb-4 lg:pb-0">
+        <main className="flex-1 min-w-0 lg:border-r border-zinc-200/80 pb-24 lg:pb-20">
           {children}
         </main>
 
@@ -284,7 +284,7 @@ export default function Layout({ children }) {
       {/* Mobile Bottom Nav */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden sticky bottom-0 z-20 dn-frosted border-t border-zinc-200/80 px-2 py-1.5 flex justify-around"
+        className="lg:hidden sticky bottom-0 z-20 dn-frosted border-t border-zinc-200/80 px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] flex justify-around"
       >
         {navItems.map((item) => {
           const active = location.pathname === item.path;
@@ -312,12 +312,13 @@ export default function Layout({ children }) {
         })}
       </nav>
 
-      {/* Restrained Floating Create Poll CTA */}
+      {/* Restrained Floating Create Poll CTA (positioned above mobile bottom nav & safe-area inset; beneath z-50 modals) */}
       {showFloatingCreate && (
         <Link
           to="/create"
-          aria-label="Create new poll"
-          className="fixed bottom-20 right-4 lg:bottom-6 lg:right-6 z-30 inline-flex items-center gap-2 h-11 px-4 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs sm:text-sm font-semibold dn-fab dn-focus-ring"
+          title="Create a new poll"
+          aria-label="Create a new poll"
+          className="fixed z-30 inline-flex items-center gap-2 h-11 px-4 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs sm:text-sm font-semibold dn-fab dn-focus-ring"
         >
           <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15">
             <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />

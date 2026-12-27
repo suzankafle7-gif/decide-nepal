@@ -115,6 +115,42 @@
     box-shadow: var(--dn-shadow-xs);
   }
 
+  .dn-card-interactive {
+    transition:
+      transform var(--dn-dur-fast) var(--dn-ease-out),
+      box-shadow var(--dn-dur-fast) ease,
+      border-color var(--dn-dur-fast) ease,
+      background-color var(--dn-dur-fast) ease;
+  }
+
+  .dn-card-interactive:hover {
+    transform: translateY(-1px);
+    border-color: var(--dn-border-strong);
+    box-shadow: var(--dn-shadow-md);
+  }
+
+  .dn-card-interactive:active {
+    transform: translateY(0);
+    box-shadow: var(--dn-shadow-sm);
+  }
+
+  .dn-tactile-btn {
+    transition:
+      transform var(--dn-dur-fast) var(--dn-ease-out),
+      background-color var(--dn-dur-fast) ease,
+      border-color var(--dn-dur-fast) ease,
+      color var(--dn-dur-fast) ease,
+      box-shadow var(--dn-dur-fast) ease;
+  }
+
+  .dn-tactile-btn:not(:disabled):hover {
+    transform: translateY(-0.5px);
+  }
+
+  .dn-tactile-btn:not(:disabled):active {
+    transform: translateY(0) scale(0.98);
+  }
+
   .dn-focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0f294a]/75 focus-visible:ring-offset-2 focus-visible:ring-offset-white;
   }
@@ -146,10 +182,19 @@
 
   .dn-fab {
     box-shadow: var(--dn-shadow-float);
+    bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+    right: 1rem;
     transition:
       transform var(--dn-dur-fast) var(--dn-ease-spring),
       background-color var(--dn-dur-fast) ease,
       box-shadow var(--dn-dur-fast) ease;
+  }
+
+  @media (min-width: 1024px) {
+    .dn-fab {
+      bottom: 1.5rem;
+      right: 1.5rem;
+    }
   }
 
   .dn-fab:hover {
@@ -257,10 +302,18 @@
     scroll-behavior: auto !important;
   }
 
+  .dn-card-interactive:hover,
+  .dn-card-interactive:active,
+  .dn-tactile-btn:not(:disabled):hover,
+  .dn-tactile-btn:not(:disabled):active,
   .dn-poll-option:not(:disabled):hover,
   .dn-poll-option:not(:disabled):active,
   .dn-fab:hover,
   .dn-fab:active {
     transform: none !important;
+  }
+
+  .dn-vote-bar {
+    transition: none !important;
   }
 }

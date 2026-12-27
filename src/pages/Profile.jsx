@@ -538,7 +538,7 @@ export default function Profile() {
           <button
             type="button"
             onClick={() => setFollowModalTab('followers')}
-            className="dn-card p-4 text-center hover:bg-zinc-50 hover:border-zinc-300 transition-all dn-focus-ring"
+            className="dn-card dn-card-interactive p-4 text-center hover:bg-zinc-50/80 dn-focus-ring"
           >
             <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
             <div className="text-xl font-bold text-zinc-900 tabular-nums">
@@ -553,7 +553,7 @@ export default function Profile() {
           <button
             type="button"
             onClick={() => setFollowModalTab('following')}
-            className="dn-card p-4 text-center hover:bg-zinc-50 hover:border-zinc-300 transition-all dn-focus-ring"
+            className="dn-card dn-card-interactive p-4 text-center hover:bg-zinc-50/80 dn-focus-ring"
           >
             <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
             <div className="text-xl font-bold text-zinc-900 tabular-nums">
@@ -666,7 +666,7 @@ export default function Profile() {
                   <Link
                     key={poll.id}
                     to={`/poll/${poll.id}`}
-                    className="dn-card p-4 hover:border-[#0f294a]/30 hover:-translate-y-0.5 hover:shadow-md transition-all flex flex-col justify-between gap-3 dn-focus-ring"
+                    className="dn-card dn-card-interactive p-4 flex flex-col justify-between gap-3 dn-focus-ring"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">

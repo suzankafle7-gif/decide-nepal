@@ -206,11 +206,11 @@ export default function Home() {
         </div>
 
         {/* Feed */}
-        <div className="divide-y divide-zinc-200/80">
+        <div className="p-3 sm:p-4 space-y-3 bg-zinc-50/70 min-h-[calc(100vh-11rem)]">
           {loading ? (
-            <div aria-label="Loading polls" className="divide-y divide-zinc-200/80">
+            <div aria-label="Loading polls" className="space-y-3">
               {[0, 1, 2].map((idx) => (
-                <div key={idx} className="px-4 py-5 space-y-3 animate-pulse">
+                <div key={idx} className="dn-card p-4 sm:p-5 space-y-3 animate-pulse">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="h-5 w-16 rounded-full bg-zinc-200" />
@@ -232,11 +232,11 @@ export default function Home() {
               ))}
             </div>
           ) : errorMsg ? (
-            <div role="alert" className="px-4 py-12 text-center text-sm text-red-600">
+            <div role="alert" className="dn-card px-4 py-12 text-center text-sm text-red-600">
               {errorMsg}
             </div>
           ) : filteredPolls.length === 0 ? (
-            <div className="px-6 py-14 text-center">
+            <div className="dn-card px-6 py-14 text-center">
               <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto mb-3">
                 <SlidersHorizontal className="h-5 w-5" />
               </div>

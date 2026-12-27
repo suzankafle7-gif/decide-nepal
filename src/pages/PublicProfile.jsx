@@ -406,7 +406,7 @@ export default function PublicProfile() {
               <button
                 type="button"
                 onClick={() => setFollowModalTab('followers')}
-                className="text-center flex-1 py-1.5 rounded-xl hover:bg-zinc-50 transition-colors dn-focus-ring"
+                className="dn-tactile-btn text-center flex-1 py-1.5 rounded-xl border border-transparent hover:border-zinc-200/80 hover:bg-zinc-50 dn-focus-ring"
               >
                 <div className="text-lg font-bold text-zinc-900 tabular-nums">
                   {followerCount}
@@ -416,7 +416,7 @@ export default function PublicProfile() {
               <button
                 type="button"
                 onClick={() => setFollowModalTab('following')}
-                className="text-center flex-1 py-1.5 rounded-xl hover:bg-zinc-50 transition-colors dn-focus-ring"
+                className="dn-tactile-btn text-center flex-1 py-1.5 rounded-xl border border-transparent hover:border-zinc-200/80 hover:bg-zinc-50 dn-focus-ring"
               >
                 <div className="text-lg font-bold text-zinc-900 tabular-nums">
                   {followingCount}
@@ -498,7 +498,7 @@ export default function PublicProfile() {
                   <Link
                     key={poll.id}
                     to={`/poll/${poll.id}`}
-                    className="dn-card p-4 hover:border-[#0f294a]/30 hover:-translate-y-0.5 hover:shadow-md transition-all flex flex-col justify-between gap-3 dn-focus-ring"
+                    className="dn-card dn-card-interactive p-4 flex flex-col justify-between gap-3 dn-focus-ring"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">

@@ -393,7 +393,7 @@ export default function FollowersModal({
               {activeUsers.map((person) => (
                 <li
                   key={person.id}
-                  className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-zinc-50 transition-colors"
+                  className="flex items-center gap-3 px-2.5 py-2 rounded-xl border border-transparent hover:border-zinc-200/80 hover:bg-zinc-50/90 transition-colors"
                 >
                   <button
                     type="button"

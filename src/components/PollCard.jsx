@@ -285,7 +285,7 @@ export default function PollCard({ poll, onDelete }) {
     : '';
 
   return (
-    <article className="group/card relative px-4 py-4.5 bg-white hover:bg-zinc-50/70 transition-colors">
+    <article className="group/card relative dn-card dn-card-interactive p-4 sm:p-5">
       {/* Meta row + compact hover quick micro-actions */}
       <div className="flex items-center justify-between gap-2 text-[12px] text-zinc-500 mb-2">
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
