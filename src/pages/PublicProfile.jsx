@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, MapPin, User, BarChart3 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
-import FollowButton from '../components/FollowButton';
+import FollowButton, { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import FollowersModal from '../components/FollowersModal';
 
 const UUID_REGEX =
@@ -12,6 +12,7 @@ const UUID_REGEX =
 export default function PublicProfile() {
   const { user, refreshProfile } = useAuth();
   const { userId } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
 
   const [profile, setProfile] = useState(null);
@@ -54,6 +55,9 @@ export default function PublicProfile() {
 
     let cancelled = false;
     setFollowModalTab(null);
+    setProfile(null);
+    setFollowerCount(0);
+    setFollowingCount(0);
 
     const fetchProfileData = async () => {
       setLoading(true);
@@ -73,14 +77,13 @@ export default function PublicProfile() {
         if (cancelled) return;
 
         const targetUserId = profileData.id;
-        setProfile(profileData);
-        setFollowerCount(profileData.follower_count ?? 0);
-        setFollowingCount(profileData.following_count ?? 0);
 
         const [
           { data: createdData },
           { data: votesData },
           { data: savedData },
+          followersRes,
+          followingRes,
         ] = await Promise.all([
           supabase
             .from('polls_with_meta')
@@ -95,10 +98,33 @@ export default function PublicProfile() {
             .from('saved_polls')
             .select('poll_id')
             .eq('user_id', targetUserId),
+          supabase
+            .from('follows')
+            .select('*', { count: 'exact', head: true })
+            .eq('following_id', targetUserId),
+          supabase
+            .from('follows')
+            .select('*', { count: 'exact', head: true })
+            .eq('follower_id', targetUserId),
         ]);
 
         if (cancelled) return;
+
+        setProfile(profileData);
         setMyPolls(createdData || []);
+
+        if (followersRes.error || followingRes.error) {
+          const countsErr = followersRes.error || followingRes.error;
+          console.error('Error fetching follow counts:', countsErr);
+          setFollowerCount(profileData.follower_count ?? 0);
+          setFollowingCount(profileData.following_count ?? 0);
+          setCountError(
+            countsErr?.message || 'Could not load live follower counts.'
+          );
+        } else {
+          setFollowerCount(followersRes.count ?? 0);
+          setFollowingCount(followingRes.count ?? 0);
+        }
 
         const votedIds = [
           ...new Set((votesData || []).map((v) => v.poll_id).filter(Boolean)),
@@ -127,17 +153,6 @@ export default function PublicProfile() {
         if (cancelled) return;
         setVotedPolls(votedRes.data || []);
         setSavedPolls(savedRes.data || []);
-
-        try {
-          await fetchFollowCounts(targetUserId);
-        } catch (countsErr) {
-          if (!cancelled) {
-            console.error('Error fetching follow counts:', countsErr);
-            setCountError(
-              countsErr?.message || 'Could not load live follower counts.'
-            );
-          }
-        }
       } catch (err) {
         if (!cancelled) {
           setError(err.message);
@@ -155,22 +170,64 @@ export default function PublicProfile() {
     return () => {
       cancelled = true;
     };
-  }, [userId, fetchFollowCounts]);
+  }, [userId, location.key]);
 
-  const handleFollowChange = useCallback(async () => {
+  useEffect(() => {
     if (!profile?.id) return;
-    setFollowRefreshKey((prev) => prev + 1);
 
-    try {
-      await fetchFollowCounts(profile.id);
-      if (refreshProfile) {
-        await refreshProfile();
+    const refreshLiveCounts = () => {
+      fetchFollowCounts(profile.id).catch((err) => {
+        console.error('Error refreshing follow counts:', err);
+      });
+    };
+
+    const handleGlobalFollowChange = (event) => {
+      const detail = event?.detail;
+      if (
+        !detail ||
+        detail.followingId === profile.id ||
+        detail.followerId === profile.id
+      ) {
+        refreshLiveCounts();
       }
-    } catch (err) {
-      console.error('Error refreshing follow counts:', err);
-      setCountError(err?.message || 'Could not refresh follower counts.');
-    }
-  }, [profile?.id, fetchFollowCounts, refreshProfile]);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        refreshLiveCounts();
+      }
+    };
+
+    window.addEventListener(FOLLOW_CHANGED_EVENT, handleGlobalFollowChange);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener(FOLLOW_CHANGED_EVENT, handleGlobalFollowChange);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [profile?.id, fetchFollowCounts]);
+
+  const handleFollowChange = useCallback(
+    async (isNowFollowing, targetId) => {
+      if (!profile?.id) return;
+
+      // Instant count feedback when toggling follow on this profile directly
+      if (targetId === profile.id && typeof isNowFollowing === 'boolean') {
+        setFollowerCount((prev) => Math.max(0, prev + (isNowFollowing ? 1 : -1)));
+      }
+      setFollowRefreshKey((prev) => prev + 1);
+
+      try {
+        await fetchFollowCounts(profile.id);
+        if (refreshProfile) {
+          await refreshProfile();
+        }
+      } catch (err) {
+        console.error('Error refreshing follow counts:', err);
+        setCountError(err?.message || 'Could not refresh follower counts.');
+      }
+    },
+    [profile?.id, fetchFollowCounts, refreshProfile]
+  );
 
   const currentList =
     activeTab === 'polls'
@@ -258,7 +315,7 @@ export default function PublicProfile() {
                 <button
                   type="button"
                   onClick={() => navigate('/')}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-zinc-600 hover:text-[#0f294a] border border-zinc-200 rounded-xl hover:bg-zinc-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 text-xs font-medium text-zinc-600 hover:text-[#0f294a] border border-zinc-200 rounded-xl hover:bg-zinc-50 transition-colors"
                 >
                   <BarChart3 className="h-3.5 w-3.5" />
                   Home
@@ -300,7 +357,7 @@ export default function PublicProfile() {
                 onClick={() => setFollowModalTab('followers')}
                 className="text-center flex-1 py-1.5 rounded-xl hover:bg-zinc-50 transition-colors"
               >
-                <div className="text-lg font-bold text-zinc-900">
+                <div className="text-lg font-bold text-zinc-900 tabular-nums">
                   {followerCount}
                 </div>
                 <div className="text-xs text-zinc-500">Followers</div>
@@ -310,13 +367,13 @@ export default function PublicProfile() {
                 onClick={() => setFollowModalTab('following')}
                 className="text-center flex-1 py-1.5 rounded-xl hover:bg-zinc-50 transition-colors"
               >
-                <div className="text-lg font-bold text-zinc-900">
+                <div className="text-lg font-bold text-zinc-900 tabular-nums">
                   {followingCount}
                 </div>
                 <div className="text-xs text-zinc-500">Following</div>
               </button>
               <div className="text-center flex-1 py-1.5">
-                <div className="text-lg font-bold text-zinc-900">
+                <div className="text-lg font-bold text-zinc-900 tabular-nums">
                   {myPolls.length}
                 </div>
                 <div className="text-xs text-zinc-500">Polls</div>
