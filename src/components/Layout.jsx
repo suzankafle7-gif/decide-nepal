@@ -89,10 +89,56 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
-      {/* Desktop Layout — refined editorial three-column shell */}
-      <div className="hidden lg:flex flex-1 max-w-6xl mx-auto w-full">
-        {/* Left Navigation */}
-        <aside className="w-56 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-zinc-200/80 flex flex-col bg-white">
+      {/* Mobile Top Header */}
+      <header className="lg:hidden sticky top-0 z-20 dn-frosted border-b border-zinc-200/80 px-4 h-14 flex items-center justify-between gap-2">
+        <Link
+          to="/"
+          className="text-base font-extrabold tracking-tight text-[#0f294a] rounded-lg dn-focus-ring"
+        >
+          Decide<span className="text-[#b91c3c]">.</span>np
+        </Link>
+
+        <div className="flex items-center gap-1.5">
+          <NotificationsBell />
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-2 rounded-full text-zinc-700 hover:bg-zinc-100 transition-colors dn-focus-ring"
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMobileMenuOpen}
+          >
+            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </header>
+
+      {isMobileMenuOpen && (
+        <div className="lg:hidden border-b border-zinc-200/80 bg-white px-4 py-2 space-y-1 shadow-sm">
+          <Link
+            to="/profile"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
+          >
+            <User className="h-4 w-4 text-[#0f294a]" />
+            <span>Profile</span>
+          </Link>
+          {user && (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 dn-focus-ring"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Log out</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Responsive Shell — mounts {children} ONCE across mobile & desktop */}
+      <div className="flex-1 flex flex-col lg:flex-row max-w-6xl mx-auto w-full">
+        {/* Desktop Left Navigation */}
+        <aside className="hidden lg:flex w-56 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-zinc-200/80 flex-col bg-white">
           <div className="px-3 mb-6 flex items-center justify-between gap-2">
             <Link
               to="/"
@@ -150,11 +196,13 @@ export default function Layout({ children }) {
           )}
         </aside>
 
-        {/* Main Feed Column */}
-        <main className="flex-1 min-w-0 border-r border-zinc-200/80">{children}</main>
+        {/* Single Main Feed Column */}
+        <main className="flex-1 min-w-0 lg:border-r border-zinc-200/80 pb-4 lg:pb-0">
+          {children}
+        </main>
 
-        {/* Right Sidebar — crisp editorial trends & cities */}
-        <aside className="w-72 flex-shrink-0 sticky top-0 h-screen px-5 py-5 overflow-y-auto space-y-6 bg-white">
+        {/* Desktop Right Sidebar */}
+        <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-0 h-screen px-5 py-5 overflow-y-auto space-y-6 bg-white">
           {/* Trending Topics */}
           <section className="pb-5 border-b border-zinc-200/80">
             <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
@@ -233,85 +281,36 @@ export default function Layout({ children }) {
         </aside>
       </div>
 
-      {/* Mobile Layout */}
-      <div className="lg:hidden flex flex-col min-h-screen bg-white">
-        <header className="sticky top-0 z-20 dn-frosted border-b border-zinc-200/80 px-4 h-14 flex items-center justify-between gap-2">
-          <Link
-            to="/"
-            className="text-base font-extrabold tracking-tight text-[#0f294a] rounded-lg dn-focus-ring"
-          >
-            Decide<span className="text-[#b91c3c]">.</span>np
-          </Link>
-
-          <div className="flex items-center gap-1.5">
-            <NotificationsBell />
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="p-2 rounded-full text-zinc-700 hover:bg-zinc-100 transition-colors dn-focus-ring"
-              aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </header>
-
-        {isMobileMenuOpen && (
-          <div className="border-b border-zinc-200/80 bg-white px-4 py-2 space-y-1 shadow-sm">
+      {/* Mobile Bottom Nav */}
+      <nav
+        aria-label="Mobile navigation"
+        className="lg:hidden sticky bottom-0 z-20 dn-frosted border-t border-zinc-200/80 px-2 py-1.5 flex justify-around"
+      >
+        {navItems.map((item) => {
+          const active = location.pathname === item.path;
+          return (
             <Link
-              to="/profile"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
+              key={item.path}
+              to={item.path}
+              aria-label={item.label}
+              className={`relative p-2.5 rounded-full transition-colors dn-focus-ring ${
+                active ? 'text-[#0f294a]' : 'text-zinc-500 hover:text-zinc-800'
+              }`}
             >
-              <User className="h-4 w-4 text-[#0f294a]" />
-              <span>Profile</span>
-            </Link>
-            {user && (
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 dn-focus-ring"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Log out</span>
-              </button>
-            )}
-          </div>
-        )}
-
-        <div className="flex-1 pb-4">{children}</div>
-
-        <nav
-          aria-label="Mobile navigation"
-          className="sticky bottom-0 z-20 dn-frosted border-t border-zinc-200/80 px-2 py-1.5 flex justify-around"
-        >
-          {navItems.map((item) => {
-            const active = location.pathname === item.path;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                aria-label={item.label}
-                className={`relative p-2.5 rounded-full transition-colors dn-focus-ring ${
-                  active ? 'text-[#0f294a]' : 'text-zinc-500 hover:text-zinc-800'
-                }`}
-              >
-                <item.icon
-                  className="h-6 w-6"
-                  strokeWidth={active ? 2.4 : 1.8}
+              <item.icon
+                className="h-6 w-6"
+                strokeWidth={active ? 2.4 : 1.8}
+              />
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-1 left-1/2 -translate-x-1/2 h-1 w-4 rounded-full bg-[#0f294a]"
                 />
-                {active && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-1 left-1/2 -translate-x-1/2 h-1 w-4 rounded-full bg-[#0f294a]"
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
 
       {/* Restrained Floating Create Poll CTA */}
       {showFloatingCreate && (

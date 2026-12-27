@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useId } from 'react';
 import { Link } from 'react-router-dom';
 import { Bell, CheckCheck, MessageSquare, ShieldAlert, Sparkles } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 
 export default function NotificationsBell() {
   const { user } = useAuth();
+  const instanceId = useId();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -38,7 +39,7 @@ export default function NotificationsBell() {
     fetchNotifications();
 
     const channel = supabase
-      .channel(`notifications:${user.id}`)
+      .channel(`notifications:${user.id}:${instanceId}`)
       .on(
         'postgres_changes',
         {
