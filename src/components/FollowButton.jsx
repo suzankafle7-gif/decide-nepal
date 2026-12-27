@@ -2,99 +2,176 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 
-export default function FollowButton({ userId, username }) {
-  const { user, profile } = useAuth();
+function formatSupabaseError(err, fallbackMessage) {
+  if (!err) return fallbackMessage;
+  return err.message || err.details || err.hint || fallbackMessage;
+}
+
+export default function FollowButton({
+  userId,
+  username,
+  onFollowChange,
+  onError,
+  refreshKey = 0,
+  size = 'default',
+}) {
+  const { user } = useAuth();
   const [isFollowing, setIsFollowing] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!user || !userId) return;
+    if (!user?.id || !userId || user.id === userId) {
+      setIsFollowing(false);
+      setError(null);
+      setChecking(false);
+      return;
+    }
+
+    let cancelled = false;
 
     const checkFollowStatus = async () => {
+      setChecking(true);
+      setError(null);
+
       try {
-        const { data, error } = await supabase
+        const { data, error: statusError } = await supabase
           .from('follows')
           .select('id')
           .eq('follower_id', user.id)
           .eq('following_id', userId)
-          .single();
+          .maybeSingle();
 
-        if (error && error.code !== 'PGRST116') { // PGRST116 means no rows found
-          setError(error.message);
+        if (cancelled) return;
+
+        if (statusError) {
+          const message = formatSupabaseError(
+            statusError,
+            'Could not verify follow status.'
+          );
+          console.error('Error checking follow status:', statusError);
+          setError(message);
+          onError?.(message);
         } else {
-          setIsFollowing(!!data);
+          setIsFollowing(Boolean(data));
         }
       } catch (err) {
-        setError(err.message);
+        if (cancelled) return;
+        const message = formatSupabaseError(
+          err,
+          'Could not verify follow status.'
+        );
+        console.error('Error checking follow status:', err);
+        setError(message);
+        onError?.(message);
+      } finally {
+        if (!cancelled) {
+          setChecking(false);
+        }
       }
     };
 
     checkFollowStatus();
-  }, [user, userId]);
 
-  const handleFollowToggle = async () => {
-    if (!user || !userId) return;
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id, userId, refreshKey]);
+
+  const handleFollowToggle = async (e) => {
+    e?.stopPropagation?.();
+    if (!user?.id || !userId || user.id === userId || loading) return;
 
     setLoading(true);
     setError(null);
+    onError?.(null);
 
-    // Optimistic update
     const previousState = isFollowing;
-    setIsFollowing(!previousState);
+    const nextState = !previousState;
+    setIsFollowing(nextState);
+
+    let mutationSucceeded = false;
 
     try {
       if (previousState) {
-        // Unfollow
-        const { error } = await supabase
+        const { error: deleteError } = await supabase
           .from('follows')
           .delete()
           .eq('follower_id', user.id)
           .eq('following_id', userId);
 
-        if (error) throw error;
+        if (deleteError) throw deleteError;
       } else {
-        // Follow
-        const { error } = await supabase
+        const { error: insertError } = await supabase
           .from('follows')
           .insert({
             follower_id: user.id,
             following_id: userId,
-            created_at: new Date().toISOString()
           });
 
-        if (error) throw error;
+        if (insertError) throw insertError;
       }
+
+      mutationSucceeded = true;
     } catch (err) {
-      // Revert optimistic update on error
       setIsFollowing(previousState);
-      setError(err.message);
+      const message = formatSupabaseError(
+        err,
+        previousState
+          ? `Failed to unfollow ${username ? `@${username}` : 'user'}.`
+          : `Failed to follow ${username ? `@${username}` : 'user'}.`
+      );
+      console.error('Error updating follow status:', err);
+      setError(message);
+      onError?.(message);
     } finally {
       setLoading(false);
     }
+
+    if (mutationSucceeded && onFollowChange) {
+      try {
+        await onFollowChange(nextState, userId);
+      } catch (refreshErr) {
+        const message = formatSupabaseError(
+          refreshErr,
+          'Follow updated, but failed to refresh counts.'
+        );
+        console.error('Error refreshing after follow toggle:', refreshErr);
+        setError(message);
+        onError?.(message);
+      }
+    }
   };
 
-  if (!user || !userId || user.id === userId) {
+  if (!user?.id || !userId || user.id === userId) {
     return null;
   }
 
+  const sizeClasses =
+    size === 'sm'
+      ? 'px-3 py-1.5 rounded-lg text-xs font-medium'
+      : 'px-4 py-2 rounded-xl text-sm font-medium';
+
   return (
-    <button
-      onClick={handleFollowToggle}
-      disabled={loading}
-      className={`px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
-        isFollowing
-          ? 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50'
-          : 'bg-[#0f294a] hover:bg-[#173b69] text-white'
-      }`}
-    >
-      {loading ? (
-        'Loading...'
-      ) : isFollowing ? (
-        'Following'
-      ) : (
-        'Follow'
+    <div className="inline-flex flex-col items-end">
+      <button
+        type="button"
+        onClick={handleFollowToggle}
+        disabled={loading || checking}
+        className={`${sizeClasses} transition-colors disabled:opacity-60 ${
+          isFollowing
+            ? 'bg-white border border-zinc-200 text-zinc-700 hover:bg-zinc-50'
+            : 'bg-[#0f294a] hover:bg-[#173b69] text-white'
+        }`}
+      >
+        {loading ? 'Updating...' : isFollowing ? 'Following' : 'Follow'}
+      </button>
+      {error && (
+        <p role="alert" className="mt-1 text-xs text-red-600 max-w-xs text-right">
+          {error}
+        </p>
       )}
-    </button>
+    </div>
   );
 }

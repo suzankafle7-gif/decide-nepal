@@ -1,5 +1,5 @@
 import RecentActivity from '../components/RecentActivity';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -38,8 +38,8 @@ export default function Profile() {
   const [votedPolls, setVotedPolls] = useState([]);
   const [savedPolls, setSavedPolls] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
-  const [showFollowersModal, setShowFollowersModal] = useState(false);
-  const [showFollowingModal, setShowFollowingModal] = useState(false);
+  const [followModalTab, setFollowModalTab] = useState(null);
+  const [followRefreshKey, setFollowRefreshKey] = useState(0);
   const [followerCount, setFollowerCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
 
@@ -61,8 +61,31 @@ export default function Profile() {
     }
   }, [profile, user]);
 
+  const fetchFollowCounts = useCallback(async (uid) => {
+    if (!uid) return;
+
+    const [followersRes, followingRes] = await Promise.all([
+      supabase
+        .from('follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('following_id', uid),
+      supabase
+        .from('follows')
+        .select('*', { count: 'exact', head: true })
+        .eq('follower_id', uid),
+    ]);
+
+    if (followersRes.error) throw followersRes.error;
+    if (followingRes.error) throw followingRes.error;
+
+    setFollowerCount(followersRes.count ?? 0);
+    setFollowingCount(followingRes.count ?? 0);
+  }, []);
+
   useEffect(() => {
     if (!user) return;
+
+    let cancelled = false;
 
     const loadProfileData = async () => {
       setDataLoading(true);
@@ -84,6 +107,7 @@ export default function Profile() {
             .eq('user_id', user.id),
         ]);
 
+      if (cancelled) return;
       setMyPolls(createdData || []);
 
       const votedIds = [...new Set((votesData || []).map((v) => v.poll_id).filter(Boolean))];
@@ -106,29 +130,42 @@ export default function Profile() {
           : Promise.resolve({ data: [] }),
       ]);
 
+      if (cancelled) return;
       setVotedPolls(votedRes.data || []);
       setSavedPolls(savedRes.data || []);
 
-      // Fetch follower and following counts for the current user
-      const [followersRes, followingRes] = await Promise.all([
-        supabase
-          .from('follows')
-          .select('count', { count: 'exact' })
-          .eq('following_id', user.id),
-        supabase
-          .from('follows')
-          .select('count', { count: 'exact' })
-          .eq('follower_id', user.id)
-      ]);
+      try {
+        await fetchFollowCounts(user.id);
+      } catch (err) {
+        if (!cancelled) {
+          console.error('Error fetching follow counts:', err);
+          setError(err?.message || 'Could not load follower counts.');
+        }
+      }
 
-      setFollowerCount(followersRes.data?.[0]?.count || 0);
-      setFollowingCount(followingRes.data?.[0]?.count || 0);
-
-      setDataLoading(false);
+      if (!cancelled) {
+        setDataLoading(false);
+      }
     };
 
     loadProfileData();
-  }, [user]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [user, fetchFollowCounts]);
+
+  const handleFollowChange = useCallback(async () => {
+    if (!user?.id) return;
+    setFollowRefreshKey((prev) => prev + 1);
+    try {
+      await fetchFollowCounts(user.id);
+      await refreshProfile();
+    } catch (err) {
+      console.error('Error refreshing follow counts:', err);
+      setError(err?.message || 'Could not refresh follower counts.');
+    }
+  }, [user?.id, fetchFollowCounts, refreshProfile]);
 
   const handleSave = async (e) => {
     e.preventDefault();
@@ -415,7 +452,8 @@ export default function Profile() {
             <div className="text-xs text-zinc-500">My Polls</div>
           </div>
           <button
-            onClick={() => setShowFollowersModal(true)}
+            type="button"
+            onClick={() => setFollowModalTab('followers')}
             className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center hover:bg-zinc-50 transition-colors"
           >
             <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
@@ -423,7 +461,8 @@ export default function Profile() {
             <div className="text-xs text-zinc-500">Followers</div>
           </button>
           <button
-            onClick={() => setShowFollowingModal(true)}
+            type="button"
+            onClick={() => setFollowModalTab('following')}
             className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center hover:bg-zinc-50 transition-colors"
           >
             <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
@@ -507,18 +546,16 @@ export default function Profile() {
         </section>
       </main>
 
-      {/* Modals */}
+      {/* Followers / Following Modal */}
       <FollowersModal
-        isOpen={showFollowersModal}
-        onClose={() => setShowFollowersModal(false)}
+        isOpen={followModalTab !== null}
+        onClose={() => setFollowModalTab(null)}
         userId={user?.id}
-        type="followers"
-      />
-      <FollowersModal
-        isOpen={showFollowingModal}
-        onClose={() => setShowFollowingModal(false)}
-        userId={user?.id}
-        type="following"
+        initialTab={followModalTab || 'followers'}
+        followerCount={followerCount}
+        followingCount={followingCount}
+        refreshKey={followRefreshKey}
+        onFollowChange={handleFollowChange}
       />
     </div>
   );
