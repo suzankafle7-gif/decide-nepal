@@ -19,6 +19,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import FollowButton from '../components/FollowButton';
+import FollowersModal from '../components/FollowersModal';
 
 export default function PublicProfile() {
   const { user, profile: currentUserProfile } = useAuth();
@@ -33,6 +34,8 @@ export default function PublicProfile() {
   const [savedPolls, setSavedPolls] = useState([]);
   const [activeTab, setActiveTab] = useState('polls');
   const [dataLoading, setDataLoading] = useState(false);
+  const [showFollowersModal, setShowFollowersModal] = useState(false);
+  const [showFollowingModal, setShowFollowingModal] = useState(false);
 
   useEffect(() => {
     if (!userId) return;
@@ -207,14 +210,20 @@ export default function PublicProfile() {
 
             {/* Stats */}
             <div className="flex gap-4 mt-4 pt-4 border-t border-zinc-100">
-              <div className="text-center">
+              <button
+                onClick={() => setShowFollowersModal(true)}
+                className="text-center flex-1"
+              >
                 <div className="text-lg font-bold text-zinc-900">{profile.follower_count || 0}</div>
                 <div className="text-xs text-zinc-500">Followers</div>
-              </div>
-              <div className="text-center">
+              </button>
+              <button
+                onClick={() => setShowFollowingModal(true)}
+                className="text-center flex-1"
+              >
                 <div className="text-lg font-bold text-zinc-900">{profile.following_count || 0}</div>
                 <div className="text-xs text-zinc-500">Following</div>
-              </div>
+              </button>
               <div className="text-center">
                 <div className="text-lg font-bold text-zinc-900">{myPolls.length}</div>
                 <div className="text-xs text-zinc-500">Polls</div>
@@ -297,6 +306,20 @@ export default function PublicProfile() {
           )}
         </section>
       </main>
+
+      {/* Modals */}
+      <FollowersModal
+        isOpen={showFollowersModal}
+        onClose={() => setShowFollowersModal(false)}
+        userId={userId}
+        type="followers"
+      />
+      <FollowersModal
+        isOpen={showFollowingModal}
+        onClose={() => setShowFollowingModal(false)}
+        userId={userId}
+        type="following"
+      />
     </div>
   );
 }

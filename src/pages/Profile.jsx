@@ -19,6 +19,7 @@ import {
 import PollCard from '../components/PollCard';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
+import FollowersModal from '../components/FollowersModal';
 
 export default function Profile() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
@@ -37,6 +38,10 @@ export default function Profile() {
   const [votedPolls, setVotedPolls] = useState([]);
   const [savedPolls, setSavedPolls] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
+  const [showFollowersModal, setShowFollowersModal] = useState(false);
+  const [showFollowingModal, setShowFollowingModal] = useState(false);
+  const [followerCount, setFollowerCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
 
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -103,6 +108,22 @@ export default function Profile() {
 
       setVotedPolls(votedRes.data || []);
       setSavedPolls(savedRes.data || []);
+
+      // Fetch follower and following counts for the current user
+      const [followersRes, followingRes] = await Promise.all([
+        supabase
+          .from('follows')
+          .select('count', { count: 'exact' })
+          .eq('following_id', user.id),
+        supabase
+          .from('follows')
+          .select('count', { count: 'exact' })
+          .eq('follower_id', user.id)
+      ]);
+
+      setFollowerCount(followersRes.data?.[0]?.count || 0);
+      setFollowingCount(followingRes.data?.[0]?.count || 0);
+
       setDataLoading(false);
     };
 
@@ -393,16 +414,22 @@ export default function Profile() {
             <div className="text-xl font-bold text-zinc-900">{myPolls.length}</div>
             <div className="text-xs text-zinc-500">My Polls</div>
           </div>
-          <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center">
-            <Vote className="h-4 w-4 mx-auto text-[#b91c3c] mb-1" />
-            <div className="text-xl font-bold text-zinc-900">{votedPolls.length}</div>
-            <div className="text-xs text-zinc-500">Votes Cast</div>
-          </div>
-          <div className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center">
-            <Bookmark className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
-            <div className="text-xl font-bold text-zinc-900">{savedPolls.length}</div>
-            <div className="text-xs text-zinc-500">Saved</div>
-          </div>
+          <button
+            onClick={() => setShowFollowersModal(true)}
+            className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center hover:bg-zinc-50 transition-colors"
+          >
+            <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
+            <div className="text-xl font-bold text-zinc-900">{followerCount}</div>
+            <div className="text-xs text-zinc-500">Followers</div>
+          </button>
+          <button
+            onClick={() => setShowFollowingModal(true)}
+            className="bg-white rounded-2xl border border-zinc-200/80 p-4 text-center hover:bg-zinc-50 transition-colors"
+          >
+            <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
+            <div className="text-xl font-bold text-zinc-900">{followingCount}</div>
+            <div className="text-xs text-zinc-500">Following</div>
+          </button>
         </section>
 
         {/* Pill Tabs */}
@@ -479,6 +506,20 @@ export default function Profile() {
           )}
         </section>
       </main>
+
+      {/* Modals */}
+      <FollowersModal
+        isOpen={showFollowersModal}
+        onClose={() => setShowFollowersModal(false)}
+        userId={user?.id}
+        type="followers"
+      />
+      <FollowersModal
+        isOpen={showFollowingModal}
+        onClose={() => setShowFollowingModal(false)}
+        userId={user?.id}
+        type="following"
+      />
     </div>
   );
 }
