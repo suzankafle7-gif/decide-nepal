@@ -21,6 +21,9 @@ export default function EditPoll() {
   const [city, setCity] = useState('');
   const [options, setOptions] = useState([]);
   const [expiry, setExpiry] = useState('');
+  const [pollKind, setPollKind] = useState('community');
+  const [voteVisibility, setVoteVisibility] = useState('anonymous');
+  const [methodologyNote, setMethodologyNote] = useState('');
   const [loading, setLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -43,6 +46,9 @@ export default function EditPoll() {
       setCategory(data.category || CATEGORIES[0] || 'Civic & Policy');
       setCity(data.city || '');
       setExpiry(data.expires_at ? data.expires_at.split('T')[0] : '');
+      setPollKind(data.poll_kind === 'research' ? 'research' : 'community');
+      setVoteVisibility(data.vote_visibility === 'public_voters' ? 'public_voters' : 'anonymous');
+      setMethodologyNote(data.methodology_note || '');
       setOptions(
         normalizePollOptions(data.options).map((opt) => ({
           id: opt.id,
@@ -120,6 +126,12 @@ export default function EditPoll() {
         category,
         city: city.trim() || null,
         expires_at: expiry ? new Date(`${expiry}T23:59:59Z`).toISOString() : null,
+        poll_kind: pollKind,
+        vote_visibility: voteVisibility,
+        methodology_note:
+          pollKind === 'research' && methodologyNote.trim()
+            ? methodologyNote.trim()
+            : null,
         options: options.map((opt, idx) => ({
           id: opt.id || `option-${idx}`,
           text: opt.text.trim(),
@@ -309,16 +321,63 @@ export default function EditPoll() {
               )}
             </div>
 
-            <div className="dn-card p-4 sm:p-5">
-              <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
-                Expiry Date (optional)
-              </label>
-              <input
-                type="date"
-                value={expiry}
-                onChange={(e) => setExpiry(e.target.value)}
-                className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm focus:border-[#0f294a] focus:outline-none"
-              />
+            <div className="dn-card p-4 sm:p-5 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                    Poll Type
+                  </label>
+                  <select
+                    value={pollKind}
+                    onChange={(e) => setPollKind(e.target.value)}
+                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white focus:border-[#0f294a] focus:outline-none"
+                  >
+                    <option value="community">Community</option>
+                    <option value="research">Research</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                    Vote Visibility
+                  </label>
+                  <select
+                    value={voteVisibility}
+                    onChange={(e) => setVoteVisibility(e.target.value)}
+                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white focus:border-[#0f294a] focus:outline-none"
+                  >
+                    <option value="anonymous">Anonymous</option>
+                    <option value="public_voters">Public Voters</option>
+                  </select>
+                </div>
+              </div>
+
+              {pollKind === 'research' && (
+                <div>
+                  <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                    Methodology Note (optional)
+                  </label>
+                  <textarea
+                    rows="2"
+                    maxLength={400}
+                    value={methodologyNote}
+                    onChange={(e) => setMethodologyNote(e.target.value)}
+                    placeholder="Describe target audience or framing notes..."
+                    className="w-full p-3 border border-zinc-200 rounded-xl text-sm focus:border-[#0f294a] focus:outline-none"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+                  Expiry Date (optional)
+                </label>
+                <input
+                  type="date"
+                  value={expiry}
+                  onChange={(e) => setExpiry(e.target.value)}
+                  className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm focus:border-[#0f294a] focus:outline-none"
+                />
+              </div>
             </div>
 
             <button

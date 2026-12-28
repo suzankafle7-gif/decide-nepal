@@ -58,6 +58,9 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState(() => [makeOptionRow(0), makeOptionRow(1)]);
   const [duration, setDuration] = useState(DURATION_OPTIONS[1]?.value ?? 72);
+  const [pollKind, setPollKind] = useState('community');
+  const [voteVisibility, setVoteVisibility] = useState('anonymous');
+  const [methodologyNote, setMethodologyNote] = useState('');
   const [coverFile, setCoverFile] = useState(null);
   const [coverPreview, setCoverPreview] = useState('');
   const coverInputRef = useRef(null);
@@ -376,6 +379,12 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
           city,
           image_url: coverUrl,
           expires_at: expiresAt,
+          poll_kind: pollKind,
+          vote_visibility: voteVisibility,
+          methodology_note:
+            pollKind === 'research' && methodologyNote.trim()
+              ? methodologyNote.trim()
+              : null,
         })
         .select('*')
         .single();
@@ -387,6 +396,9 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
       });
       setQuestion('');
       setOptions([makeOptionRow(0), makeOptionRow(1)]);
+      setPollKind('community');
+      setVoteVisibility('anonymous');
+      setMethodologyNote('');
       clearCover();
       onPollCreated?.({
         ...created,
@@ -749,6 +761,26 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                   ))}
                 </select>
               </label>
+
+              <select
+                value={pollKind}
+                onChange={(e) => setPollKind(e.target.value)}
+                aria-label="Poll type"
+                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700"
+              >
+                <option value="community">Community</option>
+                <option value="research">Research</option>
+              </select>
+
+              <select
+                value={voteVisibility}
+                onChange={(e) => setVoteVisibility(e.target.value)}
+                aria-label="Vote visibility"
+                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700"
+              >
+                <option value="anonymous">Anonymous</option>
+                <option value="public_voters">Public Voters</option>
+              </select>
             </div>
 
             <button
@@ -760,6 +792,18 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               <span>{submitting ? 'Publishing...' : 'Publish poll'}</span>
             </button>
           </div>
+
+          {pollKind === 'research' && (
+            <input
+              type="text"
+              maxLength={400}
+              value={methodologyNote}
+              onChange={(e) => setMethodologyNote(e.target.value)}
+              placeholder="Optional methodology note (audience, framing, limitations)..."
+              aria-label="Methodology note"
+              className="w-full min-h-[44px] text-xs bg-zinc-50/70 border border-zinc-200 rounded-xl px-3.5 py-2 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+            />
+          )}
         </form>
       )}
 

@@ -12,6 +12,11 @@ import {
   Flag,
   Clock,
   AlertCircle,
+  FlaskConical,
+  Users,
+  EyeOff,
+  Eye,
+  Info,
 } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
@@ -24,8 +29,13 @@ export default function PollCard({ poll, onDelete }) {
   const navigate = useNavigate();
   const copyTimerRef = useRef(null);
 
-  const pollStatus = getPollStatus(poll);
+  const [localClosed, setLocalClosed] = useState(false);
+  const pollStatus = getPollStatus(
+    localClosed ? { ...poll, is_closed: true } : poll
+  );
   const isClosed = pollStatus.isClosed;
+  const isResearch = poll.poll_kind === 'research';
+  const isPublicVoters = poll.vote_visibility === 'public_voters';
   const options = Array.isArray(poll.options) ? poll.options : [];
 
   const [liked, setLiked] = useState(false);
@@ -54,24 +64,35 @@ export default function PollCard({ poll, onDelete }) {
     let cancelled = false;
 
     const loadUserState = async () => {
-      const { data: votesData } = await supabase
-        .from('poll_votes')
-        .select('option_id, user_id')
-        .eq('poll_id', poll.id);
+      // Never select raw voter user_ids on anonymous polls
+      const [tallyRes, myVoteRes] = await Promise.all([
+        supabase
+          .from('poll_votes')
+          .select('option_id')
+          .eq('poll_id', poll.id),
+        user
+          ? supabase
+              .from('poll_votes')
+              .select('option_id')
+              .eq('poll_id', poll.id)
+              .eq('user_id', user.id)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
 
-      if (!cancelled && votesData) {
+      if (!cancelled && tallyRes.data) {
         const counts = {};
-        let myVote = null;
-        votesData.forEach((v) => {
+        tallyRes.data.forEach((v) => {
           const key = String(v.option_id);
           counts[key] = (counts[key] || 0) + 1;
-          if (user && v.user_id === user.id) {
-            myVote = key;
-          }
         });
         setVoteCountsByOption(counts);
-        setVoteCount(votesData.length);
-        setSelectedOption(myVote);
+        setVoteCount(tallyRes.data.length);
+        setSelectedOption(
+          myVoteRes.data?.option_id !== undefined && myVoteRes.data?.option_id !== null
+            ? String(myVoteRes.data.option_id)
+            : null
+        );
       }
 
       if (user) {
@@ -139,6 +160,8 @@ export default function PollCard({ poll, onDelete }) {
     if (!requireAuth()) return;
 
     const optionKey = String(optionIndex);
+    if (selectedOption === optionKey) return;
+
     setVoting(true);
     setErrorMsg('');
 
@@ -148,16 +171,17 @@ export default function PollCard({ poll, onDelete }) {
         user_id: user.id,
         option_id: optionKey,
       },
-      { onConflict: 'user_id,poll_id' }
+      { onConflict: 'poll_id,user_id' }
     );
 
     if (error) {
-      setErrorMsg(
-        error.message?.toLowerCase().includes('closed') ||
-          error.message?.toLowerCase().includes('expired')
-          ? 'This poll is closed for voting.'
-          : 'Could not save your vote. Please try again.'
-      );
+      const msg = error.message?.toLowerCase() || '';
+      if (msg.includes('closed') || msg.includes('expired')) {
+        setLocalClosed(true);
+        setErrorMsg('Voting is closed for this poll.');
+      } else {
+        setErrorMsg(error.message || 'Could not save your vote. Please try again.');
+      }
       setVoting(false);
       return;
     }
@@ -453,6 +477,39 @@ export default function PollCard({ poll, onDelete }) {
         </div>
       )}
 
+      {/* Trustworthiness badges: Poll Type + Vote Visibility */}
+      <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+        <span
+          className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+            isResearch
+              ? 'bg-indigo-50 text-indigo-800 border border-indigo-200/80'
+              : 'bg-zinc-100 text-zinc-600'
+          }`}
+        >
+          {isResearch ? (
+            <FlaskConical className="h-3 w-3 shrink-0" />
+          ) : (
+            <Users className="h-3 w-3 shrink-0" />
+          )}
+          <span>{isResearch ? 'Research' : 'Community'}</span>
+        </span>
+
+        <span
+          className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${
+            isPublicVoters
+              ? 'bg-sky-50 text-sky-800 border border-sky-200/70'
+              : 'bg-zinc-100/90 text-zinc-600'
+          }`}
+        >
+          {isPublicVoters ? (
+            <Eye className="h-3 w-3 shrink-0" />
+          ) : (
+            <EyeOff className="h-3 w-3 shrink-0" />
+          )}
+          <span>{isPublicVoters ? 'Public Voters' : 'Anonymous'}</span>
+        </span>
+      </div>
+
       {/* Editorial question headline */}
       <Link to={`/poll/${poll.id}`} className="block mb-3 group/title rounded-lg dn-focus-ring">
         <h2 className="text-[16.5px] font-bold text-zinc-950 leading-snug tracking-tight group-hover/title:text-[#0f294a] transition-colors">
@@ -488,6 +545,23 @@ export default function PollCard({ poll, onDelete }) {
           onVote={handleVote}
         />
       </div>
+
+      {isResearch && poll.methodology_note && (
+        <p className="mb-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100 px-3 py-2 text-[11.5px] text-indigo-950 leading-relaxed">
+          <span className="font-semibold">Methodology:</span> {poll.methodology_note}
+        </p>
+      )}
+
+      {showResults && (
+        <p className="mb-2.5 flex items-start gap-1.5 text-[11px] text-zinc-500 leading-relaxed">
+          <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-zinc-400" />
+          <span>
+            {isResearch
+              ? 'Online self-selected responses — not a statistically representative national sample.'
+              : 'Community poll results reflect participants here, not a scientific or representative sample.'}
+          </span>
+        </p>
+      )}
 
       {copied && (
         <div

@@ -14,6 +14,11 @@ import {
   Lock,
   Clock,
   AlertCircle,
+  FlaskConical,
+  Users,
+  EyeOff,
+  Eye,
+  Info,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import UserAvatar from '../components/UserAvatar';
@@ -31,6 +36,7 @@ export default function PollDetail() {
 
   const [poll, setPoll] = useState(null);
   const [author, setAuthor] = useState(null);
+  const [publicVoters, setPublicVoters] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -86,25 +92,54 @@ export default function PollDetail() {
       setShareCount(pollData.share_count || 0);
       setVoteCount(pollData.vote_count || 0);
       setCommentsCount(pollData.comments_count || 0);
+      setPublicVoters([]);
 
-      const { data: votesData } = await supabase
-        .from('poll_votes')
-        .select('option_id, user_id')
-        .eq('poll_id', id);
+      const isPublic = pollData.vote_visibility === 'public_voters';
 
-      if (!cancelled && votesData) {
+      // Never request raw voter user_ids on anonymous polls
+      const [tallyRes, myVoteRes] = await Promise.all([
+        supabase
+          .from('poll_votes')
+          .select(isPublic ? 'option_id, user_id' : 'option_id')
+          .eq('poll_id', id),
+        user
+          ? supabase
+              .from('poll_votes')
+              .select('option_id')
+              .eq('poll_id', id)
+              .eq('user_id', user.id)
+              .maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+      ]);
+
+      if (!cancelled && tallyRes.data) {
         const counts = {};
-        let myVote = null;
-        votesData.forEach((v) => {
+        tallyRes.data.forEach((v) => {
           const key = String(v.option_id);
           counts[key] = (counts[key] || 0) + 1;
-          if (user && v.user_id === user.id) {
-            myVote = key;
-          }
         });
         setVoteCountsByOption(counts);
-        setVoteCount(votesData.length);
-        setSelectedOption(myVote);
+        setVoteCount(tallyRes.data.length);
+        setSelectedOption(
+          myVoteRes.data?.option_id !== undefined && myVoteRes.data?.option_id !== null
+            ? String(myVoteRes.data.option_id)
+            : null
+        );
+
+        if (isPublic) {
+          const voterIds = [
+            ...new Set(tallyRes.data.map((v) => v.user_id).filter(Boolean)),
+          ].slice(0, 12);
+          if (voterIds.length > 0) {
+            const { data: voterProfiles } = await supabase
+              .from('profiles')
+              .select('id, username, full_name, avatar_url')
+              .in('id', voterIds);
+            if (!cancelled && Array.isArray(voterProfiles)) {
+              setPublicVoters(voterProfiles);
+            }
+          }
+        }
       }
 
       if (pollData.user_id) {
@@ -167,6 +202,8 @@ export default function PollDetail() {
 
   const pollStatus = getPollStatus(poll);
   const isClosed = pollStatus.isClosed;
+  const isResearch = poll?.poll_kind === 'research';
+  const isPublicVoters = poll?.vote_visibility === 'public_voters';
   const isOwner = Boolean(user && poll && user.id === poll.user_id);
   const options = Array.isArray(poll?.options) ? poll.options : [];
   const showResults = selectedOption !== null || isClosed;
@@ -176,6 +213,8 @@ export default function PollDetail() {
     if (!requireAuth()) return;
 
     const optionKey = String(optionIndex);
+    if (selectedOption === optionKey) return;
+
     setVoting(true);
     setActionError('');
 
@@ -185,16 +224,17 @@ export default function PollDetail() {
         user_id: user.id,
         option_id: optionKey,
       },
-      { onConflict: 'user_id,poll_id' }
+      { onConflict: 'poll_id,user_id' }
     );
 
     if (error) {
       const msg = error.message?.toLowerCase() || '';
-      setActionError(
-        msg.includes('closed') || msg.includes('expired')
-          ? 'This poll is closed for voting.'
-          : 'Could not save your vote. Please try again.'
-      );
+      if (msg.includes('closed') || msg.includes('expired')) {
+        setPoll((prev) => (prev ? { ...prev, is_closed: true } : prev));
+        setActionError('Voting is closed for this poll.');
+      } else {
+        setActionError(error.message || 'Could not save your vote. Please try again.');
+      }
       setVoting(false);
       return;
     }
@@ -542,6 +582,39 @@ export default function PollDetail() {
                 </div>
               )}
 
+              {/* Trustworthiness badges: Poll Type + Vote Visibility */}
+              <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                <span
+                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                    isResearch
+                      ? 'bg-indigo-50 text-indigo-800 border border-indigo-200/80'
+                      : 'bg-zinc-100 text-zinc-600'
+                  }`}
+                >
+                  {isResearch ? (
+                    <FlaskConical className="h-3 w-3 shrink-0" />
+                  ) : (
+                    <Users className="h-3 w-3 shrink-0" />
+                  )}
+                  <span>{isResearch ? 'Research' : 'Community'}</span>
+                </span>
+
+                <span
+                  className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full ${
+                    isPublicVoters
+                      ? 'bg-sky-50 text-sky-800 border border-sky-200/70'
+                      : 'bg-zinc-100/90 text-zinc-600'
+                  }`}
+                >
+                  {isPublicVoters ? (
+                    <Eye className="h-3 w-3 shrink-0" />
+                  ) : (
+                    <EyeOff className="h-3 w-3 shrink-0" />
+                  )}
+                  <span>{isPublicVoters ? 'Public Voters' : 'Anonymous'}</span>
+                </span>
+              </div>
+
               {/* Question */}
               <h2 className="text-[20px] font-bold text-zinc-950 leading-snug mb-3">
                 {poll.question}
@@ -570,6 +643,50 @@ export default function PollDetail() {
                   onVote={handleVote}
                 />
               </div>
+
+              {isResearch && poll.methodology_note && (
+                <div className="mb-3 rounded-xl bg-indigo-50/60 border border-indigo-100 px-3.5 py-2.5 text-xs text-indigo-950 leading-relaxed">
+                  <p className="font-semibold mb-0.5">Methodology Note</p>
+                  <p>{poll.methodology_note}</p>
+                </div>
+              )}
+
+              {showResults && (
+                <p className="mb-3 flex items-start gap-1.5 text-xs text-zinc-500 leading-relaxed">
+                  <Info className="h-3.5 w-3.5 shrink-0 mt-0.5 text-zinc-400" />
+                  <span>
+                    {isResearch
+                      ? 'Online self-selected responses — not a statistically representative national sample.'
+                      : 'Community poll results reflect participants here, not a scientific or representative sample.'}
+                  </span>
+                </p>
+              )}
+
+              {isPublicVoters && showResults && publicVoters.length > 0 && (
+                <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs text-zinc-600">
+                  <span className="font-semibold text-zinc-700">Public voters:</span>
+                  {publicVoters.map((voter) => {
+                    const slug = voter.username
+                      ? encodeURIComponent(voter.username)
+                      : voter.id;
+                    return (
+                      <Link
+                        key={voter.id}
+                        to={`/profile/${slug}`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-100 hover:bg-zinc-200/70 text-[11px] font-medium text-zinc-700 dn-focus-ring"
+                      >
+                        <UserAvatar
+                          src={voter.avatar_url}
+                          name={voter.full_name}
+                          username={voter.username}
+                          size="xs"
+                        />
+                        <span>{voter.full_name || voter.username || 'Member'}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
 
               {isClosed && (
                 <p className="mb-3 text-xs text-zinc-500 inline-flex items-center gap-1.5">

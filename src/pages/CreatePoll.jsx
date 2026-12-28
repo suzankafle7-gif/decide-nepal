@@ -10,6 +10,10 @@ import {
   AlertCircle,
   Loader2,
   Clock,
+  FlaskConical,
+  Users,
+  EyeOff,
+  Eye,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import { supabase } from '../lib/supabaseClient';
@@ -43,6 +47,9 @@ export default function CreatePoll() {
   const [category, setCategory] = useState(CATEGORIES[0] || 'Civic & Policy');
   const [city, setCity] = useState(CITIES[0] || 'Kathmandu');
   const [duration, setDuration] = useState(DURATION_OPTIONS[1]?.value ?? 72);
+  const [pollKind, setPollKind] = useState('community'); // 'community' | 'research'
+  const [voteVisibility, setVoteVisibility] = useState('anonymous'); // 'anonymous' | 'public_voters'
+  const [methodologyNote, setMethodologyNote] = useState('');
 
   const [imageFile, setImageFile] = useState(null);
   const [imagePreview, setImagePreview] = useState('');
@@ -250,6 +257,12 @@ export default function CreatePoll() {
           city,
           image_url: coverImageUrl,
           expires_at: expiresAt,
+          poll_kind: pollKind,
+          vote_visibility: voteVisibility,
+          methodology_note:
+            pollKind === 'research' && methodologyNote.trim()
+              ? methodologyNote.trim()
+              : null,
         })
         .select('id')
         .single();
@@ -489,6 +502,106 @@ export default function CreatePoll() {
                 ))}
               </select>
             </div>
+          </div>
+
+          {/* Poll Type & Voter Privacy (Phase 1 Trustworthy Polling) */}
+          <div className="dn-card p-4 sm:p-5 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <span className="block text-xs font-semibold text-zinc-700">
+                  Poll Type
+                </span>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Poll type">
+                  {[
+                    { id: 'community', label: 'Community', desc: 'Casual local poll', icon: Users },
+                    { id: 'research', label: 'Research', desc: 'Structured study', icon: FlaskConical },
+                  ].map((item) => {
+                    const active = pollKind === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setPollKind(item.id)}
+                        className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all dn-focus-ring ${
+                          active
+                            ? 'border-[#0f294a] bg-[#0f294a]/[0.06] ring-1 ring-[#0f294a]/20'
+                            : 'border-zinc-200 bg-white hover:bg-zinc-50'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900">
+                          <item.icon className="h-3.5 w-3.5 text-[#0f294a]" />
+                          {item.label}
+                        </span>
+                        <span className="block text-[11px] text-zinc-500 mt-0.5">
+                          {item.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="block text-xs font-semibold text-zinc-700">
+                  Vote Visibility
+                </span>
+                <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Vote visibility">
+                  {[
+                    { id: 'anonymous', label: 'Anonymous', desc: 'Voter identities hidden', icon: EyeOff },
+                    { id: 'public_voters', label: 'Public Voters', desc: 'Voters visible to all', icon: Eye },
+                  ].map((item) => {
+                    const active = voteVisibility === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => setVoteVisibility(item.id)}
+                        className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all dn-focus-ring ${
+                          active
+                            ? 'border-[#0f294a] bg-[#0f294a]/[0.06] ring-1 ring-[#0f294a]/20'
+                            : 'border-zinc-200 bg-white hover:bg-zinc-50'
+                        }`}
+                      >
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900">
+                          <item.icon className="h-3.5 w-3.5 text-[#0f294a]" />
+                          {item.label}
+                        </span>
+                        <span className="block text-[11px] text-zinc-500 mt-0.5">
+                          {item.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {pollKind === 'research' && (
+              <div>
+                <label
+                  htmlFor="poll-methodology-note"
+                  className="block text-xs font-semibold text-zinc-700 mb-1.5"
+                >
+                  Methodology Note (optional)
+                </label>
+                <textarea
+                  id="poll-methodology-note"
+                  rows={2}
+                  maxLength={400}
+                  value={methodologyNote}
+                  onChange={(e) => setMethodologyNote(e.target.value)}
+                  placeholder="Describe target audience, question framing, or limitations (e.g., Kathmandu valley residents surveyed online)..."
+                  className="w-full text-sm bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none"
+                />
+                <p className="mt-1 text-[11px] text-zinc-400 text-right tabular-nums">
+                  {methodologyNote.length}/400
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Optional Single Cover Photo */}
