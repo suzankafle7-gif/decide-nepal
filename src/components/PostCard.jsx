@@ -380,9 +380,9 @@ export default function PostCard({
         <div
           role="status"
           aria-live="polite"
-          className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-zinc-900 text-white px-3 py-1 text-[11px] font-semibold shadow-sm"
+          className="mb-2 dn-toast"
         >
-          <Check className="h-3 w-3 text-emerald-400" />
+          <Check className="h-3.5 w-3.5 text-emerald-400" />
           <span>Link copied</span>
         </div>
       )}
@@ -390,22 +390,22 @@ export default function PostCard({
       {errorMsg && (
         <div
           role="alert"
-          className="mb-2 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+          className="mb-2 dn-alert-error"
         >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Action bar (minimum 44x44px touch targets) */}
-      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-zinc-500">
+      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-slate-500">
         <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={handleToggleLike}
             disabled={liking}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#b91c3c] transition-colors disabled:opacity-60 dn-focus-ring ${
-              liked ? 'text-[#b91c3c] font-semibold' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#e12d4b] transition-colors disabled:opacity-60 dn-focus-ring ${
+              liked ? 'text-[#e12d4b] font-semibold' : ''
             }`}
             aria-label="Like post"
             aria-pressed={liked}
@@ -417,8 +417,8 @@ export default function PostCard({
           <button
             type="button"
             onClick={() => setShowComments((v) => !v)}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring ${
-              showComments ? 'text-[#0f294a] bg-[#0f294a]/[0.06] font-semibold' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-blue-50 hover:text-[#2563eb] transition-colors dn-focus-ring ${
+              showComments ? 'text-[#2563eb] bg-[#2563eb]/[0.08] font-semibold' : ''
             }`}
             aria-label="Toggle comments"
             aria-expanded={showComments}
@@ -447,8 +447,8 @@ export default function PostCard({
             type="button"
             onClick={handleToggleSave}
             disabled={saving}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors disabled:opacity-60 dn-focus-ring ${
-              saved ? 'text-[#0f294a]' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-blue-50 hover:text-[#2563eb] transition-colors disabled:opacity-60 dn-focus-ring ${
+              saved ? 'text-[#2563eb]' : ''
             }`}
             aria-label="Save post"
             aria-pressed={saved}

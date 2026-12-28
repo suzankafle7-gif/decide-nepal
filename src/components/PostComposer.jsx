@@ -98,24 +98,18 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
 
   if (!user) {
     return (
-      <div className="dn-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="dn-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[#0b1f3a]/15">
         <div>
-          <p className="text-sm font-bold text-zinc-900">Join the conversation across Nepal</p>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-sm font-bold text-[#0b1f3a]">Join the conversation across Nepal</p>
+          <p className="text-xs text-slate-500 mt-0.5">
             Sign in to share posts, photos, short videos, or create community polls.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Link
-            to="/login"
-            className="min-h-[44px] px-4 py-2 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold inline-flex items-center justify-center dn-tactile-btn dn-focus-ring"
-          >
+          <Link to="/login" className="dn-btn-primary !rounded-full text-xs">
             Sign in
           </Link>
-          <Link
-            to="/signup"
-            className="min-h-[44px] px-4 py-2 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-semibold inline-flex items-center justify-center dn-focus-ring"
-          >
+          <Link to="/signup" className="dn-btn-secondary !rounded-full text-xs">
             Sign up
           </Link>
         </div>
@@ -423,7 +417,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
         <div
           role="tablist"
           aria-label="Composer mode"
-          className="inline-flex items-center gap-1 bg-zinc-100 p-1 rounded-full"
+          className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200/70"
         >
           <button
             type="button"
@@ -433,10 +427,10 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               setMode('post');
               setError('');
             }}
-            className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
+            className={`min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
               mode === 'post'
-                ? 'bg-white text-[#0f294a] shadow-sm ring-1 ring-zinc-200/80'
-                : 'text-zinc-600 hover:text-zinc-950'
+                ? 'bg-[#0b1f3a] text-white shadow-sm'
+                : 'text-slate-600 hover:text-[#0b1f3a]'
             }`}
           >
             <MessageSquarePlus className="h-3.5 w-3.5" />
@@ -450,10 +444,10 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               setMode('poll');
               setError('');
             }}
-            className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
+            className={`min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
               mode === 'poll'
-                ? 'bg-white text-[#0f294a] shadow-sm ring-1 ring-zinc-200/80'
-                : 'text-zinc-600 hover:text-zinc-950'
+                ? 'bg-[#0b1f3a] text-white shadow-sm'
+                : 'text-slate-600 hover:text-[#0b1f3a]'
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -576,7 +570,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             <button
               type="submit"
               disabled={submitting || (!postContent.trim() && !postMediaFile)}
-              className="min-h-[44px] px-5 py-2 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all disabled:opacity-45 dn-tactile-btn dn-focus-ring"
+              className="dn-btn-primary !rounded-full !px-5 text-xs"
             >
               {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{submitting ? 'Posting...' : 'Post'}</span>
@@ -786,7 +780,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             <button
               type="submit"
               disabled={submitting || !question.trim()}
-              className="min-h-[44px] px-5 py-2 rounded-full bg-[#b91c3c] hover:bg-[#9f1733] text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all disabled:opacity-45 dn-tactile-btn dn-focus-ring"
+              className="dn-btn-coral !px-5 text-xs"
             >
               {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               <span>{submitting ? 'Publishing...' : 'Publish poll'}</span>
@@ -808,10 +802,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
       )}
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
-        >
+        <div role="alert" className="dn-alert-error">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>

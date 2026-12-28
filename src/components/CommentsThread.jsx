@@ -234,20 +234,17 @@ export default function CommentsThread({
       )}
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
-        >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+        <div role="alert" className="dn-alert-error">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {/* List */}
       {loading ? (
-        <div className="space-y-2.5 animate-pulse" aria-label="Loading comments">
-          <div className="h-10 rounded-xl bg-zinc-100" />
-          <div className="h-10 rounded-xl bg-zinc-100 w-5/6" />
+        <div className="space-y-2.5" aria-label="Loading comments">
+          <div className="h-12 dn-skeleton" />
+          <div className="h-12 dn-skeleton w-5/6" />
         </div>
       ) : topLevel.length === 0 ? (
         <p className="text-xs text-zinc-500 py-2">
@@ -287,7 +284,7 @@ export default function CommentsThread({
                             author: comment.author || 'Member',
                           })
                         }
-                        className="min-h-[36px] px-2 -ml-2 rounded-lg text-xs font-semibold text-zinc-500 hover:text-[#0f294a] hover:bg-zinc-200/50 inline-flex items-center gap-1 transition-colors dn-focus-ring"
+                        className="min-h-[44px] px-2.5 -ml-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-[#2563eb] hover:bg-blue-50 inline-flex items-center gap-1 transition-colors dn-focus-ring"
                       >
                         <CornerDownRight className="h-3.5 w-3.5" />
                         <span>Reply</span>
@@ -338,7 +335,7 @@ export default function CommentsThread({
                               onClick={() => handleDelete(reply.id)}
                               disabled={deletingId === reply.id}
                               aria-label="Delete nested reply"
-                              className="h-10 w-10 -mr-1.5 -mt-1 shrink-0 inline-flex items-center justify-center rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-40 transition-colors dn-focus-ring"
+                              className="h-11 w-11 -mr-1.5 -mt-1 shrink-0 inline-flex items-center justify-center rounded-full text-slate-400 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-40 transition-colors dn-focus-ring"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>

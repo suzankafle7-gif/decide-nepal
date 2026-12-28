@@ -512,7 +512,7 @@ export default function PollCard({ poll, onDelete }) {
 
       {/* Editorial question headline */}
       <Link to={`/poll/${poll.id}`} className="block mb-3 group/title rounded-lg dn-focus-ring">
-        <h2 className="text-[16.5px] font-bold text-zinc-950 leading-snug tracking-tight group-hover/title:text-[#0f294a] transition-colors">
+        <h2 className="text-[17.5px] sm:text-[18.5px] font-extrabold text-[#0b1f3a] leading-snug tracking-tight group-hover/title:text-[#2563eb] transition-colors">
           {poll.question}
         </h2>
       </Link>
@@ -567,9 +567,9 @@ export default function PollCard({ poll, onDelete }) {
         <div
           role="status"
           aria-live="polite"
-          className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-zinc-900 text-white px-3 py-1 text-[11px] font-semibold shadow-sm"
+          className="mb-2 dn-toast"
         >
-          <Check className="h-3 w-3 text-emerald-400" />
+          <Check className="h-3.5 w-3.5 text-emerald-400" />
           <span>Link copied</span>
         </div>
       )}
@@ -577,9 +577,9 @@ export default function PollCard({ poll, onDelete }) {
       {errorMsg && (
         <div
           role="alert"
-          className="mb-2 flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
+          className="mb-2 dn-alert-error"
         >
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
         </div>
       )}
@@ -591,8 +591,8 @@ export default function PollCard({ poll, onDelete }) {
             type="button"
             onClick={handleToggleLike}
             disabled={liking}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#b91c3c] transition-colors disabled:opacity-60 dn-focus-ring ${
-              liked ? 'text-[#b91c3c] font-semibold' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#e12d4b] transition-colors disabled:opacity-60 dn-focus-ring ${
+              liked ? 'text-[#e12d4b] font-semibold' : ''
             }`}
             aria-label="Like poll"
             aria-pressed={liked}
@@ -649,8 +649,8 @@ export default function PollCard({ poll, onDelete }) {
             type="button"
             onClick={handleToggleSave}
             disabled={saving}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors disabled:opacity-60 dn-focus-ring ${
-              saved ? 'text-[#0f294a]' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-blue-50 hover:text-[#2563eb] transition-colors disabled:opacity-60 dn-focus-ring ${
+              saved ? 'text-[#2563eb]' : ''
             }`}
             aria-label="Save poll"
             aria-pressed={saved}

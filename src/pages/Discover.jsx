@@ -146,23 +146,23 @@ export default function Discover() {
               <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
               <span className="text-zinc-900 font-semibold px-1">Discover People</span>
             </nav>
-            <h1 className="text-lg font-extrabold tracking-tight text-zinc-950">
+            <h1 className="text-lg font-extrabold tracking-tight text-[#0b1f3a]">
               Discover People
             </h1>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-slate-500">
               Find new community voices across Nepal to follow.
             </p>
           </div>
 
           <div className="relative">
-            <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, @username, city, or bio..."
               aria-label="Search people"
-              className="w-full min-h-[44px] text-sm bg-white border border-zinc-200/90 rounded-full pl-10 pr-4 py-2 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none"
+              className="w-full min-h-[44px] text-sm bg-white border border-slate-200/90 rounded-full pl-10 pr-4 py-2 focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/20 focus:outline-none"
             />
           </div>
 
@@ -176,8 +176,8 @@ export default function Discover() {
                   onClick={() => setSelectedCity(c)}
                   className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
                     active
-                      ? 'bg-[#0f294a] text-white border-[#0f294a]'
-                      : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
+                      ? 'bg-[#0b1f3a] text-white border-[#0b1f3a] shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#2563eb]/40 hover:text-[#2563eb]'
                   }`}
                 >
                   {c}
@@ -189,28 +189,25 @@ export default function Discover() {
 
         <div className="p-4 space-y-3">
           {loading ? (
-            <div className="space-y-3 animate-pulse" aria-label="Loading people">
+            <div className="space-y-3" aria-label="Loading people">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="dn-card p-4 flex items-center gap-3">
-                  <div className="h-12 w-12 rounded-full bg-zinc-200 shrink-0" />
+                  <div className="h-12 w-12 rounded-full dn-skeleton shrink-0" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-4 w-36 rounded bg-zinc-200" />
-                    <div className="h-3 w-48 rounded bg-zinc-100" />
+                    <div className="h-4 w-36 dn-skeleton" />
+                    <div className="h-3 w-48 dn-skeleton" />
                   </div>
-                  <div className="h-10 w-24 rounded-xl bg-zinc-100 shrink-0" />
+                  <div className="h-11 w-24 rounded-xl dn-skeleton shrink-0" />
                 </div>
               ))}
             </div>
           ) : error ? (
-            <div
-              role="alert"
-              className="dn-card p-5 flex items-center gap-2.5 text-sm text-red-700 bg-red-50/70 border-red-200"
-            >
+            <div role="alert" className="dn-alert-error">
               <AlertCircle className="h-5 w-5 shrink-0" />
               <span>{error}</span>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="dn-card p-10 text-center flex flex-col items-center">
+            <div className="dn-empty-state">
               <div className="h-12 w-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
                 <Users className="h-5 w-5" />
               </div>

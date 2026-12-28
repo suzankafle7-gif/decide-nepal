@@ -153,14 +153,14 @@ export default function Layout({ children }) {
     !location.pathname.startsWith('/edit/');
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-slate-50/70 text-[#0b1629] flex flex-col overflow-x-clip">
       {/* Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-20 dn-frosted border-b border-zinc-200/80 px-3 h-14 flex items-center justify-between gap-2">
+      <header className="lg:hidden sticky top-0 z-20 dn-midnight-surface border-b border-white/10 px-3 h-14 flex items-center justify-between gap-2 shadow-sm">
         <Link
           to="/"
-          className="min-h-[44px] inline-flex items-center px-1.5 text-base font-extrabold tracking-tight text-[#0f294a] rounded-lg dn-focus-ring"
+          className="min-h-[44px] inline-flex items-center px-1.5 text-base font-extrabold tracking-tight text-white rounded-lg dn-focus-ring"
         >
-          Decide<span className="text-[#b91c3c]">.</span>np
+          Decide<span className="text-[#e12d4b]">.</span>np
         </Link>
 
         <div className="flex items-center gap-1">
@@ -169,7 +169,7 @@ export default function Layout({ children }) {
             <Link
               to="/settings"
               aria-label="Settings"
-              className="h-11 w-11 inline-flex items-center justify-center rounded-full text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-100 transition-colors dn-focus-ring"
+              className="h-11 w-11 inline-flex items-center justify-center rounded-full text-slate-200 hover:text-white hover:bg-white/10 transition-colors dn-focus-ring"
             >
               <Settings className="h-5 w-5" />
             </Link>
@@ -177,7 +177,7 @@ export default function Layout({ children }) {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="h-11 w-11 inline-flex items-center justify-center rounded-full text-zinc-700 hover:bg-zinc-100 transition-colors dn-focus-ring"
+            className="h-11 w-11 inline-flex items-center justify-center rounded-full text-slate-200 hover:text-white hover:bg-white/10 transition-colors dn-focus-ring"
             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isMobileMenuOpen}
           >
@@ -250,16 +250,19 @@ export default function Layout({ children }) {
       )}
 
       {/* Responsive Shell — mounts {children} ONCE across mobile & desktop */}
-      <div className="flex-1 flex flex-col lg:flex-row max-w-6xl mx-auto w-full">
+      <div className="flex-1 flex flex-col lg:flex-row max-w-6xl mx-auto w-full bg-white lg:shadow-xs">
         {/* Desktop Left Navigation */}
-        <aside className="hidden lg:flex w-60 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-zinc-200/80 flex-col bg-white">
+        <aside className="hidden lg:flex w-60 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-slate-200/85 flex-col bg-white">
           <div className="px-2 mb-6 flex items-center justify-between gap-2">
             <Link
               to="/"
-              className="min-h-[44px] inline-flex items-center gap-2 px-1 rounded-lg dn-focus-ring"
+              className="min-h-[44px] inline-flex items-center gap-2 px-1.5 rounded-xl dn-focus-ring"
             >
-              <span className="text-lg font-extrabold tracking-tight text-[#0f294a]">
-                Decide<span className="text-[#b91c3c]">.</span>np
+              <span className="h-7 w-7 rounded-lg dn-midnight-surface inline-flex items-center justify-center text-xs font-extrabold tracking-tight shadow-xs">
+                D<span className="text-[#e12d4b]">.</span>
+              </span>
+              <span className="text-lg font-extrabold tracking-tight text-[#0b1f3a]">
+                Decide<span className="text-[#e12d4b]">.</span>np
               </span>
             </Link>
             <NotificationsBell />
@@ -273,21 +276,23 @@ export default function Layout({ children }) {
                   <li key={item.path}>
                     <Link
                       to={item.path}
-                      className={`min-h-[44px] flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-full text-[15px] transition-colors dn-focus-ring ${
+                      className={`min-h-[44px] flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[15px] transition-colors dn-focus-ring ${
                         active
-                          ? 'bg-[#0f294a]/[0.08] font-bold text-[#0f294a]'
-                          : 'font-medium text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-950'
+                          ? 'bg-[#0b1f3a] font-bold text-white shadow-xs'
+                          : 'font-medium text-slate-600 hover:bg-slate-100/90 hover:text-[#0b1f3a]'
                       }`}
                     >
                       <span className="inline-flex items-center gap-3.5 min-w-0">
                         <item.icon
-                          className="h-[20px] w-[20px] shrink-0"
+                          className={`h-[20px] w-[20px] shrink-0 ${
+                            active ? 'text-[#60a5fa]' : ''
+                          }`}
                           strokeWidth={active ? 2.4 : 1.8}
                         />
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.badge > 0 && (
-                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#b91c3c] text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#e12d4b] text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
                           {item.badge > 9 ? '9+' : item.badge}
                         </span>
                       )}
@@ -299,7 +304,7 @@ export default function Layout({ children }) {
 
             <Link
               to="/create"
-              className="mt-5 w-full min-h-[44px] bg-[#b91c3c] hover:bg-[#9f1733] active:scale-[0.98] text-white py-2.5 px-4 rounded-full transition-all text-[14px] font-semibold inline-flex items-center justify-center shadow-sm dn-tactile-btn dn-focus-ring"
+              className="mt-5 w-full dn-btn-coral text-[14px]"
             >
               Ask a Question
             </Link>
@@ -309,7 +314,7 @@ export default function Layout({ children }) {
             <button
               type="button"
               onClick={handleSignOut}
-              className="mt-auto min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
+              className="mt-auto min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors dn-focus-ring"
             >
               <LogOut className="h-4 w-4" />
               <span>Log out</span>
@@ -318,18 +323,18 @@ export default function Layout({ children }) {
         </aside>
 
         {/* Single Main Feed Column (extra bottom padding keeps cards clear of mobile nav & floating CTA) */}
-        <main className="flex-1 min-w-0 lg:border-r border-zinc-200/80 pb-28 lg:pb-24">
+        <main className="flex-1 min-w-0 lg:border-r border-slate-200/85 pb-28 lg:pb-24 bg-slate-50/50">
           {children}
         </main>
 
         {/* Desktop Right Sidebar */}
-        <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-0 h-screen px-5 py-5 overflow-y-auto space-y-6 bg-white">
+        <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-0 h-screen px-4 py-5 overflow-y-auto space-y-5 bg-white">
           {/* Who to follow */}
           <WhoToFollow />
 
           {/* Trending Topics */}
-          <section className="pb-5 border-b border-zinc-200/80">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
+          <section className="pb-5 border-b border-slate-200/80">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
               Trending Topics
             </h2>
             <div className="space-y-1">
@@ -344,12 +349,12 @@ export default function Layout({ children }) {
                 <Link
                   key={topic.name}
                   to={`/?category=${encodeURIComponent(topic.name)}`}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-zinc-50 transition-colors group dn-focus-ring"
+                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-slate-50 transition-colors group dn-focus-ring"
                 >
-                  <span className="text-[14px] font-semibold text-zinc-900 group-hover:text-[#0f294a] truncate">
+                  <span className="text-[14px] font-semibold text-slate-900 group-hover:text-[#2563eb] truncate">
                     {topic.name}
                   </span>
-                  <span className="text-[12px] text-zinc-500 tabular-nums shrink-0 ml-2">
+                  <span className="text-[12px] text-slate-500 tabular-nums shrink-0 ml-2">
                     {topic.count} {topic.count === 1 ? 'poll' : 'polls'}
                   </span>
                 </Link>
@@ -358,8 +363,8 @@ export default function Layout({ children }) {
           </section>
 
           {/* Cities */}
-          <section className="pb-5 border-b border-zinc-200/80">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">
+          <section className="pb-5 border-b border-slate-200/80">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
               Cities
             </h2>
             <div className="space-y-1">
@@ -374,13 +379,13 @@ export default function Layout({ children }) {
                 <Link
                   key={city.name}
                   to={`/?city=${encodeURIComponent(city.name)}`}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl text-[14px] text-zinc-800 hover:bg-zinc-50 hover:text-[#0f294a] transition-colors group dn-focus-ring"
+                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl text-[14px] text-slate-800 hover:bg-slate-50 hover:text-[#2563eb] transition-colors group dn-focus-ring"
                 >
                   <span className="inline-flex items-center gap-1.5 font-medium">
-                    <MapPin className="h-3.5 w-3.5 text-[#b91c3c]/75" />
+                    <MapPin className="h-3.5 w-3.5 text-[#e12d4b]" />
                     {city.name}
                   </span>
-                  <span className="text-[12px] font-medium text-zinc-500 tabular-nums">
+                  <span className="text-[12px] font-medium text-slate-500 tabular-nums">
                     {city.count}
                   </span>
                 </Link>
@@ -388,18 +393,20 @@ export default function Layout({ children }) {
             </div>
           </section>
 
-          {/* Editorial footer stats */}
-          <footer className="text-[12px] text-zinc-500 space-y-2 leading-relaxed">
-            <p className="tabular-nums">
-              <span className="font-semibold text-zinc-900">{stats.totalPolls}</span> polls ·{' '}
-              <span className="font-semibold text-zinc-900">{stats.totalVotes}</span> votes
+          {/* Midnight Navy Editorial Pulse Card */}
+          <footer className="rounded-2xl dn-midnight-surface p-4 text-[12px] text-slate-300 space-y-2 leading-relaxed shadow-sm">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#93c5fd]">
+              Nepal Pulse
             </p>
-            <div className="flex flex-wrap gap-x-2.5 gap-y-1">
-              <Link to="/about" className="hover:text-zinc-800 hover:underline dn-focus-ring rounded">
+            <p className="tabular-nums text-white text-sm font-semibold">
+              <span>{stats.totalPolls}</span> polls · <span>{stats.totalVotes}</span> votes
+            </p>
+            <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-slate-300/90 pt-1">
+              <Link to="/about" className="hover:text-white hover:underline dn-focus-ring rounded">
                 About
               </Link>
               <span>·</span>
-              <Link to="/settings" className="hover:text-zinc-800 hover:underline dn-focus-ring rounded">
+              <Link to="/settings" className="hover:text-white hover:underline dn-focus-ring rounded">
                 Settings
               </Link>
               <span>·</span>
@@ -412,7 +419,7 @@ export default function Layout({ children }) {
       {/* Persistent Mobile Bottom Nav (44px+ hit areas for Feed, Explore, Create, Alerts, Profile) */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden sticky bottom-0 z-20 dn-frosted border-t border-zinc-200/80 px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5"
+        className="lg:hidden sticky bottom-0 z-20 dn-frosted border-t border-slate-200/90 px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5"
       >
         {mobileBottomNavItems.map((item) => {
           const active = isPathActive(item.path);
@@ -423,27 +430,27 @@ export default function Layout({ children }) {
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
               className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors dn-focus-ring ${
-                active ? 'text-[#0f294a]' : 'text-zinc-500 hover:text-zinc-800'
+                active ? 'text-[#0b1f3a]' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               <span className="relative">
                 <item.icon
-                  className="h-5 w-5"
+                  className={`h-5 w-5 ${active ? 'text-[#2563eb]' : ''}`}
                   strokeWidth={active ? 2.4 : 1.8}
                 />
                 {item.badge > 0 && (
-                  <span className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#b91c3c] px-1 text-[9px] font-bold text-white tabular-nums">
+                  <span className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#e12d4b] px-1 text-[9px] font-bold text-white tabular-nums">
                     {item.badge > 9 ? '9+' : item.badge}
                   </span>
                 )}
               </span>
-              <span className={`text-[10px] leading-tight ${active ? 'font-bold' : 'font-medium'}`}>
+              <span className={`text-[10px] leading-tight ${active ? 'font-bold text-[#0b1f3a]' : 'font-medium'}`}>
                 {item.label}
               </span>
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0.5 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-[#0f294a]"
+                  className="absolute top-0.5 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-[#2563eb]"
                 />
               )}
             </Link>
@@ -451,15 +458,15 @@ export default function Layout({ children }) {
         })}
       </nav>
 
-      {/* Restrained Floating Create Poll CTA (positioned above mobile bottom nav & safe-area inset; beneath z-50 modals) */}
+      {/* Restrained Floating Create Poll CTA (coral primary, clear of mobile bottom nav & cards) */}
       {showFloatingCreate && (
         <Link
           to="/create"
           title="Create a new poll"
           aria-label="Create a new poll"
-          className="fixed z-30 inline-flex items-center gap-2 min-h-[44px] h-11 px-4 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs sm:text-sm font-semibold dn-fab dn-focus-ring"
+          className="fixed z-30 inline-flex items-center gap-2 min-h-[44px] h-11 px-4 rounded-full text-white text-xs sm:text-sm font-semibold dn-fab dn-focus-ring"
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20">
             <Plus className="h-3.5 w-3.5" strokeWidth={2.6} />
           </span>
           <span>New poll</span>

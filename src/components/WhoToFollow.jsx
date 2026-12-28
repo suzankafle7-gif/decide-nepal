@@ -88,36 +88,36 @@ export default function WhoToFollow() {
   }, [user?.id, loadSuggestions]);
 
   return (
-    <section className="pb-5 border-b border-zinc-200/80">
+    <section className="pb-5 border-b border-slate-200/80">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
           Who to follow
         </h2>
         <Link
           to="/discover"
-          className="text-xs font-semibold text-[#0f294a] hover:underline dn-focus-ring rounded"
+          className="text-xs font-semibold text-[#2563eb] hover:underline dn-focus-ring rounded"
         >
           See all
         </Link>
       </div>
 
       {loading ? (
-        <div className="space-y-2.5 animate-pulse" aria-label="Loading people">
+        <div className="space-y-2.5" aria-label="Loading people">
           {[0, 1, 2].map((i) => (
             <div key={i} className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-full bg-zinc-200 shrink-0" />
+              <div className="h-9 w-9 rounded-full dn-skeleton shrink-0" />
               <div className="flex-1 space-y-1.5">
-                <div className="h-3 w-24 rounded bg-zinc-200" />
-                <div className="h-2.5 w-16 rounded bg-zinc-100" />
+                <div className="h-3 w-24 dn-skeleton" />
+                <div className="h-2.5 w-16 dn-skeleton" />
               </div>
             </div>
           ))}
         </div>
       ) : error ? (
-        <p role="alert" className="text-xs text-red-600 flex items-center gap-1.5 py-1">
-          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+        <div role="alert" className="dn-alert-error">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
           <span>{error}</span>
-        </p>
+        </div>
       ) : people.length === 0 ? (
         <div className="text-xs text-zinc-500 flex items-center gap-2 py-1">
           <Users className="h-4 w-4 text-zinc-400 shrink-0" />

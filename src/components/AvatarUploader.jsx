@@ -478,7 +478,7 @@ export default function AvatarUploader({
         <div
           role="status"
           aria-live="polite"
-          className="flex items-center justify-between gap-3 rounded-xl bg-zinc-900 text-white px-4 py-2.5 text-xs shadow-md"
+          className="flex items-center justify-between gap-3 rounded-xl dn-midnight-surface px-4 py-2.5 text-xs shadow-md"
         >
           <span>Profile photo removed.</span>
           <button
@@ -498,20 +498,14 @@ export default function AvatarUploader({
       )}
 
       {error && (
-        <div
-          role="alert"
-          className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
-        >
+        <div role="alert" className="dn-alert-error">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
       )}
 
       {successMsg && !error && (
-        <div
-          role="status"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 px-3 py-2 text-xs font-medium text-emerald-700"
-        >
+        <div role="status" className="dn-alert-success">
           <Check className="h-3.5 w-3.5" />
           <span>{successMsg}</span>
         </div>

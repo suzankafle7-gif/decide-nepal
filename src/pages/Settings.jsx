@@ -63,7 +63,7 @@ function ToggleRow({
       >
         <span
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-            checked ? 'bg-[#0f294a]' : 'bg-zinc-300'
+            checked ? 'bg-[#2563eb]' : 'bg-slate-300'
           }`}
         >
           <span
@@ -361,18 +361,18 @@ export default function Settings() {
 
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-zinc-950">
+              <h1 className="text-lg font-extrabold tracking-tight text-[#0b1f3a]">
                 Settings
               </h1>
-              <p className="text-xs text-zinc-500">
+              <p className="text-xs text-slate-500">
                 Manage your profile, privacy, alerts, accessibility, and session security.
               </p>
             </div>
             <Link
               to="/profile"
-              className="min-h-[44px] px-3.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 shrink-0 dn-focus-ring"
+              className="dn-btn-secondary !px-3.5 text-xs shrink-0"
             >
-              <User className="h-3.5 w-3.5" />
+              <User className="h-3.5 w-3.5 text-[#2563eb]" />
               <span>View Profile</span>
             </Link>
           </div>
@@ -383,7 +383,7 @@ export default function Settings() {
               <a
                 key={sec.id}
                 href={`#${sec.id}`}
-                className="min-h-[44px] px-3.5 py-2 rounded-full bg-white border border-zinc-200/90 text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:border-[#0f294a]/30 hover:bg-[#0f294a]/[0.04] inline-flex items-center gap-1.5 shrink-0 transition-colors dn-focus-ring"
+                className="min-h-[44px] px-3.5 py-2 rounded-full bg-white border border-slate-200/90 text-xs font-semibold text-slate-700 hover:text-[#2563eb] hover:border-[#2563eb]/40 hover:bg-blue-50/40 inline-flex items-center gap-1.5 shrink-0 transition-colors dn-focus-ring"
               >
                 <sec.icon className="h-3.5 w-3.5" />
                 <span>{sec.label}</span>

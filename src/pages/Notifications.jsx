@@ -131,10 +131,10 @@ export default function Notifications() {
 
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-zinc-950">
+              <h1 className="text-lg font-extrabold tracking-tight text-[#0b1f3a]">
                 Notifications
               </h1>
-              <p className="text-xs text-zinc-500 tabular-nums">
+              <p className="text-xs text-slate-500 tabular-nums">
                 {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
               </p>
             </div>
@@ -143,16 +143,16 @@ export default function Notifications() {
                 <button
                   type="button"
                   onClick={markAllAsRead}
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 dn-focus-ring"
+                  className="dn-btn-secondary !px-3.5 text-xs"
                 >
-                  <CheckCheck className="h-4 w-4" />
+                  <CheckCheck className="h-4 w-4 text-[#2563eb]" />
                   <span>Mark all read</span>
                 </button>
               )}
               <Link
                 to="/settings#notifications"
                 aria-label="Notification settings"
-                className="h-11 w-11 rounded-xl border border-zinc-200 bg-white text-zinc-600 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center justify-center dn-focus-ring"
+                className="h-11 w-11 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-[#2563eb] hover:bg-slate-50 inline-flex items-center justify-center dn-focus-ring"
               >
                 <SettingsIcon className="h-4 w-4" />
               </Link>
@@ -162,37 +162,34 @@ export default function Notifications() {
 
         <div className="p-4 space-y-3">
           {loading ? (
-            <div className="dn-card divide-y divide-zinc-100 animate-pulse">
+            <div className="dn-card divide-y divide-slate-100" aria-label="Loading notifications">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="p-4 flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-zinc-200 shrink-0" />
+                  <div className="h-10 w-10 rounded-full dn-skeleton shrink-0" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3.5 w-48 rounded bg-zinc-200" />
-                    <div className="h-3 w-32 rounded bg-zinc-100" />
+                    <div className="h-3.5 w-48 dn-skeleton" />
+                    <div className="h-3 w-32 dn-skeleton" />
                   </div>
                 </div>
               ))}
             </div>
           ) : error ? (
-            <div
-              role="alert"
-              className="dn-card p-6 flex items-center gap-2.5 text-sm text-red-700 bg-red-50/70 border-red-200"
-            >
+            <div role="alert" className="dn-alert-error">
               <AlertCircle className="h-5 w-5 shrink-0" />
               <span>{error}</span>
             </div>
           ) : items.length === 0 ? (
-            <div className="dn-card p-10 text-center flex flex-col items-center">
-              <div className="h-12 w-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+            <div className="dn-empty-state">
+              <div className="h-12 w-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
                 <Bell className="h-5 w-5" />
               </div>
-              <p className="text-sm font-semibold text-zinc-900">No notifications yet</p>
-              <p className="mt-1 text-xs text-zinc-500 max-w-xs">
+              <p className="text-sm font-semibold text-[#0b1f3a]">No notifications yet</p>
+              <p className="mt-1 text-xs text-slate-500 max-w-xs">
                 Replies, poll updates, and follow alerts will show up here.
               </p>
               <Link
                 to="/"
-                className="mt-4 min-h-[44px] px-4 py-2.5 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold inline-flex items-center dn-focus-ring"
+                className="mt-4 dn-btn-primary !rounded-full text-xs"
               >
                 Browse Feed
               </Link>

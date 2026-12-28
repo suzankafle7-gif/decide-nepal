@@ -398,10 +398,10 @@ export default function Home({ mode = 'feed' }) {
         <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="text-[20px] font-extrabold tracking-tight text-zinc-950 leading-tight truncate">
+              <h1 className="text-[20px] font-extrabold tracking-tight text-[#0b1f3a] leading-tight truncate">
                 {isExplore ? 'Explore Polls' : 'Decide Nepal'}
               </h1>
-              <p className="text-xs text-zinc-500 mt-0.5 truncate">
+              <p className="text-xs text-slate-500 mt-0.5 truncate">
                 {isExplore
                   ? 'Discover top topics and local voices across Nepal'
                   : 'Civic posts & community polls across Nepal'}
@@ -410,14 +410,14 @@ export default function Home({ mode = 'feed' }) {
             <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 to="/discover"
-                className="lg:hidden min-h-[44px] px-3 py-2 rounded-full border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] inline-flex items-center gap-1.5 dn-focus-ring"
+                className="lg:hidden dn-btn-secondary !px-3 !rounded-full text-xs"
               >
-                <Users className="h-4 w-4" />
+                <Users className="h-4 w-4 text-[#2563eb]" />
                 <span>People</span>
               </Link>
               <Link
                 to="/create"
-                className="min-h-[44px] inline-flex items-center gap-1.5 bg-[#0f294a] hover:bg-[#173b69] active:scale-[0.98] text-white text-xs font-semibold px-3.5 sm:px-4 py-2.5 rounded-full shadow-sm transition-all dn-tactile-btn dn-focus-ring"
+                className="dn-btn-coral !px-3.5 sm:!px-4 text-xs"
               >
                 <Plus className="h-4 w-4" />
                 <span>New poll</span>
@@ -431,7 +431,7 @@ export default function Home({ mode = 'feed' }) {
               <div
                 role="tablist"
                 aria-label="Feed stream"
-                className="inline-flex items-center gap-1 bg-zinc-100/90 p-1 rounded-full"
+                className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200/70"
               >
                 {[
                   { id: 'all', label: 'For You' },
@@ -447,8 +447,8 @@ export default function Home({ mode = 'feed' }) {
                       onClick={() => setFeedScope(tab.id)}
                       className={`min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all dn-focus-ring ${
                         active
-                          ? 'bg-[#0f294a] text-white shadow-sm'
-                          : 'text-zinc-600 hover:text-zinc-950'
+                          ? 'bg-[#0b1f3a] text-white shadow-sm'
+                          : 'text-slate-600 hover:text-[#0b1f3a]'
                       }`}
                     >
                       {tab.label}
@@ -458,7 +458,7 @@ export default function Home({ mode = 'feed' }) {
               </div>
             )}
 
-            <div className="flex items-center gap-1 bg-zinc-100/90 p-1 rounded-full max-w-full overflow-x-auto">
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200/70 max-w-full overflow-x-auto">
               {[
                 { id: 'trending', label: 'Trending' },
                 { id: 'latest', label: 'Latest' },
@@ -472,8 +472,8 @@ export default function Home({ mode = 'feed' }) {
                     onClick={() => setSortBy(tab.id)}
                     className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all dn-focus-ring ${
                       active
-                        ? 'bg-white text-[#0f294a] shadow-sm ring-1 ring-zinc-200/80'
-                        : 'text-zinc-600 hover:text-zinc-950'
+                        ? 'bg-white text-[#2563eb] shadow-sm ring-1 ring-[#2563eb]/20'
+                        : 'text-slate-600 hover:text-[#0b1f3a]'
                     }`}
                   >
                     {tab.label}
@@ -536,8 +536,8 @@ export default function Home({ mode = 'feed' }) {
                     onClick={() => handleCategoryChange(cat)}
                     className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
                       active
-                        ? 'bg-[#0f294a] text-white border-[#0f294a]'
-                        : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50'
+                        ? 'bg-[#0b1f3a] text-white border-[#0b1f3a] shadow-xs'
+                        : 'bg-white text-slate-700 border-slate-200 hover:border-[#2563eb]/40 hover:text-[#2563eb]'
                     }`}
                   >
                     {cat}
@@ -560,7 +560,7 @@ export default function Home({ mode = 'feed' }) {
           {errorMsg && (
             <div
               role="alert"
-              className="dn-card px-4 py-3.5 text-xs sm:text-sm text-red-700 bg-red-50/80 border-red-200 flex flex-wrap items-center justify-between gap-2"
+              className="dn-alert-error justify-between items-center flex-wrap"
             >
               <span className="inline-flex items-center gap-2 font-medium">
                 <AlertCircle className="h-4 w-4 shrink-0" />
@@ -569,7 +569,7 @@ export default function Home({ mode = 'feed' }) {
               <button
                 type="button"
                 onClick={() => setReloadTick((n) => n + 1)}
-                className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-red-200 bg-white text-xs font-semibold text-red-700 hover:bg-red-100 inline-flex items-center gap-1.5 dn-focus-ring"
+                className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-100 inline-flex items-center gap-1.5 dn-focus-ring"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Retry</span>
