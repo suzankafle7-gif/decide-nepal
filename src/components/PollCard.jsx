@@ -30,7 +30,9 @@ export default function PollCard({ poll, onDelete }) {
 
   const [liked, setLiked] = useState(false);
   const [likesCount, setLikesCount] = useState(poll.likes || 0);
+  const [liking, setLiking] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [shareCount, setShareCount] = useState(poll.share_count || 0);
   const [selectedOption, setSelectedOption] = useState(null);
@@ -178,59 +180,71 @@ export default function PollCard({ poll, onDelete }) {
   };
 
   const handleToggleLike = async () => {
-    if (!requireAuth()) return;
+    if (!requireAuth() || liking) return;
+    setLiking(true);
     setErrorMsg('');
     const nextLiked = !liked;
     setLiked(nextLiked);
     setLikesCount((c) => Math.max(0, c + (nextLiked ? 1 : -1)));
 
-    if (nextLiked) {
-      const { error } = await supabase
-        .from('poll_likes')
-        .insert({ user_id: user.id, poll_id: poll.id });
-      if (error) {
-        setLiked(!nextLiked);
-        setLikesCount((c) => Math.max(0, c - 1));
-        setErrorMsg('Could not update like. Please try again.');
+    try {
+      if (nextLiked) {
+        const { error } = await supabase
+          .from('poll_likes')
+          .insert({ user_id: user.id, poll_id: poll.id });
+        if (error && error.code !== '23505') {
+          setLiked(!nextLiked);
+          setLikesCount((c) => Math.max(0, c - 1));
+          setErrorMsg('Could not update like. Please try again.');
+        } else if (error?.code === '23505') {
+          setLikesCount((c) => Math.max(1, c - 1));
+        }
+      } else {
+        const { error } = await supabase
+          .from('poll_likes')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('poll_id', poll.id);
+        if (error) {
+          setLiked(!nextLiked);
+          setLikesCount((c) => c + 1);
+          setErrorMsg('Could not update like. Please try again.');
+        }
       }
-    } else {
-      const { error } = await supabase
-        .from('poll_likes')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('poll_id', poll.id);
-      if (error) {
-        setLiked(!nextLiked);
-        setLikesCount((c) => c + 1);
-        setErrorMsg('Could not update like. Please try again.');
-      }
+    } finally {
+      setLiking(false);
     }
   };
 
   const handleToggleSave = async () => {
-    if (!requireAuth()) return;
+    if (!requireAuth() || saving) return;
+    setSaving(true);
     setErrorMsg('');
     const nextSaved = !saved;
     setSaved(nextSaved);
 
-    if (nextSaved) {
-      const { error } = await supabase
-        .from('saved_polls')
-        .insert({ user_id: user.id, poll_id: poll.id });
-      if (error) {
-        setSaved(!nextSaved);
-        setErrorMsg('Could not save this poll. Please try again.');
+    try {
+      if (nextSaved) {
+        const { error } = await supabase
+          .from('saved_polls')
+          .insert({ user_id: user.id, poll_id: poll.id });
+        if (error && error.code !== '23505') {
+          setSaved(!nextSaved);
+          setErrorMsg('Could not save this poll. Please try again.');
+        }
+      } else {
+        const { error } = await supabase
+          .from('saved_polls')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('poll_id', poll.id);
+        if (error) {
+          setSaved(!nextSaved);
+          setErrorMsg('Could not remove poll from saved list. Please try again.');
+        }
       }
-    } else {
-      const { error } = await supabase
-        .from('saved_polls')
-        .delete()
-        .eq('user_id', user.id)
-        .eq('poll_id', poll.id);
-      if (error) {
-        setSaved(!nextSaved);
-        setErrorMsg('Could not remove poll from saved list. Please try again.');
-      }
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -497,12 +511,13 @@ export default function PollCard({ poll, onDelete }) {
       )}
 
       {/* Action bar — 44x44px minimum touch targets */}
-      <div className="flex items-center justify-between pt-1 text-[13px] text-zinc-500">
-        <div className="flex items-center gap-1 sm:gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-zinc-500">
+        <div className="flex flex-wrap items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={handleToggleLike}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#b91c3c] transition-colors dn-focus-ring ${
+            disabled={liking}
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#b91c3c] transition-colors disabled:opacity-60 dn-focus-ring ${
               liked ? 'text-[#b91c3c] font-semibold' : ''
             }`}
             aria-label="Like poll"
@@ -559,7 +574,8 @@ export default function PollCard({ poll, onDelete }) {
           <button
             type="button"
             onClick={handleToggleSave}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring ${
+            disabled={saving}
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors disabled:opacity-60 dn-focus-ring ${
               saved ? 'text-[#0f294a]' : ''
             }`}
             aria-label="Save poll"

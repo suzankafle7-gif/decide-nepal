@@ -153,7 +153,7 @@ export default function Layout({ children }) {
     !location.pathname.startsWith('/edit/');
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
+    <div className="min-h-screen bg-white text-zinc-900 flex flex-col overflow-x-clip">
       {/* Mobile Top Header */}
       <header className="lg:hidden sticky top-0 z-20 dn-frosted border-b border-zinc-200/80 px-3 h-14 flex items-center justify-between gap-2">
         <Link

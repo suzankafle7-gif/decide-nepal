@@ -140,7 +140,8 @@ export default function FollowButton({
             following_id: userId,
           });
 
-        if (insertError) throw insertError;
+        // Treat unique constraint violation (23505) idempotently as already following
+        if (insertError && insertError.code !== '23505') throw insertError;
       }
 
       mutationSucceeded = true;

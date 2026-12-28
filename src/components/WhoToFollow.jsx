@@ -1,48 +1,91 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Users } from 'lucide-react';
+import { Users, AlertCircle } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
-import FollowButton from './FollowButton';
+import FollowButton, { FOLLOW_CHANGED_EVENT } from './FollowButton';
 
 export default function WhoToFollow() {
   const { user } = useAuth();
   const [people, setPeople] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  useEffect(() => {
-    let cancelled = false;
+  const loadSuggestions = useCallback(async () => {
+    setLoading(true);
+    setError('');
 
-    const loadSuggestions = async () => {
-      setLoading(true);
-      let query = supabase
+    try {
+      const profilesPromise = supabase
         .from('profiles')
         .select('id, username, full_name, avatar_url, city, follower_count')
         .order('follower_count', { ascending: false })
-        .limit(8);
+        .limit(20);
 
-      if (user?.id) {
-        query = query.neq('id', user.id);
-      }
+      const followsPromise = user?.id
+        ? supabase
+            .from('follows')
+            .select('following_id')
+            .eq('follower_id', user.id)
+        : Promise.resolve({ data: [], error: null });
 
-      const { data, error } = await query;
-      if (cancelled) return;
+      const [profilesRes, followsRes] = await Promise.all([
+        profilesPromise,
+        followsPromise,
+      ]);
 
-      if (!error && Array.isArray(data)) {
-        const cleaned = data
-          .filter((p) => p.full_name || p.username)
-          .slice(0, 4);
-        setPeople(cleaned);
-      }
+      if (profilesRes.error) throw profilesRes.error;
+      if (followsRes.error) throw followsRes.error;
+
+      const followedSet = new Set(
+        (followsRes.data || []).map((row) => row.following_id).filter(Boolean)
+      );
+
+      const seen = new Set();
+      const cleaned = (profilesRes.data || [])
+        .filter((p) => {
+          if (!p?.id || seen.has(p.id)) return false;
+          seen.add(p.id);
+          if (user?.id && p.id === user.id) return false; // Exclude self
+          if (followedSet.has(p.id)) return false; // Exclude already-followed
+          return Boolean(p.full_name || p.username);
+        })
+        .slice(0, 4);
+
+      setPeople(cleaned);
+    } catch (err) {
+      console.error('Error loading WhoToFollow suggestions:', err);
+      setError('Could not load suggestions.');
+      setPeople([]);
+    } finally {
       setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    loadSuggestions();
+  }, [loadSuggestions]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const handleFollowChanged = (event) => {
+      const detail = event?.detail;
+      if (!detail || detail.followerId !== user.id) return;
+      if (detail.isFollowing) {
+        // Remove newly followed user from suggestions without duplicating
+        setPeople((prev) => prev.filter((p) => p.id !== detail.followingId));
+      } else {
+        loadSuggestions();
+      }
     };
 
-    loadSuggestions();
+    window.addEventListener(FOLLOW_CHANGED_EVENT, handleFollowChanged);
     return () => {
-      cancelled = true;
+      window.removeEventListener(FOLLOW_CHANGED_EVENT, handleFollowChanged);
     };
-  }, [user?.id]);
+  }, [user?.id, loadSuggestions]);
 
   return (
     <section className="pb-5 border-b border-zinc-200/80">
@@ -70,10 +113,15 @@ export default function WhoToFollow() {
             </div>
           ))}
         </div>
+      ) : error ? (
+        <p role="alert" className="text-xs text-red-600 flex items-center gap-1.5 py-1">
+          <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+          <span>{error}</span>
+        </p>
       ) : people.length === 0 ? (
         <div className="text-xs text-zinc-500 flex items-center gap-2 py-1">
-          <Users className="h-4 w-4 text-zinc-400" />
-          <span>Discover voices across Nepal.</span>
+          <Users className="h-4 w-4 text-zinc-400 shrink-0" />
+          <span>You&apos;re all caught up! Check Discover for more voices.</span>
         </div>
       ) : (
         <ul className="space-y-2">

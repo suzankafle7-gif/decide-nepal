@@ -538,7 +538,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 aria-label="Post topic"
-                className="min-h-[44px] text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -551,7 +551,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 aria-label="Post city"
-                className="min-h-[44px] text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -712,7 +712,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 aria-label="Poll category"
-                className="min-h-[44px] text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700"
+                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -725,7 +725,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 aria-label="Poll city"
-                className="min-h-[44px] text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700"
+                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>

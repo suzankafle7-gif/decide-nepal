@@ -157,7 +157,18 @@ export default function CommentsThread({
       setError(deleteError.message || 'Could not delete reply.');
     } else {
       setComments((prev) => {
-        const next = prev.filter((c) => c.id !== commentId && c.parent_id !== commentId);
+        const toRemove = new Set([commentId]);
+        let added = true;
+        while (added) {
+          added = false;
+          for (const c of prev) {
+            if (c.parent_id && toRemove.has(c.parent_id) && !toRemove.has(c.id)) {
+              toRemove.add(c.id);
+              added = true;
+            }
+          }
+        }
+        const next = prev.filter((c) => !toRemove.has(c.id));
         onCountChange?.(next.length);
         return next;
       });

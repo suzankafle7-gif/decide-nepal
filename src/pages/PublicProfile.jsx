@@ -136,6 +136,14 @@ export default function PublicProfile() {
         if (cancelled) return;
 
         setProfile(profileData);
+        const contentErrors = [];
+        if (postsRes.error) contentErrors.push(postsRes.error.message || 'Could not load posts.');
+        if (pollsRes.error) contentErrors.push(pollsRes.error.message || 'Could not load polls.');
+        if (repliesRes.error) contentErrors.push(repliesRes.error.message || 'Could not load replies.');
+        if (contentErrors.length > 0) {
+          setCountError(contentErrors.join(' '));
+        }
+
         const loadedPosts = postsRes.data || [];
         const loadedPolls = pollsRes.data || [];
         setUserPosts(loadedPosts);
@@ -547,7 +555,7 @@ export default function PublicProfile() {
             <div
               role="tablist"
               aria-label="User content tabs"
-              className="grid grid-cols-4 sm:flex gap-1 bg-zinc-200/65 p-1 rounded-xl sm:w-fit"
+              className="flex gap-1 bg-zinc-200/65 p-1 rounded-xl overflow-x-auto max-w-full sm:w-fit"
             >
               {tabs.map((tab) => {
                 const isSelected = activeTab === tab.id;
@@ -558,7 +566,7 @@ export default function PublicProfile() {
                     type="button"
                     aria-selected={isSelected}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`min-h-[44px] px-2.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
+                    className={`min-h-[44px] shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
                       isSelected
                         ? 'bg-white text-[#0f294a] shadow-sm ring-1 ring-zinc-200/80'
                         : 'text-zinc-600 hover:text-zinc-950'

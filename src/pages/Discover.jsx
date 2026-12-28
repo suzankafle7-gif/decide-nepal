@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Search,
@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import UserAvatar from '../components/UserAvatar';
-import FollowButton from '../components/FollowButton';
+import FollowButton, { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { CITIES } from '../data/constants';
@@ -18,43 +18,100 @@ import { CITIES } from '../data/constants';
 export default function Discover() {
   const { user } = useAuth();
   const [profiles, setProfiles] = useState([]);
+  const [followedIds, setFollowedIds] = useState(new Set());
+  const [followerCountsById, setFollowerCountsById] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [query, setQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState('All');
 
-  useEffect(() => {
-    let cancelled = false;
+  const loadPeople = useCallback(async () => {
+    setLoading(true);
+    setError('');
 
-    const loadPeople = async () => {
-      setLoading(true);
-      setError('');
+    try {
+      const [profilesRes, followsRes] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('id, username, full_name, avatar_url, city, bio, follower_count')
+          .order('follower_count', { ascending: false })
+          .limit(60),
+        supabase.from('follows').select('follower_id, following_id'),
+      ]);
 
-      const { data, error: fetchError } = await supabase
-        .from('profiles')
-        .select('id, username, full_name, avatar_url, city, bio, follower_count')
-        .order('follower_count', { ascending: false })
-        .limit(60);
+      if (profilesRes.error) throw profilesRes.error;
+      if (followsRes.error) throw followsRes.error;
 
-      if (cancelled) return;
-      if (fetchError) {
-        setError(fetchError.message || 'Could not load community members.');
-      } else {
-        setProfiles(data || []);
-      }
+      const myFollowed = new Set();
+      const liveCounts = {};
+      (followsRes.data || []).forEach((row) => {
+        if (row.following_id) {
+          liveCounts[row.following_id] = (liveCounts[row.following_id] || 0) + 1;
+        }
+        if (user?.id && row.follower_id === user.id && row.following_id) {
+          myFollowed.add(row.following_id);
+        }
+      });
+
+      const seen = new Set();
+      const uniqueProfiles = (profilesRes.data || []).filter((p) => {
+        if (!p?.id || seen.has(p.id)) return false;
+        seen.add(p.id);
+        return true;
+      });
+
+      setProfiles(uniqueProfiles);
+      setFollowedIds(myFollowed);
+      setFollowerCountsById(liveCounts);
+    } catch (err) {
+      setError(err?.message || 'Could not load community members.');
+      setProfiles([]);
+    } finally {
       setLoading(false);
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    loadPeople();
+  }, [loadPeople]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+
+    const handleFollowChanged = (event) => {
+      const detail = event?.detail;
+      if (!detail || detail.followerId !== user.id) return;
+
+      setFollowerCountsById((prev) => ({
+        ...prev,
+        [detail.followingId]: Math.max(
+          0,
+          (prev[detail.followingId] ?? 0) + (detail.isFollowing ? 1 : -1)
+        ),
+      }));
+
+      setFollowedIds((prev) => {
+        const next = new Set(prev);
+        if (detail.isFollowing) {
+          next.add(detail.followingId);
+        } else {
+          next.delete(detail.followingId);
+        }
+        return next;
+      });
     };
 
-    loadPeople();
+    window.addEventListener(FOLLOW_CHANGED_EVENT, handleFollowChanged);
     return () => {
-      cancelled = true;
+      window.removeEventListener(FOLLOW_CHANGED_EVENT, handleFollowChanged);
     };
-  }, []);
+  }, [user?.id]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return profiles.filter((p) => {
-      if (user?.id && p.id === user.id) return false;
+      if (user?.id && p.id === user.id) return false; // Exclude self
+      if (followedIds.has(p.id)) return false; // Exclude already-followed
       if (!p.full_name && !p.username) return false;
       if (selectedCity !== 'All' && (p.city || '').toLowerCase() !== selectedCity.toLowerCase()) {
         return false;
@@ -65,7 +122,7 @@ export default function Discover() {
       }
       return true;
     });
-  }, [profiles, user?.id, query, selectedCity]);
+  }, [profiles, user?.id, followedIds, query, selectedCity]);
 
   const quickCities = ['All', ...CITIES.slice(0, 6)];
 
@@ -93,7 +150,7 @@ export default function Discover() {
               Discover People
             </h1>
             <p className="text-xs text-zinc-500">
-              Find and follow community voices across Nepal.
+              Find new community voices across Nepal to follow.
             </p>
           </div>
 
@@ -117,7 +174,7 @@ export default function Discover() {
                   key={c}
                   type="button"
                   onClick={() => setSelectedCity(c)}
-                  className={`min-h-[40px] px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
+                  className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
                     active
                       ? 'bg-[#0f294a] text-white border-[#0f294a]'
                       : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
@@ -157,9 +214,15 @@ export default function Discover() {
               <div className="h-12 w-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
                 <Users className="h-5 w-5" />
               </div>
-              <p className="text-sm font-semibold text-zinc-900">No matching people found</p>
+              <p className="text-sm font-semibold text-zinc-900">
+                {query || selectedCity !== 'All'
+                  ? 'No matching people found'
+                  : "You're following everyone suggested so far"}
+              </p>
               <p className="mt-1 text-xs text-zinc-500">
-                Try clearing your search or switching cities.
+                {query || selectedCity !== 'All'
+                  ? 'Try clearing your search or switching cities.'
+                  : 'Check back as more members join Decide Nepal.'}
               </p>
               {(query || selectedCity !== 'All') && (
                 <button
@@ -179,6 +242,8 @@ export default function Discover() {
               const slug = person.username
                 ? encodeURIComponent(person.username)
                 : person.id;
+              const liveFollowers =
+                followerCountsById[person.id] ?? person.follower_count ?? 0;
 
               return (
                 <div
@@ -216,8 +281,7 @@ export default function Discover() {
                         </p>
                       )}
                       <p className="text-[11px] text-zinc-400 tabular-nums">
-                        {person.follower_count ?? 0}{' '}
-                        {(person.follower_count ?? 0) === 1 ? 'follower' : 'followers'}
+                        {liveFollowers} {liveFollowers === 1 ? 'follower' : 'followers'}
                       </p>
                     </div>
                   </Link>
