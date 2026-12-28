@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ChevronRight,
@@ -10,27 +10,32 @@ import {
   Check,
   Edit3,
   X,
-  Bookmark,
-  Vote,
   BarChart3,
+  MessageSquare,
+  Image as ImageIcon,
+  FileText,
+  Film,
   Settings as SettingsIcon,
   Home as HomeIcon,
+  Users,
+  AlertCircle,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import AvatarUploader from '../components/AvatarUploader';
 import UserAvatar from '../components/UserAvatar';
+import PostCard from '../components/PostCard';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import FollowersModal from '../components/FollowersModal';
-import { getPollStatus } from '../lib/pollHelpers';
+import { getPollStatus, normalizePollOptions } from '../lib/pollHelpers';
 
 export default function Profile() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [activeTab, setActiveTab] = useState('polls');
+  const [activeTab, setActiveTab] = useState('posts'); // posts | polls | replies | media
   const [editing, setEditing] = useState(false);
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
@@ -38,9 +43,9 @@ export default function Profile() {
   const [bio, setBio] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
 
+  const [myPosts, setMyPosts] = useState([]);
   const [myPolls, setMyPolls] = useState([]);
-  const [votedPolls, setVotedPolls] = useState([]);
-  const [savedPolls, setSavedPolls] = useState([]);
+  const [myReplies, setMyReplies] = useState([]);
   const [dataLoading, setDataLoading] = useState(false);
   const [followModalTab, setFollowModalTab] = useState(null);
   const [followRefreshKey, setFollowRefreshKey] = useState(0);
@@ -110,6 +115,7 @@ export default function Profile() {
 
     const loadProfileData = async () => {
       setDataLoading(true);
+      setError(null);
 
       const countsPromise = fetchFollowCounts(user.id).catch((err) => {
         if (!cancelled) {
@@ -121,55 +127,35 @@ export default function Profile() {
       });
 
       try {
-        const [{ data: createdData }, { data: votesData }, { data: savedData }] =
-          await Promise.all([
-            supabase
-              .from('polls_with_meta')
-              .select('*')
-              .eq('user_id', user.id)
-              .order('created_at', { ascending: false }),
-            supabase
-              .from('poll_votes')
-              .select('poll_id')
-              .eq('user_id', user.id),
-            supabase
-              .from('saved_polls')
-              .select('poll_id')
-              .eq('user_id', user.id),
-          ]);
-
-        if (cancelled) return;
-        setMyPolls(createdData || []);
-
-        const votedIds = [
-          ...new Set((votesData || []).map((v) => v.poll_id).filter(Boolean)),
-        ];
-        const savedIds = [
-          ...new Set((savedData || []).map((s) => s.poll_id).filter(Boolean)),
-        ];
-
-        const [votedRes, savedRes] = await Promise.all([
-          votedIds.length
-            ? supabase
-                .from('polls_with_meta')
-                .select('*')
-                .in('id', votedIds)
-                .order('created_at', { ascending: false })
-            : Promise.resolve({ data: [] }),
-          savedIds.length
-            ? supabase
-                .from('polls_with_meta')
-                .select('*')
-                .in('id', savedIds)
-                .order('created_at', { ascending: false })
-            : Promise.resolve({ data: [] }),
+        const [postsRes, pollsRes, repliesRes] = await Promise.all([
+          supabase
+            .from('posts')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('polls_with_meta')
+            .select('*')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('comments')
+            .select('id, poll_id, post_id, parent_id, content, created_at')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+            .limit(40),
         ]);
 
         await countsPromise;
-
         if (cancelled) return;
-        setVotedPolls(votedRes.data || []);
-        setSavedPolls(savedRes.data || []);
+
+        if (postsRes.error) throw postsRes.error;
+        if (pollsRes.error) throw pollsRes.error;
+        if (repliesRes.error) throw repliesRes.error;
+
+        setMyPosts(postsRes.data || []);
+        setMyPolls(pollsRes.data || []);
+        setMyReplies(repliesRes.data || []);
       } catch (err) {
         if (!cancelled) {
           console.error('Error loading profile data:', err);
@@ -288,6 +274,47 @@ export default function Profile() {
     navigate('/login');
   };
 
+  const mediaItems = useMemo(() => {
+    const items = [];
+    myPosts.forEach((post) => {
+      if (post.media_url) {
+        items.push({
+          key: `post-${post.id}`,
+          url: post.media_url,
+          type: post.media_type === 'video' ? 'video' : 'image',
+          to: `/post/${post.id}`,
+          caption: post.content || 'Post media',
+          createdAt: post.created_at ? new Date(post.created_at).getTime() : 0,
+        });
+      }
+    });
+    myPolls.forEach((poll) => {
+      if (poll.image_url) {
+        items.push({
+          key: `poll-cover-${poll.id}`,
+          url: poll.image_url,
+          type: 'image',
+          to: `/poll/${poll.id}`,
+          caption: poll.question,
+          createdAt: poll.created_at ? new Date(poll.created_at).getTime() : 0,
+        });
+      }
+      normalizePollOptions(poll.options).forEach((opt, idx) => {
+        if (opt.image_url) {
+          items.push({
+            key: `poll-opt-${poll.id}-${idx}`,
+            url: opt.image_url,
+            type: 'image',
+            to: `/poll/${poll.id}`,
+            caption: `${poll.question} — ${opt.text}`,
+            createdAt: poll.created_at ? new Date(poll.created_at).getTime() : 0,
+          });
+        }
+      });
+    });
+    return items.sort((a, b) => b.createdAt - a.createdAt);
+  }, [myPosts, myPolls]);
+
   if (loading) {
     return (
       <Layout>
@@ -315,7 +342,7 @@ export default function Profile() {
             </div>
             <h1 className="text-xl font-bold text-zinc-900">Sign in to view your profile</h1>
             <p className="text-sm text-zinc-500">
-              Manage your details and track the polls you’ve created, voted on, and saved.
+              Manage your profile and track your posts, polls, replies, and media.
             </p>
             <div className="flex gap-3 pt-2">
               <Link
@@ -338,8 +365,13 @@ export default function Profile() {
   }
 
   const displayName = fullName || user.user_metadata?.full_name || 'Decide Nepal Member';
-  const currentList =
-    activeTab === 'polls' ? myPolls : activeTab === 'votes' ? votedPolls : savedPolls;
+
+  const tabs = [
+    { id: 'posts', label: 'Posts', count: myPosts.length },
+    { id: 'polls', label: 'Polls', count: myPolls.length },
+    { id: 'replies', label: 'Replies', count: myReplies.length },
+    { id: 'media', label: 'Media', count: mediaItems.length },
+  ];
 
   return (
     <Layout>
@@ -365,13 +397,20 @@ export default function Profile() {
             <h1 className="text-lg font-extrabold tracking-tight text-zinc-950 truncate">
               {displayName}
             </h1>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Link
+                to="/discover"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
+              >
+                <Users className="h-4 w-4" />
+                <span className="hidden sm:inline">Discover</span>
+              </Link>
               <Link
                 to="/settings"
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
               >
                 <SettingsIcon className="h-4 w-4" />
-                <span>Settings</span>
+                <span className="hidden sm:inline">Settings</span>
               </Link>
               <Link
                 to="/create"
@@ -385,7 +424,7 @@ export default function Profile() {
         </div>
 
         <div className="px-4 py-5 space-y-5">
-          {/* Profile Header Card */}
+          {/* Profile Header Card — clean avatar only; upload/replace/remove strictly inside Edit Profile */}
           <section className="dn-card overflow-hidden">
             <div className="h-24 bg-gradient-to-r from-[#0f294a] via-[#1c3d6e] to-[#b91c3c]" />
             <div className="px-5 sm:px-6 pb-6">
@@ -404,7 +443,7 @@ export default function Profile() {
                     className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0f294a] bg-[#0f294a]/[0.06] hover:bg-[#0f294a]/12 border border-[#0f294a]/15 rounded-xl transition-colors dn-tactile-btn dn-focus-ring"
                   >
                     {editing ? <X className="h-4 w-4" /> : <Edit3 className="h-4 w-4" />}
-                    <span>{editing ? 'Cancel' : 'Edit Profile'}</span>
+                    <span>{editing ? 'Close Editor' : 'Edit Profile'}</span>
                   </button>
                   <button
                     type="button"
@@ -427,9 +466,7 @@ export default function Profile() {
                     </span>
                   )}
                 </div>
-                {username && (
-                  <p className="text-sm text-zinc-500">@{username}</p>
-                )}
+                {username && <p className="text-sm text-zinc-500">@{username}</p>}
                 <p className="text-xs text-zinc-500">{user.email}</p>
                 {bio && <p className="text-sm text-zinc-700 pt-1 leading-relaxed">{bio}</p>}
               </div>
@@ -447,9 +484,10 @@ export default function Profile() {
               {error && (
                 <div
                   role="alert"
-                  className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm"
+                  className="mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm"
                 >
-                  {error}
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{error}</span>
                 </div>
               )}
 
@@ -543,8 +581,10 @@ export default function Profile() {
           <section className="grid grid-cols-3 gap-3">
             <div className="dn-card p-4 text-center min-h-[84px] flex flex-col justify-center">
               <BarChart3 className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
-              <div className="text-xl font-bold text-zinc-900 tabular-nums">{myPolls.length}</div>
-              <div className="text-xs text-zinc-500">My Polls</div>
+              <div className="text-xl font-bold text-zinc-900 tabular-nums">
+                {myPosts.length + myPolls.length}
+              </div>
+              <div className="text-xs text-zinc-500">Posts &amp; Polls</div>
             </div>
             <button
               type="button"
@@ -578,18 +618,14 @@ export default function Profile() {
             </button>
           </section>
 
-          {/* Pill Tabs */}
+          {/* Profile Tabs: Posts, Polls, Replies, Media */}
           <section className="space-y-4">
             <div
               role="tablist"
-              aria-label="Profile poll lists"
-              className="flex gap-1 bg-zinc-200/65 p-1 rounded-xl w-full sm:w-fit"
+              aria-label="Profile content tabs"
+              className="grid grid-cols-4 sm:flex gap-1 bg-zinc-200/65 p-1 rounded-xl sm:w-fit"
             >
-              {[
-                { id: 'polls', label: 'My Polls', count: myPolls.length },
-                { id: 'votes', label: 'My Votes', count: votedPolls.length },
-                { id: 'saved', label: 'Saved', count: savedPolls.length },
-              ].map((tab) => {
+              {tabs.map((tab) => {
                 const isSelected = activeTab === tab.id;
                 return (
                   <button
@@ -598,7 +634,7 @@ export default function Profile() {
                     type="button"
                     aria-selected={isSelected}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
+                    className={`min-h-[44px] px-2.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
                       isSelected
                         ? 'bg-white text-[#0f294a] shadow-sm ring-1 ring-zinc-200/80'
                         : 'text-zinc-600 hover:text-zinc-950'
@@ -618,12 +654,9 @@ export default function Profile() {
             </div>
 
             {dataLoading ? (
-              <div aria-label="Loading polls" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div aria-label="Loading profile content" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[0, 1, 2, 3].map((idx) => (
-                  <div
-                    key={idx}
-                    className="dn-card p-4 space-y-3 animate-pulse"
-                  >
+                  <div key={idx} className="dn-card p-4 space-y-3 animate-pulse">
                     <div className="flex items-center justify-between">
                       <div className="h-4 w-16 rounded-full bg-zinc-200" />
                       <div className="h-4 w-12 rounded-full bg-zinc-100" />
@@ -632,34 +665,58 @@ export default function Profile() {
                       <div className="h-4 w-full rounded bg-zinc-200" />
                       <div className="h-4 w-2/3 rounded bg-zinc-100" />
                     </div>
-                    <div className="flex items-center justify-between pt-2 border-t border-zinc-100">
-                      <div className="h-3 w-16 rounded bg-zinc-100" />
-                      <div className="h-3 w-12 rounded bg-zinc-100" />
-                    </div>
                   </div>
                 ))}
               </div>
-            ) : currentList.length === 0 ? (
-              <div className="dn-card p-10 text-center flex flex-col items-center">
-                <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                  {activeTab === 'polls' && <BarChart3 className="h-5 w-5" />}
-                  {activeTab === 'votes' && <Vote className="h-5 w-5" />}
-                  {activeTab === 'saved' && <Bookmark className="h-5 w-5" />}
+            ) : activeTab === 'posts' ? (
+              myPosts.length === 0 ? (
+                <div className="dn-card p-10 text-center flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-semibold text-zinc-900">No posts yet</p>
+                  <p className="mt-1 text-xs text-zinc-500 max-w-xs">
+                    Share an update, photo, or short video from the Feed composer.
+                  </p>
+                  <Link
+                    to="/"
+                    className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold transition-colors dn-focus-ring"
+                  >
+                    <HomeIcon className="h-4 w-4" />
+                    Go to Feed
+                  </Link>
                 </div>
-                <p className="text-sm font-semibold text-zinc-900">
-                  {activeTab === 'polls' && 'No polls created yet'}
-                  {activeTab === 'votes' && 'No votes yet'}
-                  {activeTab === 'saved' && 'No saved polls yet'}
-                </p>
-                <p className="mt-1 text-xs text-zinc-500 max-w-xs">
-                  {activeTab === 'polls' &&
-                    'Ask the community a question and see how Nepal votes.'}
-                  {activeTab === 'votes' &&
-                    'Polls you vote on across the feed will show up here.'}
-                  {activeTab === 'saved' &&
-                    'Bookmark polls to revisit their results anytime.'}
-                </p>
-                {activeTab === 'polls' ? (
+              ) : (
+                <div className="space-y-3">
+                  {myPosts.map((post) => (
+                    <PostCard
+                      key={post.id}
+                      post={{
+                        ...post,
+                        author: {
+                          id: user.id,
+                          full_name: displayName,
+                          username,
+                          avatar_url: avatarUrl,
+                        },
+                      }}
+                      onDelete={(deletedId) =>
+                        setMyPosts((prev) => prev.filter((p) => p.id !== deletedId))
+                      }
+                    />
+                  ))}
+                </div>
+              )
+            ) : activeTab === 'polls' ? (
+              myPolls.length === 0 ? (
+                <div className="dn-card p-10 text-center flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                    <BarChart3 className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-semibold text-zinc-900">No polls created yet</p>
+                  <p className="mt-1 text-xs text-zinc-500 max-w-xs">
+                    Ask the community a question and see how Nepal votes.
+                  </p>
                   <Link
                     to="/create"
                     className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold transition-colors dn-focus-ring"
@@ -667,56 +724,136 @@ export default function Profile() {
                     <Plus className="h-4 w-4" />
                     Create your first poll
                   </Link>
-                ) : (
-                  <Link
-                    to="/"
-                    className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold transition-colors dn-focus-ring"
-                  >
-                    <HomeIcon className="h-4 w-4" />
-                    Explore Feed
-                  </Link>
-                )}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {currentList.map((poll) => {
-                  const status = getPollStatus(poll);
-                  return (
-                    <Link
-                      key={poll.id}
-                      to={`/poll/${poll.id}`}
-                      className="dn-card dn-card-interactive p-4 flex flex-col justify-between gap-3 dn-focus-ring"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0f294a]/10 text-[#0f294a] truncate">
-                            {poll.category || 'General'}
-                          </span>
-                          <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
-                              status.tone === 'closed'
-                                ? 'bg-zinc-100 text-zinc-500'
-                                : status.tone === 'urgent'
-                                ? 'bg-amber-50 text-amber-800'
-                                : 'bg-emerald-50 text-emerald-700'
-                            }`}
-                          >
-                            {status.label}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {myPolls.map((poll) => {
+                    const status = getPollStatus(poll);
+                    return (
+                      <Link
+                        key={poll.id}
+                        to={`/poll/${poll.id}`}
+                        className="dn-card dn-card-interactive p-4 flex flex-col justify-between gap-3 dn-focus-ring"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0f294a]/10 text-[#0f294a] truncate">
+                              {poll.category || 'General'}
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
+                                status.tone === 'closed'
+                                  ? 'bg-zinc-100 text-zinc-500'
+                                  : status.tone === 'urgent'
+                                  ? 'bg-amber-50 text-amber-800'
+                                  : 'bg-emerald-50 text-emerald-700'
+                              }`}
+                            >
+                              {status.label}
+                            </span>
+                          </div>
+                          <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
+                            {poll.question}
+                          </h3>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
+                          <span>{poll.city || 'Nepal'}</span>
+                          <span className="font-semibold text-zinc-700 tabular-nums">
+                            {poll.vote_count || 0} votes
                           </span>
                         </div>
-                        <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
-                          {poll.question}
-                        </h3>
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
-                        <span>{poll.city || 'Nepal'}</span>
-                        <span className="font-semibold text-zinc-700 tabular-nums">
-                          {poll.vote_count || 0} votes
+                      </Link>
+                    );
+                  })}
+                </div>
+              )
+            ) : activeTab === 'replies' ? (
+              myReplies.length === 0 ? (
+                <div className="dn-card p-10 text-center flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                    <MessageSquare className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-semibold text-zinc-900">No replies yet</p>
+                  <p className="mt-1 text-xs text-zinc-500 max-w-xs">
+                    Your comments and nested replies across posts and polls will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {myReplies.map((reply) => {
+                    const targetLink = reply.poll_id
+                      ? `/poll/${reply.poll_id}`
+                      : reply.post_id
+                      ? `/post/${reply.post_id}`
+                      : '/';
+                    return (
+                      <Link
+                        key={reply.id}
+                        to={targetLink}
+                        className="block dn-card dn-card-interactive p-4 space-y-1.5 dn-focus-ring"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
+                          <span className="font-semibold text-[#0f294a]">
+                            {reply.poll_id ? 'Reply on Poll' : 'Reply on Post'}
+                          </span>
+                          <span className="tabular-nums">
+                            {reply.created_at
+                              ? new Date(reply.created_at).toLocaleDateString('en-US', {
+                                  month: 'short',
+                                  day: 'numeric',
+                                })
+                              : ''}
+                          </span>
+                        </div>
+                        <p className="text-sm text-zinc-800 leading-relaxed whitespace-pre-wrap break-words">
+                          {reply.content}
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )
+            ) : mediaItems.length === 0 ? (
+              <div className="dn-card p-10 text-center flex flex-col items-center">
+                <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                  <ImageIcon className="h-5 w-5" />
+                </div>
+                <p className="text-sm font-semibold text-zinc-900">No media yet</p>
+                <p className="mt-1 text-xs text-zinc-500 max-w-xs">
+                  Photos and videos you attach to posts or poll options will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {mediaItems.map((media) => (
+                  <Link
+                    key={media.key}
+                    to={media.to}
+                    className="group relative aspect-square rounded-xl overflow-hidden border border-zinc-200/90 bg-zinc-100 dn-focus-ring"
+                  >
+                    {media.type === 'video' ? (
+                      <>
+                        <video
+                          src={media.url}
+                          preload="metadata"
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute top-2 right-2 h-7 w-7 rounded-full bg-zinc-900/75 text-white inline-flex items-center justify-center">
+                          <Film className="h-3.5 w-3.5" />
                         </span>
-                      </div>
-                    </Link>
-                  );
-                })}
+                      </>
+                    ) : (
+                      <img
+                        src={media.url}
+                        alt={media.caption}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    )}
+                  </Link>
+                ))}
               </div>
             )}
           </section>

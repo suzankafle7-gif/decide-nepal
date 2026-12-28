@@ -9,7 +9,6 @@ import {
   Trash2,
   MapPin,
   Check,
-  Send,
   Flag,
   Pencil,
   Lock,
@@ -19,6 +18,7 @@ import {
 import Layout from '../components/Layout';
 import UserAvatar from '../components/UserAvatar';
 import PollOptionList from '../components/PollOptionList';
+import CommentsThread from '../components/CommentsThread';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { getPollStatus } from '../lib/pollHelpers';
@@ -49,12 +49,7 @@ export default function PollDetail() {
   const [voting, setVoting] = useState(false);
   const [actionError, setActionError] = useState('');
 
-  const [comments, setComments] = useState([]);
   const [commentsCount, setCommentsCount] = useState(0);
-  const [commentText, setCommentText] = useState('');
-  const [submittingComment, setSubmittingComment] = useState(false);
-  const [commentError, setCommentError] = useState('');
-  const [deletingCommentId, setDeletingCommentId] = useState(null);
 
   useEffect(() => {
     return () => {
@@ -90,17 +85,10 @@ export default function PollDetail() {
       setVoteCount(pollData.vote_count || 0);
       setCommentsCount(pollData.comments_count || 0);
 
-      const [{ data: votesData }, { data: commentsData }] = await Promise.all([
-        supabase
-          .from('poll_votes')
-          .select('option_id, user_id')
-          .eq('poll_id', id),
-        supabase
-          .from('comments')
-          .select('*')
-          .eq('poll_id', id)
-          .order('created_at', { ascending: true }),
-      ]);
+      const { data: votesData } = await supabase
+        .from('poll_votes')
+        .select('option_id, user_id')
+        .eq('poll_id', id);
 
       if (!cancelled && votesData) {
         const counts = {};
@@ -115,11 +103,6 @@ export default function PollDetail() {
         setVoteCountsByOption(counts);
         setVoteCount(votesData.length);
         setSelectedOption(myVote);
-      }
-
-      if (!cancelled && commentsData) {
-        setComments(commentsData);
-        setCommentsCount(commentsData.length);
       }
 
       if (pollData.user_id) {
@@ -392,66 +375,6 @@ export default function PollDetail() {
     } else {
       navigate('/');
     }
-  };
-
-  const handleAddComment = async (e) => {
-    e.preventDefault();
-    if (!requireAuth()) return;
-    const text = commentText.trim();
-    if (!text || submittingComment) return;
-
-    setSubmittingComment(true);
-    setCommentError('');
-
-    const displayAuthor =
-      profile?.full_name ||
-      (profile?.username ? `@${profile.username}` : null) ||
-      user.user_metadata?.full_name ||
-      'Member';
-
-    const { data, error } = await supabase
-      .from('comments')
-      .insert({
-        poll_id: poll.id,
-        user_id: user.id,
-        author: displayAuthor,
-        content: text,
-      })
-      .select()
-      .single();
-
-    if (error) {
-      setCommentError(error.message || 'Could not post your comment. Please try again.');
-      setSubmittingComment(false);
-      return;
-    }
-
-    setComments((prev) => [...prev, data]);
-    setCommentsCount((c) => c + 1);
-    setCommentText('');
-    setSubmittingComment(false);
-  };
-
-  const handleDeleteComment = async (commentId) => {
-    if (!user || deletingCommentId) return;
-    if (!window.confirm('Delete this reply?')) return;
-
-    setDeletingCommentId(commentId);
-    setCommentError('');
-
-    const { error } = await supabase
-      .from('comments')
-      .delete()
-      .eq('id', commentId)
-      .eq('user_id', user.id);
-
-    if (error) {
-      setCommentError(error.message || 'Could not delete reply. Please try again.');
-    } else {
-      setComments((prev) => prev.filter((c) => c.id !== commentId));
-      setCommentsCount((c) => Math.max(0, c - 1));
-    }
-    setDeletingCommentId(null);
   };
 
   const formatDate = (dateStr) =>
@@ -745,92 +668,15 @@ export default function PollDetail() {
               </div>
             </article>
 
-            {/* Comment composer */}
-            <section className="px-4 py-4">
-              {user ? (
-                <form onSubmit={handleAddComment} className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={commentText}
-                      onChange={(e) => setCommentText(e.target.value)}
-                      placeholder="Write a reply..."
-                      className="flex-1 min-h-[44px] text-sm bg-zinc-100 rounded-full px-4 py-2.5 border border-transparent focus:bg-white focus:border-zinc-300 focus:outline-none transition-colors"
-                    />
-                    <button
-                      type="submit"
-                      disabled={submittingComment || !commentText.trim()}
-                      className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full bg-[#0f294a] text-white hover:bg-[#173b69] disabled:opacity-40 transition-colors dn-focus-ring"
-                      aria-label="Post reply"
-                    >
-                      <Send className="h-4 w-4" />
-                    </button>
-                  </div>
-                  {commentError && (
-                    <div
-                      role="alert"
-                      className="flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700"
-                    >
-                      <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                      <span>{commentError}</span>
-                    </div>
-                  )}
-                </form>
-              ) : (
-                <p className="text-sm text-zinc-600">
-                  <Link to="/login" className="font-semibold text-[#0f294a] hover:underline">
-                    Log in
-                  </Link>{' '}
-                  to join the conversation.
-                </p>
-              )}
-            </section>
-
-            {/* Comments list */}
-            <section>
-              <div className="px-4 py-2.5 border-b border-zinc-100 text-xs font-semibold text-zinc-500 tabular-nums">
+            {/* Nested Comments & Replies */}
+            <section className="px-4 py-4 space-y-3">
+              <div className="text-xs font-semibold text-zinc-500 tabular-nums">
                 Replies ({commentsCount})
               </div>
-
-              {comments.length === 0 ? (
-                <div className="px-4 py-8 text-center text-sm text-zinc-500">
-                  No replies yet. Be the first to comment.
-                </div>
-              ) : (
-                <div className="divide-y divide-zinc-100">
-                  {comments.map((comment) => {
-                    const isCommentOwner = Boolean(user && user.id === comment.user_id);
-                    return (
-                      <div key={comment.id} className="px-4 py-3.5 space-y-1">
-                        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="font-semibold text-zinc-800 truncate">
-                              {comment.author || 'Member'}
-                            </span>
-                            <span className="text-zinc-300">·</span>
-                            <span className="shrink-0">{formatDate(comment.created_at)}</span>
-                          </div>
-                          {isCommentOwner && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteComment(comment.id)}
-                              disabled={deletingCommentId === comment.id}
-                              className="h-11 w-11 -mr-2 inline-flex items-center justify-center rounded-full text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-40 transition-colors dn-focus-ring"
-                              aria-label="Delete reply"
-                              title="Delete reply"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
-                        </div>
-                        <p className="text-[14px] text-zinc-800 leading-relaxed whitespace-pre-wrap">
-                          {comment.content || comment.text}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+              <CommentsThread
+                pollId={poll.id}
+                onCountChange={setCommentsCount}
+              />
             </section>
           </div>
         )}

@@ -6,6 +6,8 @@ import Home from './pages/Home';
 import CreatePoll from './pages/CreatePoll';
 import EditPoll from './pages/EditPoll';
 import PollDetail from './pages/PollDetail';
+import PostDetail from './pages/PostDetail';
+import Discover from './pages/Discover';
 import AuthPage from './pages/AuthPage';
 import Profile from './pages/Profile';
 import PublicProfile from './pages/PublicProfile';
@@ -25,7 +27,9 @@ export default function App() {
           {/* Public to browse so shared links don't hit a login wall */}
           <Route path="/" element={<Home />} />
           <Route path="/explore" element={<Home mode="explore" />} />
+          <Route path="/discover" element={<Discover />} />
           <Route path="/poll/:id" element={<PollDetail />} />
+          <Route path="/post/:id" element={<PostDetail />} />
           <Route path="/profile/:userId" element={<PublicProfile />} />
           <Route path="/about" element={<About />} />
 

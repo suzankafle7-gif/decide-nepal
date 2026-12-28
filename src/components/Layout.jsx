@@ -1,10 +1,12 @@
 import NotificationsBell from './NotificationsBell';
+import WhoToFollow from './WhoToFollow';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu,
   X,
   Home,
   Compass,
+  Users,
   PlusSquare,
   Plus,
   Bell,
@@ -106,6 +108,7 @@ export default function Layout({ children }) {
   const desktopNavItems = [
     { path: '/', label: 'Feed', icon: Home },
     { path: '/explore', label: 'Explore', icon: Compass },
+    { path: '/discover', label: 'Discover', icon: Users },
     { path: '/create', label: 'Create', icon: PlusSquare },
     {
       path: '/notifications',
@@ -200,6 +203,14 @@ export default function Layout({ children }) {
           >
             <Compass className="h-4 w-4 text-[#0f294a]" />
             <span>Explore Polls</span>
+          </Link>
+          <Link
+            to="/discover"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
+          >
+            <Users className="h-4 w-4 text-[#0f294a]" />
+            <span>Discover People</span>
           </Link>
           <Link
             to="/profile"
@@ -313,6 +324,9 @@ export default function Layout({ children }) {
 
         {/* Desktop Right Sidebar */}
         <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-0 h-screen px-5 py-5 overflow-y-auto space-y-6 bg-white">
+          {/* Who to follow */}
+          <WhoToFollow />
+
           {/* Trending Topics */}
           <section className="pb-5 border-b border-zinc-200/80">
             <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">

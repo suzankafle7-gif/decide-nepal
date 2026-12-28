@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom';
 import {
   ChevronRight,
@@ -6,18 +6,23 @@ import {
   MapPin,
   User,
   BarChart3,
-  Vote,
-  Bookmark,
+  FileText,
+  MessageSquare,
+  Image as ImageIcon,
+  Film,
   Lock,
   Settings as SettingsIcon,
+  Users,
+  AlertCircle,
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import UserAvatar from '../components/UserAvatar';
+import PostCard from '../components/PostCard';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import FollowButton, { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import FollowersModal from '../components/FollowersModal';
-import { getPollStatus } from '../lib/pollHelpers';
+import { getPollStatus, normalizePollOptions } from '../lib/pollHelpers';
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -32,10 +37,10 @@ export default function PublicProfile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [countError, setCountError] = useState(null);
-  const [myPolls, setMyPolls] = useState([]);
-  const [votedPolls, setVotedPolls] = useState([]);
-  const [savedPolls, setSavedPolls] = useState([]);
-  const [activeTab, setActiveTab] = useState('polls');
+  const [userPosts, setUserPosts] = useState([]);
+  const [userPolls, setUserPolls] = useState([]);
+  const [userReplies, setUserReplies] = useState([]);
+  const [activeTab, setActiveTab] = useState('posts'); // posts | polls | replies | media
   const [followerCount, setFollowerCount] = useState(0);
   const [followingCount, setFollowingCount] = useState(0);
   const [followModalTab, setFollowModalTab] = useState(null);
@@ -74,10 +79,10 @@ export default function PublicProfile() {
     const requestId = ++countsRequestIdRef.current;
     setFollowModalTab(null);
     setProfile(null);
-    setMyPolls([]);
-    setVotedPolls([]);
-    setSavedPolls([]);
-    setActiveTab('polls');
+    setUserPosts([]);
+    setUserPolls([]);
+    setUserReplies([]);
+    setActiveTab('posts');
     setFollowerCount(0);
     setFollowingCount(0);
 
@@ -100,40 +105,47 @@ export default function PublicProfile() {
 
         const targetUserId = profileData.id;
 
-        const [
-          { data: createdData },
-          { data: votesData },
-          { data: savedData },
-          followersRes,
-          followingRes,
-        ] = await Promise.all([
-          supabase
-            .from('polls_with_meta')
-            .select('*')
-            .eq('user_id', targetUserId)
-            .order('created_at', { ascending: false }),
-          supabase
-            .from('poll_votes')
-            .select('poll_id')
-            .eq('user_id', targetUserId),
-          supabase
-            .from('saved_polls')
-            .select('poll_id')
-            .eq('user_id', targetUserId),
-          supabase
-            .from('follows')
-            .select('*', { count: 'exact', head: true })
-            .eq('following_id', targetUserId),
-          supabase
-            .from('follows')
-            .select('*', { count: 'exact', head: true })
-            .eq('follower_id', targetUserId),
-        ]);
+        const [postsRes, pollsRes, repliesRes, followersRes, followingRes] =
+          await Promise.all([
+            supabase
+              .from('posts')
+              .select('*')
+              .eq('user_id', targetUserId)
+              .order('created_at', { ascending: false }),
+            supabase
+              .from('polls_with_meta')
+              .select('*')
+              .eq('user_id', targetUserId)
+              .order('created_at', { ascending: false }),
+            supabase
+              .from('comments')
+              .select('id, poll_id, post_id, parent_id, content, created_at')
+              .eq('user_id', targetUserId)
+              .order('created_at', { ascending: false })
+              .limit(40),
+            supabase
+              .from('follows')
+              .select('*', { count: 'exact', head: true })
+              .eq('following_id', targetUserId),
+            supabase
+              .from('follows')
+              .select('*', { count: 'exact', head: true })
+              .eq('follower_id', targetUserId),
+          ]);
 
         if (cancelled) return;
 
         setProfile(profileData);
-        setMyPolls(createdData || []);
+        const loadedPosts = postsRes.data || [];
+        const loadedPolls = pollsRes.data || [];
+        setUserPosts(loadedPosts);
+        setUserPolls(loadedPolls);
+        setUserReplies(repliesRes.data || []);
+
+        // Default to Polls tab if user has polls but no posts yet
+        if (loadedPosts.length === 0 && loadedPolls.length > 0) {
+          setActiveTab('polls');
+        }
 
         if (requestId === countsRequestIdRef.current) {
           if (followersRes.error || followingRes.error) {
@@ -149,34 +161,6 @@ export default function PublicProfile() {
             setFollowingCount(followingRes.count ?? 0);
           }
         }
-
-        const votedIds = [
-          ...new Set((votesData || []).map((v) => v.poll_id).filter(Boolean)),
-        ];
-        const savedIds = [
-          ...new Set((savedData || []).map((s) => s.poll_id).filter(Boolean)),
-        ];
-
-        const [votedRes, savedRes] = await Promise.all([
-          votedIds.length
-            ? supabase
-                .from('polls_with_meta')
-                .select('*')
-                .in('id', votedIds)
-                .order('created_at', { ascending: false })
-            : Promise.resolve({ data: [] }),
-          savedIds.length
-            ? supabase
-                .from('polls_with_meta')
-                .select('*')
-                .in('id', savedIds)
-                .order('created_at', { ascending: false })
-            : Promise.resolve({ data: [] }),
-        ]);
-
-        if (cancelled) return;
-        setVotedPolls(votedRes.data || []);
-        setSavedPolls(savedRes.data || []);
       } catch (err) {
         if (!cancelled) {
           setError(err.message);
@@ -266,12 +250,46 @@ export default function PublicProfile() {
   const hideFollowerLists = Boolean(profile?.hide_follower_lists) && !isOwnProfile;
   const isPrivateView = Boolean(profile?.is_private) && !isOwnProfile;
 
-  const currentList =
-    activeTab === 'polls'
-      ? myPolls
-      : activeTab === 'votes'
-      ? votedPolls
-      : savedPolls;
+  const mediaItems = useMemo(() => {
+    const items = [];
+    userPosts.forEach((post) => {
+      if (post.media_url) {
+        items.push({
+          key: `post-${post.id}`,
+          url: post.media_url,
+          type: post.media_type === 'video' ? 'video' : 'image',
+          to: `/post/${post.id}`,
+          caption: post.content || 'Post media',
+          createdAt: post.created_at ? new Date(post.created_at).getTime() : 0,
+        });
+      }
+    });
+    userPolls.forEach((poll) => {
+      if (poll.image_url) {
+        items.push({
+          key: `poll-cover-${poll.id}`,
+          url: poll.image_url,
+          type: 'image',
+          to: `/poll/${poll.id}`,
+          caption: poll.question,
+          createdAt: poll.created_at ? new Date(poll.created_at).getTime() : 0,
+        });
+      }
+      normalizePollOptions(poll.options).forEach((opt, idx) => {
+        if (opt.image_url) {
+          items.push({
+            key: `poll-opt-${poll.id}-${idx}`,
+            url: opt.image_url,
+            type: 'image',
+            to: `/poll/${poll.id}`,
+            caption: `${poll.question} — ${opt.text}`,
+            createdAt: poll.created_at ? new Date(poll.created_at).getTime() : 0,
+          });
+        }
+      });
+    });
+    return items.sort((a, b) => b.createdAt - a.createdAt);
+  }, [userPosts, userPolls]);
 
   if (loading) {
     return (
@@ -310,7 +328,7 @@ export default function PublicProfile() {
     return (
       <Layout>
         <div className="min-h-[70vh] bg-zinc-50/70 flex items-center justify-center p-4">
-          <div className="w-full max-w-md dn-card p-8 text-center space-y-4">
+          <div role="alert" className="w-full max-w-md dn-card p-8 text-center space-y-4">
             <div className="w-12 h-12 mx-auto rounded-full bg-red-50 text-red-600 flex items-center justify-center">
               <User className="h-6 w-6" />
             </div>
@@ -333,6 +351,18 @@ export default function PublicProfile() {
   }
 
   const displayName = profile.full_name || profile.username || 'User';
+
+  const tabs = isPrivateView
+    ? [
+        { id: 'posts', label: 'Posts', count: userPosts.length },
+        { id: 'polls', label: 'Polls', count: userPolls.length },
+      ]
+    : [
+        { id: 'posts', label: 'Posts', count: userPosts.length },
+        { id: 'polls', label: 'Polls', count: userPolls.length },
+        { id: 'replies', label: 'Replies', count: userReplies.length },
+        { id: 'media', label: 'Media', count: mediaItems.length },
+      ];
 
   return (
     <Layout>
@@ -360,10 +390,17 @@ export default function PublicProfile() {
             <h1 className="text-lg font-extrabold tracking-tight text-zinc-950 truncate">
               {displayName}
             </h1>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Link
+                to="/discover"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 dn-focus-ring"
+              >
+                <Users className="h-4 w-4" />
+                <span className="hidden sm:inline">Discover</span>
+              </Link>
               <Link
                 to="/"
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 dn-focus-ring"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 dn-focus-ring"
               >
                 <HomeIcon className="h-4 w-4" />
                 <span>Feed</span>
@@ -371,10 +408,10 @@ export default function PublicProfile() {
               {isOwnProfile && (
                 <Link
                   to="/settings"
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 dn-focus-ring"
+                  className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 dn-focus-ring"
                 >
                   <SettingsIcon className="h-4 w-4" />
-                  <span>Settings</span>
+                  <span className="hidden sm:inline">Settings</span>
                 </Link>
               )}
             </div>
@@ -441,9 +478,10 @@ export default function PublicProfile() {
               {countError && (
                 <div
                   role="alert"
-                  className="mt-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs"
+                  className="mt-4 flex items-center gap-2 p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs"
                 >
-                  {countError}
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{countError}</span>
                 </div>
               )}
 
@@ -490,9 +528,9 @@ export default function PublicProfile() {
                 )}
                 <div className="min-h-[56px] flex flex-col justify-center text-center py-2">
                   <div className="text-lg font-bold text-zinc-900 tabular-nums">
-                    {myPolls.length}
+                    {userPosts.length + userPolls.length}
                   </div>
-                  <div className="text-xs text-zinc-500">Polls</div>
+                  <div className="text-xs text-zinc-500">Posts &amp; Polls</div>
                 </div>
               </div>
               {hideFollowerLists && (
@@ -504,21 +542,14 @@ export default function PublicProfile() {
             </div>
           </section>
 
-          {/* Pill Tabs */}
+          {/* Tabs: Posts, Polls, Replies, Media */}
           <section className="space-y-4">
             <div
               role="tablist"
-              aria-label="User poll lists"
-              className="flex gap-1 bg-zinc-200/65 p-1 rounded-xl w-full sm:w-fit"
+              aria-label="User content tabs"
+              className="grid grid-cols-4 sm:flex gap-1 bg-zinc-200/65 p-1 rounded-xl sm:w-fit"
             >
-              {(isPrivateView
-                ? [{ id: 'polls', label: 'Polls', count: myPolls.length }]
-                : [
-                    { id: 'polls', label: 'Polls', count: myPolls.length },
-                    { id: 'votes', label: 'Votes', count: votedPolls.length },
-                    { id: 'saved', label: 'Saved', count: savedPolls.length },
-                  ]
-              ).map((tab) => {
+              {tabs.map((tab) => {
                 const isSelected = activeTab === tab.id;
                 return (
                   <button
@@ -527,7 +558,7 @@ export default function PublicProfile() {
                     type="button"
                     aria-selected={isSelected}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 sm:flex-initial min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
+                    className={`min-h-[44px] px-2.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
                       isSelected
                         ? 'bg-white text-[#0f294a] shadow-sm ring-1 ring-zinc-200/80'
                         : 'text-zinc-600 hover:text-zinc-950'
@@ -550,69 +581,183 @@ export default function PublicProfile() {
               <div className="rounded-xl border border-zinc-200/80 bg-white px-4 py-3 text-xs text-zinc-600 flex items-center gap-2">
                 <Lock className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
                 <span>
-                  This profile is private — only their public polls are shown here.
+                  This profile is private — replies and media tabs are hidden.
                 </span>
               </div>
             )}
 
-            {currentList.length === 0 ? (
+            {activeTab === 'posts' ? (
+              userPosts.length === 0 ? (
+                <div className="dn-card p-10 text-center flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                    <FileText className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-semibold text-zinc-900">No posts yet</p>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    This user hasn&apos;t shared any posts yet.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {userPosts.map((post) => (
+                    <PostCard
+                      key={post.id}
+                      post={{
+                        ...post,
+                        author: {
+                          id: profile.id,
+                          full_name: profile.full_name,
+                          username: profile.username,
+                          avatar_url: profile.avatar_url,
+                        },
+                      }}
+                      onDelete={(deletedId) =>
+                        setUserPosts((prev) => prev.filter((p) => p.id !== deletedId))
+                      }
+                    />
+                  ))}
+                </div>
+              )
+            ) : activeTab === 'polls' ? (
+              userPolls.length === 0 ? (
+                <div className="dn-card p-10 text-center flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                    <BarChart3 className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-semibold text-zinc-900">No polls yet</p>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    This user hasn&apos;t created any polls yet.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {userPolls.map((poll) => {
+                    const status = getPollStatus(poll);
+                    return (
+                      <Link
+                        key={poll.id}
+                        to={`/poll/${poll.id}`}
+                        className="dn-card dn-card-interactive p-4 flex flex-col justify-between gap-3 dn-focus-ring"
+                      >
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0f294a]/10 text-[#0f294a] truncate">
+                              {poll.category || 'General'}
+                            </span>
+                            <span
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
+                                status.tone === 'closed'
+                                  ? 'bg-zinc-100 text-zinc-500'
+                                  : status.tone === 'urgent'
+                                  ? 'bg-amber-50 text-amber-800'
+                                  : 'bg-emerald-50 text-emerald-700'
+                              }`}
+                            >
+                              {status.label}
+                            </span>
+                          </div>
+                          <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
+                            {poll.question}
+                          </h3>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
+                          <span>{poll.city || 'Nepal'}</span>
+                          <span className="font-semibold text-zinc-700 tabular-nums">
+                            {poll.vote_count || 0} votes
+                          </span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )
+            ) : activeTab === 'replies' ? (
+              userReplies.length === 0 ? (
+                <div className="dn-card p-10 text-center flex flex-col items-center">
+                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
+                    <MessageSquare className="h-5 w-5" />
+                  </div>
+                  <p className="text-sm font-semibold text-zinc-900">No replies yet</p>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    This user hasn&apos;t replied to any posts or polls yet.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {userReplies.map((reply) => {
+                    const targetLink = reply.poll_id
+                      ? `/poll/${reply.poll_id}`
+                      : reply.post_id
+                      ? `/post/${reply.post_id}`
+                      : '/';
+                    return (
+                      <Link
+                        key={reply.id}
+                        to={targetLink}
+                        className="block dn-card dn-card-interactive p-4 space-y-1.5 dn-focus-ring"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
+                          <span className="font-semibold text-[#0f294a]">
+                            {reply.poll_id ? 'Reply on Poll' : 'Reply on Post'}
+                          </span>
+                          <span className="tabular-nums">
+                            {reply.created_at
+                              ? new Date(reply.created_at).toLocaleDateString('en-US', {
+                                  month: 'short',
+                                  day: 'numeric',
+                                })
+                              : ''}
+                          </span>
+                        </div>
+                        <p className="text-sm text-zinc-800 leading-relaxed whitespace-pre-wrap break-words">
+                          {reply.content}
+                        </p>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )
+            ) : mediaItems.length === 0 ? (
               <div className="dn-card p-10 text-center flex flex-col items-center">
                 <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                  {activeTab === 'polls' && <BarChart3 className="h-5 w-5" />}
-                  {activeTab === 'votes' && <Vote className="h-5 w-5" />}
-                  {activeTab === 'saved' && <Bookmark className="h-5 w-5" />}
+                  <ImageIcon className="h-5 w-5" />
                 </div>
-                <p className="text-sm font-semibold text-zinc-900">
-                  {activeTab === 'polls' && 'No polls yet'}
-                  {activeTab === 'votes' && 'No votes yet'}
-                  {activeTab === 'saved' && 'No saved polls yet'}
-                </p>
+                <p className="text-sm font-semibold text-zinc-900">No media yet</p>
                 <p className="mt-1 text-xs text-zinc-500">
-                  {activeTab === 'polls' && "This user hasn't created any polls yet."}
-                  {activeTab === 'votes' && "This user hasn't voted on any polls yet."}
-                  {activeTab === 'saved' && "This user hasn't saved any polls yet."}
+                  Photos and videos shared by this user will appear here.
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {currentList.map((poll) => {
-                  const status = getPollStatus(poll);
-                  return (
-                    <Link
-                      key={poll.id}
-                      to={`/poll/${poll.id}`}
-                      className="dn-card dn-card-interactive p-4 flex flex-col justify-between gap-3 dn-focus-ring"
-                    >
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0f294a]/10 text-[#0f294a] truncate">
-                            {poll.category || 'General'}
-                          </span>
-                          <span
-                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
-                              status.tone === 'closed'
-                                ? 'bg-zinc-100 text-zinc-500'
-                                : status.tone === 'urgent'
-                                ? 'bg-amber-50 text-amber-800'
-                                : 'bg-emerald-50 text-emerald-700'
-                            }`}
-                          >
-                            {status.label}
-                          </span>
-                        </div>
-                        <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
-                          {poll.question}
-                        </h3>
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
-                        <span>{poll.city || 'Nepal'}</span>
-                        <span className="font-semibold text-zinc-700 tabular-nums">
-                          {poll.vote_count || 0} votes
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {mediaItems.map((media) => (
+                  <Link
+                    key={media.key}
+                    to={media.to}
+                    className="group relative aspect-square rounded-xl overflow-hidden border border-zinc-200/90 bg-zinc-100 dn-focus-ring"
+                  >
+                    {media.type === 'video' ? (
+                      <>
+                        <video
+                          src={media.url}
+                          preload="metadata"
+                          muted
+                          playsInline
+                          className="h-full w-full object-cover"
+                        />
+                        <span className="absolute top-2 right-2 h-7 w-7 rounded-full bg-zinc-900/75 text-white inline-flex items-center justify-center">
+                          <Film className="h-3.5 w-3.5" />
                         </span>
-                      </div>
-                    </Link>
-                  );
-                })}
+                      </>
+                    ) : (
+                      <img
+                        src={media.url}
+                        alt={media.caption}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    )}
+                  </Link>
+                ))}
               </div>
             )}
           </section>
