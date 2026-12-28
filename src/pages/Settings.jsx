@@ -870,19 +870,13 @@ export default function Settings() {
               </div>
             )}
 
-            {/* Leaked Password Protection note */}
-            <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-3.5 flex items-start gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
-              <div className="text-xs text-amber-900 leading-relaxed">
-                <p className="font-semibold">Leaked Password Protection</p>
-                <p className="mt-0.5 text-amber-800">
-                  Use a unique, strong password that has not appeared in public data breaches. Project admins enforce HaveIBeenPwned breach blocking in Supabase Dashboard under{' '}
-                  <span className="font-semibold">
-                    Authentication → Password Security → Leaked Password Protection
-                  </span>
-                  .
-                </p>
-              </div>
+            {/* Password guidance notice */}
+            <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3.5 flex items-start gap-2.5">
+              <ShieldCheck className="h-4 w-4 text-[#0f294a] shrink-0 mt-0.5" />
+              <p className="text-xs text-zinc-700 leading-relaxed">
+                <span className="font-semibold text-zinc-900">Stronger password protection:</span>{' '}
+                Choose a unique, strong password that hasn&apos;t appeared in public data breaches.
+              </p>
             </div>
 
             <div className="pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
