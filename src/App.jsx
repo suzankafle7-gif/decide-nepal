@@ -8,6 +8,8 @@ import EditPoll from './pages/EditPoll';
 import PollDetail from './pages/PollDetail';
 import PostDetail from './pages/PostDetail';
 import Discover from './pages/Discover';
+import Communities from './pages/Communities';
+import CommunityDetail from './pages/CommunityDetail';
 import AuthPage from './pages/AuthPage';
 import Profile from './pages/Profile';
 import PublicProfile from './pages/PublicProfile';
@@ -28,6 +30,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/explore" element={<Home mode="explore" />} />
           <Route path="/discover" element={<Discover />} />
+          <Route path="/communities" element={<Communities />} />
+          <Route path="/communities/:slug" element={<CommunityDetail />} />
           <Route path="/poll/:id" element={<PollDetail />} />
           <Route path="/post/:id" element={<PostDetail />} />
           <Route path="/profile/:userId" element={<PublicProfile />} />

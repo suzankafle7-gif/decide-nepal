@@ -1,6 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
-import { applyUiPrefs, readStoredUiPrefs } from '../lib/uiPreferences';
+import {
+  applyUiPrefs,
+  readStoredUiPrefs,
+  subscribeSystemThemeChanges,
+} from '../lib/uiPreferences';
 
 const AuthContext = createContext(null);
 
@@ -12,6 +16,7 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     applyUiPrefs(readStoredUiPrefs());
+    return subscribeSystemThemeChanges();
   }, []);
 
   useEffect(() => {

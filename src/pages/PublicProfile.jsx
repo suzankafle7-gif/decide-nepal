@@ -429,7 +429,19 @@ export default function PublicProfile() {
         <div className="px-4 py-5 space-y-5">
           {/* Profile Header Card */}
           <section className="dn-card overflow-hidden">
-            <div className="h-24 bg-gradient-to-r from-[#0b1f3a] via-[#173b69] to-[#e12d4b]" />
+            <div className="relative h-28 sm:h-32 dn-midnight-surface overflow-hidden">
+              {profile.cover_url && (
+                <img
+                  src={profile.cover_url}
+                  alt={`${displayName} cover`}
+                  className="h-full w-full object-cover"
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-[#E33B55]"
+              />
+            </div>
             <div className="px-5 sm:px-6 pb-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 mb-4">
                 <UserAvatar

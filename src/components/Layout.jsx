@@ -1,5 +1,6 @@
 import NotificationsBell from './NotificationsBell';
 import WhoToFollow from './WhoToFollow';
+import ThemeToggle from './ThemeToggle';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Menu,
@@ -7,18 +8,20 @@ import {
   Home,
   Compass,
   Users,
-  PlusSquare,
+  Globe2,
   Plus,
   Bell,
   Info,
   User,
   Settings,
   LogOut,
-  MapPin,
+  BarChart3,
+  TrendingUp,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
+import { slugifyCommunity } from '../lib/communities';
 
 export default function Layout({ children }) {
   const location = useLocation();
@@ -28,7 +31,8 @@ export default function Layout({ children }) {
 
   const [stats, setStats] = useState({ totalPolls: 0, totalVotes: 0 });
   const [topTopics, setTopTopics] = useState([]);
-  const [topCities, setTopCities] = useState([]);
+  const [popularPolls, setPopularPolls] = useState([]);
+  const [popularCommunities, setPopularCommunities] = useState([]);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   useEffect(() => {
@@ -36,7 +40,9 @@ export default function Layout({ children }) {
     const loadSidebarData = async () => {
       const { data, error } = await supabase
         .from('polls_with_meta')
-        .select('category, city, vote_count');
+        .select('id, question, category, city, vote_count')
+        .order('vote_count', { ascending: false })
+        .limit(60);
 
       if (cancelled || error || !data) return;
 
@@ -53,16 +59,27 @@ export default function Layout({ children }) {
       const sortedTopics = Object.entries(topicMap)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 4)
-        .map(([name, count]) => ({ name, count }));
+        .map(([name, count]) => ({ name, count, slug: slugifyCommunity(name) }));
 
-      const sortedCities = Object.entries(cityMap)
+      const topCities = Object.entries(cityMap)
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 4)
-        .map(([name, count]) => ({ name, count }));
+        .slice(0, 2)
+        .map(([name, count]) => ({
+          name,
+          count,
+          slug: `city-${slugifyCommunity(name)}`,
+          kind: 'city',
+        }));
+
+      const communities = [
+        ...sortedTopics.slice(0, 2).map((t) => ({ ...t, kind: 'topic' })),
+        ...topCities,
+      ];
 
       setStats({ totalPolls, totalVotes });
       setTopTopics(sortedTopics);
-      setTopCities(sortedCities);
+      setPopularPolls(data.slice(0, 3));
+      setPopularCommunities(communities);
     };
 
     loadSidebarData();
@@ -106,10 +123,10 @@ export default function Layout({ children }) {
   };
 
   const desktopNavItems = [
-    { path: '/', label: 'Feed', icon: Home },
+    { path: '/', label: 'Home', icon: Home },
     { path: '/explore', label: 'Explore', icon: Compass },
     { path: '/discover', label: 'Discover', icon: Users },
-    { path: '/create', label: 'Create', icon: PlusSquare },
+    { path: '/communities', label: 'Communities', icon: Globe2 },
     {
       path: '/notifications',
       label: 'Notifications',
@@ -118,13 +135,12 @@ export default function Layout({ children }) {
     },
     { path: '/profile', label: 'Profile', icon: User },
     { path: '/settings', label: 'Settings', icon: Settings },
-    { path: '/about', label: 'About', icon: Info },
   ];
 
   const mobileBottomNavItems = [
-    { path: '/', label: 'Feed', icon: Home },
+    { path: '/', label: 'Home', icon: Home },
     { path: '/explore', label: 'Explore', icon: Compass },
-    { path: '/create', label: 'Create', icon: PlusSquare },
+    { path: '/communities', label: 'Hubs', icon: Globe2 },
     {
       path: '/notifications',
       label: 'Alerts',
@@ -142,6 +158,12 @@ export default function Layout({ children }) {
         location.pathname.startsWith('/profile/')
       );
     }
+    if (itemPath === '/communities') {
+      return (
+        location.pathname === '/communities' ||
+        location.pathname.startsWith('/communities/')
+      );
+    }
     return location.pathname === itemPath;
   };
 
@@ -153,27 +175,24 @@ export default function Layout({ children }) {
     !location.pathname.startsWith('/edit/');
 
   return (
-    <div className="min-h-screen bg-slate-50/70 text-[#0b1629] flex flex-col overflow-x-clip">
-      {/* Mobile Top Header */}
+    <div className="min-h-screen bg-[#F2F4F8] dark:bg-[#0A1120] text-[#101F3A] dark:text-[#F1F5FB] flex flex-col overflow-x-clip">
+      {/* Dedicated Mobile Top Header */}
       <header className="lg:hidden sticky top-0 z-20 dn-midnight-surface border-b border-white/10 px-3 h-14 flex items-center justify-between gap-2 shadow-sm">
         <Link
           to="/"
-          className="min-h-[44px] inline-flex items-center px-1.5 text-base font-extrabold tracking-tight text-white rounded-lg dn-focus-ring"
+          className="min-h-[44px] inline-flex items-center gap-2 px-1 rounded-lg dn-focus-ring"
         >
-          Decide<span className="text-[#e12d4b]">.</span>np
+          <span className="h-7 w-7 rounded-lg bg-white/10 border border-white/15 inline-flex items-center justify-center text-xs font-extrabold text-white">
+            D<span className="text-[#E33B55]">.</span>
+          </span>
+          <span className="text-base font-extrabold tracking-tight text-white">
+            Decide<span className="text-[#E33B55]">.</span>np
+          </span>
         </Link>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-0.5">
+          <ThemeToggle variant="icon" />
           <NotificationsBell />
-          {user && (
-            <Link
-              to="/settings"
-              aria-label="Settings"
-              className="h-11 w-11 inline-flex items-center justify-center rounded-full text-slate-200 hover:text-white hover:bg-white/10 transition-colors dn-focus-ring"
-            >
-              <Settings className="h-5 w-5" />
-            </Link>
-          )}
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -186,61 +205,36 @@ export default function Layout({ children }) {
         </div>
       </header>
 
+      {/* Mobile Slide-Down Navigation Drawer */}
       {isMobileMenuOpen && (
-        <div className="lg:hidden border-b border-zinc-200/80 bg-white px-3 py-2 space-y-1 shadow-sm">
-          <Link
-            to="/"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
-          >
-            <Home className="h-4 w-4 text-[#0f294a]" />
-            <span>Feed</span>
-          </Link>
-          <Link
-            to="/explore"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
-          >
-            <Compass className="h-4 w-4 text-[#0f294a]" />
-            <span>Explore Polls</span>
-          </Link>
-          <Link
-            to="/discover"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
-          >
-            <Users className="h-4 w-4 text-[#0f294a]" />
-            <span>Discover People</span>
-          </Link>
-          <Link
-            to="/profile"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
-          >
-            <User className="h-4 w-4 text-[#0f294a]" />
-            <span>Profile</span>
-          </Link>
-          <Link
-            to="/settings"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
-          >
-            <Settings className="h-4 w-4 text-[#0f294a]" />
-            <span>Settings</span>
-          </Link>
-          <Link
-            to="/about"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-zinc-800 hover:bg-zinc-50 dn-focus-ring"
-          >
-            <Info className="h-4 w-4 text-[#0f294a]" />
-            <span>About</span>
-          </Link>
+        <div className="lg:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#121D33] px-3 py-3 space-y-1.5 shadow-md">
+          <div className="px-2 pb-2">
+            <ThemeToggle variant="segmented" />
+          </div>
+          {[
+            { path: '/', label: 'Home', icon: Home },
+            { path: '/explore', label: 'Explore Polls', icon: Compass },
+            { path: '/discover', label: 'Discover People', icon: Users },
+            { path: '/communities', label: 'Communities', icon: Globe2 },
+            { path: '/profile', label: 'Profile', icon: User },
+            { path: '/settings', label: 'Settings', icon: Settings },
+            { path: '/about', label: 'About Decide Nepal', icon: Info },
+          ].map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-[#101F3A] dark:text-slate-100 hover:bg-[#F2F4F8] dark:hover:bg-[#192845] dn-focus-ring"
+            >
+              <item.icon className="h-4 w-4 text-[#526FF0]" />
+              <span>{item.label}</span>
+            </Link>
+          ))}
           {user && (
             <button
               type="button"
               onClick={handleSignOut}
-              className="w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 dn-focus-ring"
+              className="w-full min-h-[44px] flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-semibold text-[#E33B55] hover:bg-rose-50 dark:hover:bg-rose-950/40 dn-focus-ring"
             >
               <LogOut className="h-4 w-4" />
               <span>Log out</span>
@@ -249,26 +243,31 @@ export default function Layout({ children }) {
         </div>
       )}
 
-      {/* Responsive Shell — mounts {children} ONCE across mobile & desktop */}
-      <div className="flex-1 flex flex-col lg:flex-row max-w-6xl mx-auto w-full bg-white lg:shadow-xs">
-        {/* Desktop Left Navigation */}
-        <aside className="hidden lg:flex w-60 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-slate-200/85 flex-col bg-white">
-          <div className="px-2 mb-6 flex items-center justify-between gap-2">
+      {/* Three-Column Global Shell — mounts {children} ONCE */}
+      <div className="flex-1 flex flex-col lg:flex-row max-w-[1260px] mx-auto w-full">
+        {/* LEFT SIDEBAR */}
+        <aside className="hidden lg:flex w-64 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-slate-200/80 dark:border-slate-800/90 flex-col bg-white dark:bg-[#0E172A]">
+          <div className="px-2 mb-5 flex items-start justify-between gap-2">
             <Link
               to="/"
-              className="min-h-[44px] inline-flex items-center gap-2 px-1.5 rounded-xl dn-focus-ring"
+              className="inline-flex items-center gap-2.5 px-1 py-1 rounded-xl dn-focus-ring"
             >
-              <span className="h-7 w-7 rounded-lg dn-midnight-surface inline-flex items-center justify-center text-xs font-extrabold tracking-tight shadow-xs">
-                D<span className="text-[#e12d4b]">.</span>
+              <span className="h-9 w-9 rounded-xl dn-midnight-surface inline-flex items-center justify-center text-sm font-extrabold tracking-tight shadow-sm shrink-0">
+                D<span className="text-[#E33B55]">.</span>
               </span>
-              <span className="text-lg font-extrabold tracking-tight text-[#0b1f3a]">
-                Decide<span className="text-[#e12d4b]">.</span>np
-              </span>
+              <div className="leading-tight">
+                <span className="block text-[17px] font-extrabold tracking-tight text-[#101F3A] dark:text-white">
+                  Decide<span className="text-[#E33B55]">.</span>np
+                </span>
+                <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Every opinion matters.
+                </span>
+              </div>
             </Link>
             <NotificationsBell />
           </div>
 
-          <nav className="flex-1" aria-label="Primary navigation">
+          <nav className="flex-1 overflow-y-auto" aria-label="Primary navigation">
             <ul className="space-y-1">
               {desktopNavItems.map((item) => {
                 const active = isPathActive(item.path);
@@ -276,23 +275,23 @@ export default function Layout({ children }) {
                   <li key={item.path}>
                     <Link
                       to={item.path}
-                      className={`min-h-[44px] flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[15px] transition-colors dn-focus-ring ${
+                      className={`min-h-[44px] flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[14.5px] transition-colors dn-focus-ring ${
                         active
-                          ? 'bg-[#0b1f3a] font-bold text-white shadow-xs'
-                          : 'font-medium text-slate-600 hover:bg-slate-100/90 hover:text-[#0b1f3a]'
+                          ? 'bg-[#101F3A] dark:bg-[#526FF0] font-bold text-white shadow-xs'
+                          : 'font-medium text-slate-600 dark:text-slate-300 hover:bg-[#F2F4F8] dark:hover:bg-[#192845] hover:text-[#101F3A] dark:hover:text-white'
                       }`}
                     >
-                      <span className="inline-flex items-center gap-3.5 min-w-0">
+                      <span className="inline-flex items-center gap-3 min-w-0">
                         <item.icon
-                          className={`h-[20px] w-[20px] shrink-0 ${
-                            active ? 'text-[#60a5fa]' : ''
+                          className={`h-[19px] w-[19px] shrink-0 ${
+                            active ? 'text-[#8EA2FF] dark:text-white' : ''
                           }`}
-                          strokeWidth={active ? 2.4 : 1.8}
+                          strokeWidth={active ? 2.4 : 1.85}
                         />
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.badge > 0 && (
-                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#e12d4b] text-white text-[11px] font-bold inline-flex items-center justify-center tabular-nums">
+                        <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-[#E33B55] text-white text-[11px] font-bold inline-flex items-center justify-center dn-tabular">
                           {item.badge > 9 ? '9+' : item.badge}
                         </span>
                       )}
@@ -302,106 +301,158 @@ export default function Layout({ children }) {
               })}
             </ul>
 
-            <Link
-              to="/create"
-              className="mt-5 w-full dn-btn-coral text-[14px]"
-            >
-              Ask a Question
+            <Link to="/create" className="mt-5 w-full dn-btn-coral text-[14px]">
+              <Plus className="h-4 w-4" strokeWidth={2.5} />
+              <span>Create Poll</span>
             </Link>
           </nav>
 
-          {user && (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="mt-auto min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors dn-focus-ring"
-            >
-              <LogOut className="h-4 w-4" />
-              <span>Log out</span>
-            </button>
-          )}
+          {/* Theme Switcher + Session Control */}
+          <div className="pt-4 mt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
+            <ThemeToggle variant="segmented" />
+            {user ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-[#E33B55] transition-colors dn-focus-ring"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Log out</span>
+              </button>
+            ) : (
+              <Link to="/login" className="w-full dn-btn-primary text-xs">
+                Sign in
+              </Link>
+            )}
+          </div>
         </aside>
 
-        {/* Single Main Feed Column (extra bottom padding keeps cards clear of mobile nav & floating CTA) */}
-        <main className="flex-1 min-w-0 lg:border-r border-slate-200/85 pb-28 lg:pb-24 bg-slate-50/50">
+        {/* CENTER FEED COLUMN */}
+        <main
+          key={location.pathname}
+          className="dn-page-enter flex-1 min-w-0 lg:border-r border-slate-200/80 dark:border-slate-800/90 pb-28 lg:pb-24 bg-[#F2F4F8] dark:bg-[#0A1120]"
+        >
           {children}
         </main>
 
-        {/* Desktop Right Sidebar */}
-        <aside className="hidden lg:block w-72 flex-shrink-0 sticky top-0 h-screen px-4 py-5 overflow-y-auto space-y-5 bg-white">
-          {/* Who to follow */}
-          <WhoToFollow />
+        {/* RIGHT SIDEBAR */}
+        <aside className="hidden xl:block w-80 flex-shrink-0 sticky top-0 h-screen px-4 py-5 overflow-y-auto space-y-5 bg-white dark:bg-[#0E172A]">
+          {/* Popular Polls */}
+          <section className="pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 inline-flex items-center gap-1.5">
+                <TrendingUp className="h-3.5 w-3.5 text-[#E33B55]" />
+                <span>Popular Polls</span>
+              </h2>
+              <Link
+                to="/explore"
+                className="text-xs font-semibold text-[#526FF0] hover:underline dn-focus-ring rounded"
+              >
+                Explore
+              </Link>
+            </div>
+            <div className="space-y-2">
+              {popularPolls.length === 0 ? (
+                <p className="text-xs text-slate-500 py-1">Loading popular polls...</p>
+              ) : (
+                popularPolls.map((poll) => (
+                  <Link
+                    key={poll.id}
+                    to={`/poll/${poll.id}`}
+                    className="block p-2.5 -mx-2 rounded-xl hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors group dn-focus-ring"
+                  >
+                    <p className="text-[13px] font-semibold text-[#101F3A] dark:text-slate-100 group-hover:text-[#526FF0] line-clamp-2 leading-snug">
+                      {poll.question}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-500 dn-tabular flex items-center gap-1.5">
+                      <BarChart3 className="h-3 w-3 text-[#526FF0]" />
+                      <span>{poll.vote_count || 0} votes</span>
+                      {poll.category && (
+                        <>
+                          <span>·</span>
+                          <span className="truncate">{poll.category}</span>
+                        </>
+                      )}
+                    </p>
+                  </Link>
+                ))
+              )}
+            </div>
+          </section>
 
           {/* Trending Topics */}
-          <section className="pb-5 border-b border-slate-200/80">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
+          <section className="pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
               Trending Topics
             </h2>
-            <div className="space-y-1">
+            <div className="flex flex-wrap gap-1.5">
               {(topTopics.length > 0
                 ? topTopics
                 : [
-                    { name: 'Fashion', count: 0 },
-                    { name: 'Food & Hangouts', count: 0 },
-                    { name: 'Tech', count: 0 },
+                    { name: 'Civic & Policy', count: 0, slug: 'civic-and-policy' },
+                    { name: 'Tech & IT', count: 0, slug: 'tech-and-it' },
+                    { name: 'Food', count: 0, slug: 'food' },
                   ]
               ).map((topic) => (
                 <Link
                   key={topic.name}
                   to={`/?category=${encodeURIComponent(topic.name)}`}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-slate-50 transition-colors group dn-focus-ring"
+                  className="min-h-[36px] px-3 py-1.5 rounded-full bg-[#F2F4F8] dark:bg-[#192845] hover:bg-[#526FF0]/15 text-xs font-semibold text-[#101F3A] dark:text-slate-100 hover:text-[#526FF0] inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
                 >
-                  <span className="text-[14px] font-semibold text-slate-900 group-hover:text-[#2563eb] truncate">
-                    {topic.name}
-                  </span>
-                  <span className="text-[12px] text-slate-500 tabular-nums shrink-0 ml-2">
-                    {topic.count} {topic.count === 1 ? 'poll' : 'polls'}
+                  <span>{topic.name}</span>
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 dn-tabular">
+                    {topic.count}
                   </span>
                 </Link>
               ))}
             </div>
           </section>
 
-          {/* Cities */}
-          <section className="pb-5 border-b border-slate-200/80">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">
-              Cities
-            </h2>
+          {/* Suggested People */}
+          <WhoToFollow />
+
+          {/* Popular Communities */}
+          <section className="pb-4 border-b border-slate-200/80 dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Popular Communities
+              </h2>
+              <Link
+                to="/communities"
+                className="text-xs font-semibold text-[#526FF0] hover:underline dn-focus-ring rounded"
+              >
+                See all
+              </Link>
+            </div>
             <div className="space-y-1">
-              {(topCities.length > 0
-                ? topCities
-                : [
-                    { name: 'Kathmandu', count: 0 },
-                    { name: 'Chitwan', count: 0 },
-                    { name: 'Pokhara', count: 0 },
-                  ]
-              ).map((city) => (
+              {popularCommunities.map((comm) => (
                 <Link
-                  key={city.name}
-                  to={`/?city=${encodeURIComponent(city.name)}`}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl text-[14px] text-slate-800 hover:bg-slate-50 hover:text-[#2563eb] transition-colors group dn-focus-ring"
+                  key={comm.slug}
+                  to={`/communities/${comm.slug}`}
+                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors group dn-focus-ring"
                 >
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <MapPin className="h-3.5 w-3.5 text-[#e12d4b]" />
-                    {city.name}
+                  <span className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#101F3A] dark:text-slate-100 group-hover:text-[#526FF0] truncate">
+                    <Globe2 className="h-3.5 w-3.5 text-[#526FF0] shrink-0" />
+                    <span className="truncate">{comm.name}</span>
                   </span>
-                  <span className="text-[12px] font-medium text-slate-500 tabular-nums">
-                    {city.count}
+                  <span className="text-[11px] font-semibold text-slate-500 dn-tabular shrink-0 ml-2">
+                    {comm.count} {comm.count === 1 ? 'poll' : 'polls'}
                   </span>
                 </Link>
               ))}
             </div>
           </section>
 
-          {/* Midnight Navy Editorial Pulse Card */}
-          <footer className="rounded-2xl dn-midnight-surface p-4 text-[12px] text-slate-300 space-y-2 leading-relaxed shadow-sm">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-[#93c5fd]">
-              Nepal Pulse
+          {/* Brand Footer */}
+          <footer className="rounded-2xl dn-midnight-surface p-4 text-[12px] text-slate-300 space-y-2 leading-relaxed">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#8EA2FF]">
+              Discover · Vote · Discuss · Decide
             </p>
-            <p className="tabular-nums text-white text-sm font-semibold">
+            <p className="dn-tabular text-white text-sm font-bold">
               <span>{stats.totalPolls}</span> polls · <span>{stats.totalVotes}</span> votes
             </p>
-            <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-slate-300/90 pt-1">
+            <p className="text-[11px] text-slate-300/90">Every opinion matters.</p>
+            <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-slate-300/80 pt-1">
               <Link to="/about" className="hover:text-white hover:underline dn-focus-ring rounded">
                 About
               </Link>
@@ -410,16 +461,16 @@ export default function Layout({ children }) {
                 Settings
               </Link>
               <span>·</span>
-              <span>Decide Nepal © {new Date().getFullYear()}</span>
+              <span>© {new Date().getFullYear()} Decide Nepal</span>
             </div>
           </footer>
         </aside>
       </div>
 
-      {/* Persistent Mobile Bottom Nav (44px+ hit areas for Feed, Explore, Create, Alerts, Profile) */}
+      {/* Dedicated Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden sticky bottom-0 z-20 dn-frosted border-t border-slate-200/90 px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5"
+        className="lg:hidden sticky bottom-0 z-20 dn-frosted border-t border-slate-200/90 dark:border-slate-800 px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] grid grid-cols-5"
       >
         {mobileBottomNavItems.map((item) => {
           const active = isPathActive(item.path);
@@ -430,27 +481,29 @@ export default function Layout({ children }) {
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
               className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-xl transition-colors dn-focus-ring ${
-                active ? 'text-[#0b1f3a]' : 'text-slate-500 hover:text-slate-900'
+                active
+                  ? 'text-[#101F3A] dark:text-white'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-white'
               }`}
             >
               <span className="relative">
                 <item.icon
-                  className={`h-5 w-5 ${active ? 'text-[#2563eb]' : ''}`}
+                  className={`h-5 w-5 ${active ? 'text-[#526FF0]' : ''}`}
                   strokeWidth={active ? 2.4 : 1.8}
                 />
                 {item.badge > 0 && (
-                  <span className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#e12d4b] px-1 text-[9px] font-bold text-white tabular-nums">
+                  <span className="absolute -right-2 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E33B55] px-1 text-[9px] font-bold text-white dn-tabular">
                     {item.badge > 9 ? '9+' : item.badge}
                   </span>
                 )}
               </span>
-              <span className={`text-[10px] leading-tight ${active ? 'font-bold text-[#0b1f3a]' : 'font-medium'}`}>
+              <span className={`text-[10px] leading-tight ${active ? 'font-bold' : 'font-medium'}`}>
                 {item.label}
               </span>
               {active && (
                 <span
                   aria-hidden="true"
-                  className="absolute top-0.5 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-[#2563eb]"
+                  className="absolute top-0.5 left-1/2 -translate-x-1/2 h-0.5 w-6 rounded-full bg-[#526FF0]"
                 />
               )}
             </Link>
@@ -458,7 +511,7 @@ export default function Layout({ children }) {
         })}
       </nav>
 
-      {/* Restrained Floating Create Poll CTA (coral primary, clear of mobile bottom nav & cards) */}
+      {/* Coral Floating Create Poll CTA */}
       {showFloatingCreate && (
         <Link
           to="/create"

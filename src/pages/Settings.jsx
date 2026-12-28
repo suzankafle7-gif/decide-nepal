@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import Layout from '../components/Layout';
 import AvatarUploader from '../components/AvatarUploader';
+import ThemeToggle from '../components/ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import {
@@ -141,6 +142,7 @@ export default function Settings() {
       });
       if (profile.ui_prefs) {
         const merged = {
+          theme: profile.ui_prefs.theme || readStoredUiPrefs().theme,
           contrast:
             profile.ui_prefs.contrast === 'high'
               ? 'high'
@@ -700,6 +702,17 @@ export default function Settings() {
             </div>
 
             <div className="space-y-2">
+              <p className="text-sm font-semibold text-zinc-900">Theme</p>
+              <p className="text-xs text-zinc-500">
+                Choose Light, Dark, or follow your device&apos;s system setting automatically.
+              </p>
+              <ThemeToggle
+                variant="segmented"
+                onThemeChange={(updated) => handleUpdateUiPrefs({ theme: updated.theme })}
+              />
+            </div>
+
+            <div className="space-y-2 pt-2 border-t border-zinc-100">
               <p className="text-sm font-semibold text-zinc-900">Contrast preference</p>
               <div className="grid grid-cols-2 gap-2.5">
                 {[

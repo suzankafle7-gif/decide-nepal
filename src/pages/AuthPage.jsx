@@ -4,7 +4,7 @@ import { ArrowLeft, Mail, Lock, User, KeyRound } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
 
-export default function AuthPage() {
+export default function AuthPage({ defaultMode = 'login' }) {
   const navigate = useNavigate();
   const {
     user,
@@ -17,7 +17,11 @@ export default function AuthPage() {
   } = useAuth();
 
   // Modes: 'login' | 'signup' | 'forgot' | 'verify-code' | 'new-password'
-  const [mode, setMode] = useState('login');
+  const [mode, setMode] = useState(defaultMode);
+
+  useEffect(() => {
+    setMode(defaultMode);
+  }, [defaultMode]);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -204,13 +208,16 @@ export default function AuthPage() {
           {(mode === 'login' || mode === 'signup') && (
             <>
               <div className="mb-6">
-                <h2 className="text-xl font-bold text-zinc-900">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#526FF0]">
+                  Discover · Vote · Discuss · Decide
+                </p>
+                <h2 className="text-xl font-extrabold text-[#101F3A] dark:text-white mt-1">
                   {mode === 'login' ? 'Welcome back to Decide Nepal' : 'Join Decide Nepal'}
                 </h2>
                 <p className="text-sm text-zinc-500 mt-1">
                   {mode === 'login'
-                    ? 'Sign in to create polls, vote, and join discussions.'
-                    : 'Create an account to start asking Nepal what it thinks.'}
+                    ? 'Every opinion matters. Sign in to vote, post, and discuss.'
+                    : 'Every opinion matters. Create your account in seconds.'}
                 </p>
               </div>
 

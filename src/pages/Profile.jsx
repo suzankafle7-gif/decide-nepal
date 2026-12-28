@@ -28,7 +28,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabaseClient';
 import { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import FollowersModal from '../components/FollowersModal';
-import { getPollStatus, normalizePollOptions } from '../lib/pollHelpers';
+import { getPollStatus, normalizePollOptions, validatePollImage, compressPollImage, MAX_COVER_IMAGE_BYTES } from '../lib/pollHelpers';
 
 export default function Profile() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
@@ -42,6 +42,8 @@ export default function Profile() {
   const [city, setCity] = useState('');
   const [bio, setBio] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [coverUrl, setCoverUrl] = useState('');
+  const [coverUploading, setCoverUploading] = useState(false);
 
   const [myPosts, setMyPosts] = useState([]);
   const [myPolls, setMyPolls] = useState([]);
@@ -65,6 +67,7 @@ export default function Profile() {
       setCity(profile.city || '');
       setBio(profile.bio || '');
       setAvatarUrl(profile.avatar_url || '');
+      setCoverUrl(profile.cover_url || '');
     } else if (user?.user_metadata?.full_name) {
       setFullName(user.user_metadata.full_name);
     }
@@ -255,6 +258,7 @@ export default function Profile() {
       city: city.trim() || null,
       bio: bio.trim() || null,
       avatar_url: avatarUrl || null,
+      cover_url: coverUrl || null,
       updated_at: new Date().toISOString(),
     });
 
@@ -267,6 +271,67 @@ export default function Profile() {
       setTimeout(() => setSaved(false), 2000);
     }
     setSaving(false);
+  };
+
+  const handleCoverUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !user?.id) return;
+    setError(null);
+
+    const validationError = validatePollImage(file, MAX_COVER_IMAGE_BYTES);
+    if (validationError) {
+      setError(validationError);
+      e.target.value = '';
+      return;
+    }
+
+    setCoverUploading(true);
+    try {
+      const { blob, mimeType, ext } = await compressPollImage(file, 1600);
+      const filePath = `${user.id}/cover-${Date.now()}.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from('profile-media')
+        .upload(filePath, blob, { contentType: mimeType, cacheControl: '3600', upsert: true });
+      if (uploadError) throw uploadError;
+
+      const { data: urlData } = supabase.storage
+        .from('profile-media')
+        .getPublicUrl(filePath);
+
+      const nextCover = `${urlData.publicUrl}?v=${Date.now()}`;
+      const { error: updateErr } = await supabase
+        .from('profiles')
+        .update({ cover_url: nextCover, updated_at: new Date().toISOString() })
+        .eq('id', user.id);
+      if (updateErr) throw updateErr;
+
+      setCoverUrl(nextCover);
+      await refreshProfile();
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (err) {
+      setError(err?.message || 'Could not upload cover image.');
+    } finally {
+      setCoverUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveCover = async () => {
+    if (!user?.id || !coverUrl) return;
+    setCoverUploading(true);
+    setError(null);
+    const { error: updateErr } = await supabase
+      .from('profiles')
+      .update({ cover_url: null, updated_at: new Date().toISOString() })
+      .eq('id', user.id);
+    if (updateErr) {
+      setError(updateErr.message || 'Could not remove cover image.');
+    } else {
+      setCoverUrl('');
+      await refreshProfile();
+    }
+    setCoverUploading(false);
   };
 
   const handleSignOut = async () => {
@@ -424,9 +489,21 @@ export default function Profile() {
         </div>
 
         <div className="px-4 py-5 space-y-5">
-          {/* Profile Header Card — clean avatar only; upload/replace/remove strictly inside Edit Profile */}
+          {/* Profile Header Card — clean avatar + cover photo; upload/replace/remove strictly inside Edit Profile */}
           <section className="dn-card overflow-hidden">
-            <div className="h-24 bg-gradient-to-r from-[#0b1f3a] via-[#173b69] to-[#e12d4b]" />
+            <div className="relative h-28 sm:h-32 dn-midnight-surface overflow-hidden">
+              {coverUrl && (
+                <img
+                  src={coverUrl}
+                  alt="Profile cover"
+                  className="h-full w-full object-cover"
+                />
+              )}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-[#E33B55]"
+              />
+            </div>
             <div className="px-5 sm:px-6 pb-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 -mt-10 mb-4">
                 <UserAvatar
@@ -495,6 +572,38 @@ export default function Profile() {
                       username={username}
                       onAvatarChange={(url) => setAvatarUrl(url)}
                     />
+                  </div>
+                  <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/70 p-4 space-y-2.5">
+                    <p className="text-xs font-semibold text-zinc-700">Cover Banner</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="dn-btn-secondary text-xs cursor-pointer">
+                        <ImageIcon className="h-4 w-4 text-[#526FF0]" />
+                        <span>
+                          {coverUploading
+                            ? 'Uploading...'
+                            : coverUrl
+                            ? 'Replace cover'
+                            : 'Upload cover'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          disabled={coverUploading}
+                          onChange={handleCoverUpload}
+                          className="sr-only"
+                        />
+                      </label>
+                      {coverUrl && (
+                        <button
+                          type="button"
+                          onClick={handleRemoveCover}
+                          disabled={coverUploading}
+                          className="dn-btn-secondary text-xs !text-rose-600"
+                        >
+                          Remove cover
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

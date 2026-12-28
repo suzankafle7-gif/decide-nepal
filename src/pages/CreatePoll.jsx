@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Plus,
@@ -38,14 +38,26 @@ function createEmptyOption(index) {
 
 export default function CreatePoll() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { user } = useAuth();
   const coverInputRef = useRef(null);
   const optionsRef = useRef([]);
 
+  const initialCategory = searchParams.get('category');
+  const initialCity = searchParams.get('city');
+
   const [question, setQuestion] = useState('');
   const [options, setOptions] = useState(() => [createEmptyOption(0), createEmptyOption(1)]);
-  const [category, setCategory] = useState(CATEGORIES[0] || 'Civic & Policy');
-  const [city, setCity] = useState(CITIES[0] || 'Kathmandu');
+  const [category, setCategory] = useState(
+    initialCategory && CATEGORIES.includes(initialCategory)
+      ? initialCategory
+      : CATEGORIES[0] || 'Civic & Policy'
+  );
+  const [city, setCity] = useState(
+    initialCity && CITIES.includes(initialCity)
+      ? initialCity
+      : CITIES[0] || 'Kathmandu'
+  );
   const [duration, setDuration] = useState(DURATION_OPTIONS[1]?.value ?? 72);
   const [pollKind, setPollKind] = useState('community'); // 'community' | 'research'
   const [voteVisibility, setVoteVisibility] = useState('anonymous'); // 'anonymous' | 'public_voters'

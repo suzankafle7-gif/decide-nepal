@@ -368,10 +368,10 @@ export default function PollCard({ poll, onDelete }) {
 
   const badgeToneClasses =
     pollStatus.tone === 'closed'
-      ? 'bg-zinc-100 text-zinc-500'
+      ? 'bg-zinc-100 text-zinc-500 dark:bg-slate-800 dark:text-slate-400'
       : pollStatus.tone === 'urgent'
-      ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
-      : 'bg-emerald-50 text-emerald-700';
+      ? 'bg-amber-50 text-amber-800 border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'
+      : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300';
 
   return (
     <article className="group/card relative dn-card dn-card-interactive p-4 sm:p-5">
@@ -381,7 +381,7 @@ export default function PollCard({ poll, onDelete }) {
           {poll.category && (
             <Link
               to={`/?category=${encodeURIComponent(poll.category)}`}
-              className="px-2 py-0.5 rounded-full bg-[#0f294a]/[0.07] text-[#0f294a] font-semibold hover:bg-[#0f294a]/15 transition-colors truncate dn-focus-ring"
+              className="px-2.5 py-0.5 rounded-full bg-[#101F3A]/[0.07] dark:bg-[#526FF0]/20 text-[#101F3A] dark:text-[#B5C4FF] font-semibold hover:bg-[#101F3A]/15 dark:hover:bg-[#526FF0]/30 transition-colors truncate dn-focus-ring"
             >
               {poll.category}
             </Link>
@@ -389,9 +389,9 @@ export default function PollCard({ poll, onDelete }) {
           {poll.city && (
             <Link
               to={`/?city=${encodeURIComponent(poll.city)}`}
-              className="inline-flex items-center gap-0.5 text-zinc-500 hover:text-zinc-900 hover:underline dn-focus-ring rounded"
+              className="inline-flex items-center gap-0.5 text-zinc-500 hover:text-[#101F3A] dark:hover:text-white hover:underline dn-focus-ring rounded"
             >
-              <MapPin className="h-3 w-3 text-[#b91c3c]/70" />
+              <MapPin className="h-3 w-3 text-[#E33B55]" />
               {poll.city}
             </Link>
           )}
@@ -482,8 +482,8 @@ export default function PollCard({ poll, onDelete }) {
         <span
           className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
             isResearch
-              ? 'bg-indigo-50 text-indigo-800 border border-indigo-200/80'
-              : 'bg-zinc-100 text-zinc-600'
+              ? 'bg-indigo-50 text-indigo-800 border border-indigo-200/80 dark:bg-[#526FF0]/15 dark:text-[#B5C4FF] dark:border-[#526FF0]/35'
+              : 'bg-zinc-100 text-zinc-600 dark:bg-slate-800/90 dark:text-slate-300'
           }`}
         >
           {isResearch ? (
@@ -497,8 +497,8 @@ export default function PollCard({ poll, onDelete }) {
         <span
           className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${
             isPublicVoters
-              ? 'bg-sky-50 text-sky-800 border border-sky-200/70'
-              : 'bg-zinc-100/90 text-zinc-600'
+              ? 'bg-sky-50 text-sky-800 border border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30'
+              : 'bg-zinc-100/90 text-zinc-600 dark:bg-slate-800/90 dark:text-slate-300'
           }`}
         >
           {isPublicVoters ? (
@@ -512,7 +512,7 @@ export default function PollCard({ poll, onDelete }) {
 
       {/* Editorial question headline */}
       <Link to={`/poll/${poll.id}`} className="block mb-3 group/title rounded-lg dn-focus-ring">
-        <h2 className="text-[17.5px] sm:text-[18.5px] font-extrabold text-[#0b1f3a] leading-snug tracking-tight group-hover/title:text-[#2563eb] transition-colors">
+        <h2 className="text-[17.5px] sm:text-[18.5px] font-extrabold text-[#101F3A] dark:text-slate-50 leading-snug tracking-tight group-hover/title:text-[#526FF0] dark:group-hover/title:text-[#8197FF] transition-colors">
           {poll.question}
         </h2>
       </Link>
@@ -547,7 +547,7 @@ export default function PollCard({ poll, onDelete }) {
       </div>
 
       {isResearch && poll.methodology_note && (
-        <p className="mb-2.5 rounded-xl bg-indigo-50/60 border border-indigo-100 px-3 py-2 text-[11.5px] text-indigo-950 leading-relaxed">
+        <p className="mb-2.5 rounded-xl bg-indigo-50/60 dark:bg-[#526FF0]/10 border border-indigo-100 dark:border-[#526FF0]/30 px-3 py-2 text-[11.5px] text-indigo-950 dark:text-slate-200 leading-relaxed">
           <span className="font-semibold">Methodology:</span> {poll.methodology_note}
         </p>
       )}
@@ -585,14 +585,14 @@ export default function PollCard({ poll, onDelete }) {
       )}
 
       {/* Action bar — 44x44px minimum touch targets */}
-      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-zinc-500">
+      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-zinc-500 dark:text-slate-400">
         <div className="flex flex-wrap items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={handleToggleLike}
             disabled={liking}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#e12d4b] transition-colors disabled:opacity-60 dn-focus-ring ${
-              liked ? 'text-[#e12d4b] font-semibold' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-[#E33B55] transition-colors disabled:opacity-60 dn-focus-ring ${
+              liked ? 'text-[#E33B55] font-semibold' : ''
             }`}
             aria-label="Like poll"
             aria-pressed={liked}
@@ -603,7 +603,7 @@ export default function PollCard({ poll, onDelete }) {
 
           <Link
             to={`/poll/${poll.id}`}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-zinc-100 dark:hover:bg-slate-800 hover:text-zinc-900 dark:hover:text-white transition-colors dn-focus-ring"
             aria-label="Comments"
           >
             <MessageCircle className="h-4 w-4 shrink-0" />
@@ -615,8 +615,8 @@ export default function PollCard({ poll, onDelete }) {
             onClick={handleShare}
             className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
               copied
-                ? 'text-emerald-700 bg-emerald-50 font-semibold'
-                : 'hover:bg-zinc-100 hover:text-zinc-900'
+                ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 font-semibold'
+                : 'hover:bg-zinc-100 dark:hover:bg-slate-800 hover:text-zinc-900 dark:hover:text-white'
             }`}
             aria-label="Copy link and share poll"
             title="Copy link"
@@ -625,7 +625,7 @@ export default function PollCard({ poll, onDelete }) {
             <span className="tabular-nums">{copied ? 'Copied' : shareCount}</span>
           </button>
 
-          <span className="text-[12px] text-zinc-400 tabular-nums pl-1">
+          <span className="text-[12px] text-zinc-400 dark:text-slate-400 tabular-nums pl-1">
             {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
           </span>
         </div>
@@ -635,8 +635,8 @@ export default function PollCard({ poll, onDelete }) {
             type="button"
             onClick={handleReport}
             disabled={reported || reporting}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-2 rounded-full text-[12px] hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring ${
-              reported ? 'text-red-600 cursor-default' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-2 rounded-full text-[12px] hover:bg-red-50 dark:hover:bg-rose-500/15 hover:text-red-600 dark:hover:text-rose-400 transition-colors dn-focus-ring ${
+              reported ? 'text-red-600 dark:text-rose-400 cursor-default' : ''
             }`}
             aria-label={reported ? 'Reported' : 'Report poll'}
             title={reported ? 'You reported this poll' : 'Report poll'}
@@ -649,8 +649,8 @@ export default function PollCard({ poll, onDelete }) {
             type="button"
             onClick={handleToggleSave}
             disabled={saving}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-blue-50 hover:text-[#2563eb] transition-colors disabled:opacity-60 dn-focus-ring ${
-              saved ? 'text-[#2563eb]' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-blue-50 dark:hover:bg-[#526FF0]/15 hover:text-[#526FF0] dark:hover:text-[#8197FF] transition-colors disabled:opacity-60 dn-focus-ring ${
+              saved ? 'text-[#526FF0] dark:text-[#8197FF]' : ''
             }`}
             aria-label="Save poll"
             aria-pressed={saved}
@@ -662,7 +662,7 @@ export default function PollCard({ poll, onDelete }) {
             <button
               type="button"
               onClick={handleDelete}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-red-50 dark:hover:bg-rose-500/15 hover:text-red-600 dark:hover:text-rose-400 transition-colors dn-focus-ring"
               aria-label="Delete poll"
             >
               <Trash2 className="h-4 w-4 shrink-0" />

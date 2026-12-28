@@ -262,7 +262,7 @@ export default function PostCard({
           {post.topic && (
             <Link
               to={`/?category=${encodeURIComponent(post.topic)}`}
-              className="px-2 py-0.5 rounded-full bg-[#0f294a]/[0.07] text-[#0f294a] font-semibold hover:bg-[#0f294a]/15 transition-colors truncate dn-focus-ring"
+              className="px-2.5 py-0.5 rounded-full bg-[#101F3A]/[0.07] dark:bg-[#526FF0]/20 text-[#101F3A] dark:text-[#B5C4FF] font-semibold hover:bg-[#101F3A]/15 dark:hover:bg-[#526FF0]/30 transition-colors truncate dn-focus-ring"
             >
               {post.topic}
             </Link>
@@ -270,9 +270,9 @@ export default function PostCard({
           {post.city && (
             <Link
               to={`/?city=${encodeURIComponent(post.city)}`}
-              className="inline-flex items-center gap-0.5 text-zinc-500 hover:text-zinc-900 hover:underline dn-focus-ring rounded"
+              className="inline-flex items-center gap-0.5 text-zinc-500 hover:text-[#101F3A] dark:hover:text-white hover:underline dn-focus-ring rounded"
             >
-              <MapPin className="h-3 w-3 text-[#b91c3c]/70" />
+              <MapPin className="h-3 w-3 text-[#E33B55]" />
               {post.city}
             </Link>
           )}
@@ -398,14 +398,14 @@ export default function PostCard({
       )}
 
       {/* Action bar (minimum 44x44px touch targets) */}
-      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-slate-500 dark:text-slate-400">
         <div className="flex items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={handleToggleLike}
             disabled={liking}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#e12d4b] transition-colors disabled:opacity-60 dn-focus-ring ${
-              liked ? 'text-[#e12d4b] font-semibold' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-[#E33B55] transition-colors disabled:opacity-60 dn-focus-ring ${
+              liked ? 'text-[#E33B55] font-semibold' : ''
             }`}
             aria-label="Like post"
             aria-pressed={liked}
@@ -417,8 +417,8 @@ export default function PostCard({
           <button
             type="button"
             onClick={() => setShowComments((v) => !v)}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-blue-50 hover:text-[#2563eb] transition-colors dn-focus-ring ${
-              showComments ? 'text-[#2563eb] bg-[#2563eb]/[0.08] font-semibold' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-blue-50 dark:hover:bg-[#526FF0]/15 hover:text-[#526FF0] dark:hover:text-[#8197FF] transition-colors dn-focus-ring ${
+              showComments ? 'text-[#526FF0] dark:text-[#8197FF] bg-[#526FF0]/10 font-semibold' : ''
             }`}
             aria-label="Toggle comments"
             aria-expanded={showComments}
@@ -432,8 +432,8 @@ export default function PostCard({
             onClick={handleCopyLink}
             className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
               copied
-                ? 'text-emerald-700 bg-emerald-50 font-semibold'
-                : 'hover:bg-zinc-100 hover:text-zinc-900'
+                ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 font-semibold'
+                : 'hover:bg-zinc-100 dark:hover:bg-slate-800 hover:text-zinc-900 dark:hover:text-white'
             }`}
             aria-label="Copy link"
           >
@@ -447,8 +447,8 @@ export default function PostCard({
             type="button"
             onClick={handleToggleSave}
             disabled={saving}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-blue-50 hover:text-[#2563eb] transition-colors disabled:opacity-60 dn-focus-ring ${
-              saved ? 'text-[#2563eb]' : ''
+            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-blue-50 dark:hover:bg-[#526FF0]/15 hover:text-[#526FF0] dark:hover:text-[#8197FF] transition-colors disabled:opacity-60 dn-focus-ring ${
+              saved ? 'text-[#526FF0] dark:text-[#8197FF]' : ''
             }`}
             aria-label="Save post"
             aria-pressed={saved}
@@ -460,7 +460,7 @@ export default function PostCard({
             <button
               type="button"
               onClick={handleDelete}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-red-50 hover:text-red-600 transition-colors dn-focus-ring"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-red-50 dark:hover:bg-rose-500/15 hover:text-red-600 dark:hover:text-rose-400 transition-colors dn-focus-ring"
               aria-label="Delete post"
             >
               <Trash2 className="h-4 w-4 shrink-0" />

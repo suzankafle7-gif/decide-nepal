@@ -177,9 +177,7 @@ export default function Home({ mode = 'feed' }) {
       try {
         const [pollsResult, postsResult] = await Promise.all([
           fetchPollsPage(0, sortBy),
-          isExplore
-            ? Promise.resolve({ data: [], hasMore: false, error: null })
-            : fetchPostsPage(0),
+          fetchPostsPage(0),
         ]);
 
         if (cancelled) return;
@@ -331,28 +329,33 @@ export default function Home({ mode = 'feed' }) {
       }));
 
     const seenPostIds = new Set();
-    const filteredPosts = isExplore
-      ? []
-      : posts
-          .filter((post) => {
-            if (!post?.id || seenPostIds.has(post.id)) return false;
-            seenPostIds.add(post.id);
-            if (!matchUser(post.user_id)) return false;
-            if (selectedCategory !== 'All' && post.topic !== selectedCategory) return false;
-            if (selectedCity !== 'All' && post.city !== selectedCity) return false;
-            if (q) {
-              const hay = `${post.content || ''} ${post.topic || ''} ${post.city || ''}`.toLowerCase();
-              if (!hay.includes(q)) return false;
-            }
-            return true;
-          })
-          .map((item, idx) => ({
-            kind: 'post',
-            id: `post-${item.id}`,
-            createdAt: item.created_at ? new Date(item.created_at).getTime() : 0,
-            rank: idx,
-            item,
-          }));
+    const filteredPosts =
+      isExplore && sortBy !== 'discussions'
+        ? []
+        : posts
+            .filter((post) => {
+              if (!post?.id || seenPostIds.has(post.id)) return false;
+              seenPostIds.add(post.id);
+              if (!matchUser(post.user_id)) return false;
+              if (selectedCategory !== 'All' && post.topic !== selectedCategory) return false;
+              if (selectedCity !== 'All' && post.city !== selectedCity) return false;
+              if (q) {
+                const hay = `${post.content || ''} ${post.topic || ''} ${post.city || ''}`.toLowerCase();
+                if (!hay.includes(q)) return false;
+              }
+              return true;
+            })
+            .map((item, idx) => ({
+              kind: 'post',
+              id: `post-${item.id}`,
+              createdAt: item.created_at ? new Date(item.created_at).getTime() : 0,
+              rank: idx,
+              item,
+            }));
+
+    if (isExplore && sortBy === 'discussions') {
+      return filteredPosts.sort((a, b) => b.createdAt - a.createdAt);
+    }
 
     if (sortBy === 'latest' || feedScope === 'following') {
       return [...filteredPosts, ...filteredPolls].sort((a, b) => b.createdAt - a.createdAt);
@@ -398,13 +401,13 @@ export default function Home({ mode = 'feed' }) {
         <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="text-[20px] font-extrabold tracking-tight text-[#0b1f3a] leading-tight truncate">
-                {isExplore ? 'Explore Polls' : 'Decide Nepal'}
+              <h1 className="text-[20px] font-extrabold tracking-tight text-[#101F3A] dark:text-white leading-tight truncate">
+                {isExplore ? 'Explore' : 'Decide Nepal'}
               </h1>
               <p className="text-xs text-slate-500 mt-0.5 truncate">
                 {isExplore
-                  ? 'Discover top topics and local voices across Nepal'
-                  : 'Civic posts & community polls across Nepal'}
+                  ? 'Trending polls, popular discussions, topics & local hubs'
+                  : 'Discover. Vote. Discuss. Decide. — Every opinion matters.'}
               </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -458,12 +461,20 @@ export default function Home({ mode = 'feed' }) {
               </div>
             )}
 
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200/70 max-w-full overflow-x-auto">
-              {[
-                { id: 'trending', label: 'Trending' },
-                { id: 'latest', label: 'Latest' },
-                { id: 'top', label: 'Most voted' },
-              ].map((tab) => {
+            <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#0D172B] p-1 rounded-full border border-slate-200/70 dark:border-slate-700/70 max-w-full overflow-x-auto">
+              {(isExplore
+                ? [
+                    { id: 'trending', label: 'Trending' },
+                    { id: 'latest', label: 'Latest' },
+                    { id: 'top', label: 'Most voted' },
+                    { id: 'discussions', label: 'Discussions' },
+                  ]
+                : [
+                    { id: 'trending', label: 'Trending' },
+                    { id: 'latest', label: 'Latest' },
+                    { id: 'top', label: 'Most voted' },
+                  ]
+              ).map((tab) => {
                 const active = sortBy === tab.id;
                 return (
                   <button
@@ -472,8 +483,8 @@ export default function Home({ mode = 'feed' }) {
                     onClick={() => setSortBy(tab.id)}
                     className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all dn-focus-ring ${
                       active
-                        ? 'bg-white text-[#2563eb] shadow-sm ring-1 ring-[#2563eb]/20'
-                        : 'text-slate-600 hover:text-[#0b1f3a]'
+                        ? 'bg-white dark:bg-[#1B2B4B] text-[#526FF0] dark:text-white shadow-sm ring-1 ring-[#526FF0]/25'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-white'
                     }`}
                   >
                     {tab.label}
