@@ -102,6 +102,13 @@ export function AuthProvider({ children }) {
       options: { redirectTo },
     });
 
+  const signInWithGoogleIdToken = (token, nonce) =>
+    supabase.auth.signInWithIdToken({
+      provider: 'google',
+      token,
+      nonce,
+    });
+
   const resetPasswordForEmail = (email) =>
     supabase.auth.resetPasswordForEmail(email);
 
@@ -128,6 +135,7 @@ export function AuthProvider({ children }) {
         signUp,
         signIn,
         signInWithGoogle,
+        signInWithGoogleIdToken,
         resetPasswordForEmail,
         verifyRecoveryOtp,
         updatePassword,

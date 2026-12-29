@@ -1,8 +1,14 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Mail, Lock, User, KeyRound } from 'lucide-react';
+import { ArrowLeft, Mail, Lock, User, KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react';
 import Layout from '../components/Layout';
 import { useAuth } from '../context/AuthContext';
+import {
+  generateGoogleNonce,
+  loadGoogleIdentityScript,
+} from '../lib/googleIdentity';
+
+const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
 
 export default function AuthPage({ defaultMode = 'login' }) {
   const navigate = useNavigate();
@@ -11,6 +17,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
     signIn,
     signUp,
     signInWithGoogle,
+    signInWithGoogleIdToken,
     resetPasswordForEmail,
     verifyRecoveryOtp,
     updatePassword,
@@ -31,6 +38,12 @@ export default function AuthPage({ defaultMode = 'login' }) {
   const [infoMsg, setInfoMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [gisReady, setGisReady] = useState(false);
+  const [gisFallback, setGisFallback] = useState(!GOOGLE_CLIENT_ID);
+  const [gisAttempt, setGisAttempt] = useState(0);
+
+  const googleBtnContainerRef = useRef(null);
+  const rawNonceRef = useRef('');
 
   useEffect(() => {
     if (user && (mode === 'login' || mode === 'signup')) {
@@ -38,13 +51,114 @@ export default function AuthPage({ defaultMode = 'login' }) {
     }
   }, [user, mode, navigate]);
 
+  const handleGoogleCredential = useCallback(
+    async (response) => {
+      const credential = response?.credential;
+      const rawNonce = rawNonceRef.current;
+
+      if (!credential) {
+        setErrorMsg('Google did not return a valid sign-in credential. Please try again.');
+        setGisAttempt((n) => n + 1);
+        return;
+      }
+
+      setErrorMsg('');
+      setInfoMsg('');
+      setGoogleLoading(true);
+      try {
+        const { error } = await signInWithGoogleIdToken(credential, rawNonce);
+        if (error) {
+          throw error;
+        }
+        navigate('/', { replace: true });
+      } catch (err) {
+        setErrorMsg(
+          err?.message || 'Could not complete Google sign-in. Please try again.'
+        );
+        setGoogleLoading(false);
+        // Generate a fresh nonce before the next attempt
+        setGisAttempt((n) => n + 1);
+      }
+    },
+    [signInWithGoogleIdToken, navigate]
+  );
+
+  // Initialize Google Identity Services button when VITE_GOOGLE_CLIENT_ID is configured
+  useEffect(() => {
+    if (!GOOGLE_CLIENT_ID || (mode !== 'login' && mode !== 'signup')) {
+      return;
+    }
+
+    let cancelled = false;
+    setGisReady(false);
+    setGisFallback(false);
+
+    const setupGis = async () => {
+      try {
+        const [{ rawNonce, hashedNonce }, googleAccountsId] = await Promise.all([
+          generateGoogleNonce(),
+          loadGoogleIdentityScript(),
+        ]);
+
+        if (cancelled || !googleBtnContainerRef.current) return;
+
+        rawNonceRef.current = rawNonce;
+
+        googleAccountsId.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredential,
+          nonce: hashedNonce,
+          auto_select: false,
+          cancel_on_tap_outside: true,
+          context: mode === 'signup' ? 'signup' : 'signin',
+          itp_support: true,
+        });
+
+        const container = googleBtnContainerRef.current;
+        container.innerHTML = '';
+
+        const containerWidth = Math.max(
+          240,
+          Math.min(360, Math.floor(container.clientWidth || 320))
+        );
+
+        googleAccountsId.renderButton(container, {
+          type: 'standard',
+          theme: 'filled_black',
+          size: 'large',
+          shape: 'pill',
+          text: mode === 'signup' ? 'signup_with' : 'continue_with',
+          logo_alignment: 'center',
+          width: containerWidth,
+        });
+
+        if (!cancelled) {
+          setGisReady(true);
+        }
+      } catch {
+        if (!cancelled) {
+          // Gracefully fall back to existing Supabase OAuth button if GIS fails to initialize
+          setGisFallback(true);
+          setGisReady(false);
+        }
+      }
+    };
+
+    setupGis();
+
+    return () => {
+      cancelled = true;
+      window.google?.accounts?.id?.cancel?.();
+    };
+  }, [mode, gisAttempt, handleGoogleCredential]);
+
   const switchMode = (nextMode) => {
     setMode(nextMode);
     setErrorMsg('');
     setInfoMsg('');
   };
 
-  const handleGoogleSignIn = async () => {
+  const handleGoogleOAuthFallback = async () => {
     setErrorMsg('');
     setInfoMsg('');
     setGoogleLoading(true);
@@ -221,33 +335,77 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 </p>
               </div>
 
-              {/* Continue with Google */}
-              <button
-                type="button"
-                onClick={handleGoogleSignIn}
-                disabled={googleLoading || submitting}
-                className="w-full flex items-center justify-center gap-2.5 bg-white hover:bg-zinc-50 text-zinc-800 text-sm font-semibold py-2.5 px-4 rounded-full border border-zinc-300 disabled:opacity-50 transition-colors"
-              >
-                <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    fill="#4285F4"
-                    d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-                  />
-                </svg>
-                {googleLoading ? 'Redirecting to Google...' : 'Continue with Google'}
-              </button>
+              {errorMsg && (
+                <div role="alert" className="mb-4 dn-alert-error">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+              {infoMsg && (
+                <div role="status" aria-live="polite" className="mb-4 dn-alert-success w-full">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  <span>{infoMsg}</span>
+                </div>
+              )}
+
+              {/* Continue with Google (GIS + signInWithIdToken when VITE_GOOGLE_CLIENT_ID is set; graceful OAuth fallback otherwise) */}
+              {!gisFallback && GOOGLE_CLIENT_ID ? (
+                <div className="rounded-2xl bg-[#101F3A] border border-slate-700/80 p-3 shadow-sm">
+                  <div className="relative flex items-center justify-center min-h-[44px]">
+                    <div
+                      ref={googleBtnContainerRef}
+                      className={`w-full flex items-center justify-center transition-opacity ${
+                        googleLoading ? 'opacity-50 pointer-events-none' : ''
+                      }`}
+                      aria-busy={googleLoading || !gisReady}
+                    />
+                    {!gisReady && !googleLoading && (
+                      <div
+                        className="absolute inset-0 flex items-center justify-center"
+                        aria-label="Loading Google sign-in"
+                      >
+                        <div className="h-10 w-full max-w-[320px] rounded-full bg-white/10 animate-pulse" />
+                      </div>
+                    )}
+                  </div>
+                  {googleLoading && (
+                    <p
+                      role="status"
+                      aria-live="polite"
+                      className="mt-2 text-center text-xs font-medium text-slate-300"
+                    >
+                      Completing Google sign-in...
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleGoogleOAuthFallback}
+                  disabled={googleLoading || submitting}
+                  className="min-h-[44px] w-full flex items-center justify-center gap-2.5 bg-white hover:bg-zinc-50 dark:bg-[#192845] dark:hover:bg-[#223459] text-zinc-800 dark:text-slate-100 text-sm font-semibold py-2.5 px-4 rounded-full border border-zinc-300 dark:border-slate-700 disabled:opacity-50 transition-colors dn-tactile-btn dn-focus-ring"
+                >
+                  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                    />
+                  </svg>
+                  {googleLoading ? 'Redirecting to Google...' : 'Continue with Google'}
+                </button>
+              )}
 
               <div className="my-5 flex items-center gap-3">
                 <div className="flex-1 h-px bg-zinc-200" />
@@ -331,13 +489,10 @@ export default function AuthPage({ defaultMode = 'login' }) {
                   </div>
                 </div>
 
-                {errorMsg && <p className="text-xs text-red-600">{errorMsg}</p>}
-                {infoMsg && <p className="text-xs text-emerald-600">{infoMsg}</p>}
-
                 <button
                   type="submit"
                   disabled={submitting || googleLoading}
-                  className="w-full bg-[#0f294a] hover:bg-[#0a1d36] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
+                  className="min-h-[44px] w-full bg-[#101F3A] hover:bg-[#1B3159] dark:bg-[#526FF0] dark:hover:bg-[#3F5DE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors dn-tactile-btn dn-focus-ring"
                 >
                   {submitting
                     ? 'Please wait...'
@@ -392,8 +547,18 @@ export default function AuthPage({ defaultMode = 'login' }) {
                   </div>
                 </div>
 
-                {errorMsg && <p className="text-xs text-red-600">{errorMsg}</p>}
-                {infoMsg && <p className="text-xs text-emerald-600">{infoMsg}</p>}
+                {errorMsg && (
+                  <div role="alert" className="dn-alert-error">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+                {infoMsg && (
+                  <div role="status" aria-live="polite" className="dn-alert-success w-full">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>{infoMsg}</span>
+                  </div>
+                )}
 
                 <button
                   type="submit"
@@ -452,8 +617,18 @@ export default function AuthPage({ defaultMode = 'login' }) {
                   </div>
                 </div>
 
-                {errorMsg && <p className="text-xs text-red-600">{errorMsg}</p>}
-                {infoMsg && <p className="text-xs text-emerald-600">{infoMsg}</p>}
+                {errorMsg && (
+                  <div role="alert" className="dn-alert-error">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+                {infoMsg && (
+                  <div role="status" aria-live="polite" className="dn-alert-success w-full">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>{infoMsg}</span>
+                  </div>
+                )}
 
                 <button
                   type="submit"
@@ -531,8 +706,18 @@ export default function AuthPage({ defaultMode = 'login' }) {
                   </div>
                 </div>
 
-                {errorMsg && <p className="text-xs text-red-600">{errorMsg}</p>}
-                {infoMsg && <p className="text-xs text-emerald-600">{infoMsg}</p>}
+                {errorMsg && (
+                  <div role="alert" className="dn-alert-error">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                    <span>{errorMsg}</span>
+                  </div>
+                )}
+                {infoMsg && (
+                  <div role="status" aria-live="polite" className="dn-alert-success w-full">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    <span>{infoMsg}</span>
+                  </div>
+                )}
 
                 <button
                   type="submit"
