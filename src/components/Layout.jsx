@@ -457,8 +457,16 @@ export default function Layout({ children }) {
                 About
               </Link>
               <span>·</span>
-              <Link to="/settings" className="hover:text-white hover:underline dn-focus-ring rounded">
-                Settings
+              <Link to="/privacy" className="hover:text-white hover:underline dn-focus-ring rounded">
+                Privacy
+              </Link>
+              <span>·</span>
+              <Link to="/terms" className="hover:text-white hover:underline dn-focus-ring rounded">
+                Terms
+              </Link>
+              <span>·</span>
+              <Link to="/guidelines" className="hover:text-white hover:underline dn-focus-ring rounded">
+                Guidelines
               </Link>
               <span>·</span>
               <span>© {new Date().getFullYear()} Decide Nepal</span>

@@ -909,6 +909,37 @@ export default function Settings() {
               </button>
             </div>
           </section>
+
+          {/* Legal & Trust footer */}
+          <footer className="dn-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <nav aria-label="Legal and trust links" className="flex flex-wrap items-center gap-1">
+              <Link
+                to="/privacy"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+              >
+                Privacy Policy
+              </Link>
+              <Link
+                to="/terms"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+              >
+                Terms of Use
+              </Link>
+              <Link
+                to="/guidelines"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+              >
+                Community Guidelines
+              </Link>
+              <Link
+                to="/about"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+              >
+                About
+              </Link>
+            </nav>
+            <span className="px-2">Decide Nepal © {new Date().getFullYear()}</span>
+          </footer>
         </div>
       </div>
     </Layout>

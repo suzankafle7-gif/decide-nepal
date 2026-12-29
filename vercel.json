@@ -16,7 +16,7 @@
       "destination": "/api/poll-og?id=:id"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/|robots\\.txt|favicon\\.svg|og-default\\.png).*)",
       "destination": "/index.html"
     }
   ]

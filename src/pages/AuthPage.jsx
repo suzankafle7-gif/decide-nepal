@@ -729,6 +729,38 @@ export default function AuthPage({ defaultMode = 'login' }) {
               </form>
             </>
           )}
+
+          {/* Legal & Trust Footer Links */}
+          <footer className="mt-8 pt-4 border-t border-slate-200/80 dark:border-slate-800 text-center">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+              By continuing, you agree to our policies:
+            </p>
+            <nav
+              aria-label="Legal and trust links"
+              className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-xs"
+            >
+              <Link
+                to="/privacy"
+                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#101F3A] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
+              >
+                Privacy
+              </Link>
+              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <Link
+                to="/terms"
+                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#101F3A] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
+              >
+                Terms
+              </Link>
+              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <Link
+                to="/guidelines"
+                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#101F3A] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
+              >
+                Guidelines
+              </Link>
+            </nav>
+          </footer>
         </div>
       </div>
     </Layout>

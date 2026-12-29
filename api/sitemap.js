@@ -26,6 +26,9 @@ export default async function handler(req, res) {
   const entries = [
     buildUrlEntry(`${BASE_URL}/`, today, 'hourly', '1.0'),
     buildUrlEntry(`${BASE_URL}/about`, today, 'monthly', '0.5'),
+    buildUrlEntry(`${BASE_URL}/privacy`, today, 'monthly', '0.4'),
+    buildUrlEntry(`${BASE_URL}/terms`, today, 'monthly', '0.4'),
+    buildUrlEntry(`${BASE_URL}/guidelines`, today, 'monthly', '0.5'),
   ];
 
   if (supabaseUrl && supabaseAnonKey) {

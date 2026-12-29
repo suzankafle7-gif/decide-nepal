@@ -16,6 +16,9 @@ import PublicProfile from './pages/PublicProfile';
 import Settings from './pages/Settings';
 import Notifications from './pages/Notifications';
 import About from './pages/About';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
+import Guidelines from './pages/Guidelines';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -36,6 +39,9 @@ export default function App() {
           <Route path="/post/:id" element={<PostDetail />} />
           <Route path="/profile/:userId" element={<PublicProfile />} />
           <Route path="/about" element={<About />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/guidelines" element={<Guidelines />} />
 
           {/* Protected routes requiring sign-in */}
           <Route path="/create" element={<ProtectedRoute><CreatePoll /></ProtectedRoute>} />
