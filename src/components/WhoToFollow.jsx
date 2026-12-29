@@ -88,14 +88,14 @@ export default function WhoToFollow() {
   }, [user?.id, loadSuggestions]);
 
   return (
-    <section className="pb-5 border-b border-slate-200/80">
+    <section className="dn-rail-card">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Who to follow
         </h2>
         <Link
           to="/discover"
-          className="text-xs font-semibold text-[#2563eb] hover:underline dn-focus-ring rounded"
+          className="text-xs font-semibold text-[#526FF0] hover:underline dn-focus-ring rounded"
         >
           See all
         </Link>

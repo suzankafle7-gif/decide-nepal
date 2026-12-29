@@ -35,10 +35,10 @@
   --dn-radius-pill: 9999px;
 
   /* Restrained Architectural Elevation */
-  --dn-shadow-xs: 0 1px 2px rgba(16, 31, 58, 0.04);
-  --dn-shadow-sm: 0 2px 8px -2px rgba(16, 31, 58, 0.07), 0 1px 2px rgba(16, 31, 58, 0.04);
-  --dn-shadow-md: 0 10px 26px -8px rgba(16, 31, 58, 0.12), 0 2px 6px -2px rgba(16, 31, 58, 0.05);
-  --dn-shadow-float: 0 12px 28px -6px rgba(227, 59, 85, 0.36), 0 4px 10px -2px rgba(16, 31, 58, 0.16);
+  --dn-shadow-xs: 0 1px 2px rgba(16, 31, 58, 0.045), 0 1px 1px rgba(16, 31, 58, 0.025);
+  --dn-shadow-sm: 0 3px 10px -3px rgba(16, 31, 58, 0.08), 0 1px 2px rgba(16, 31, 58, 0.045);
+  --dn-shadow-md: 0 12px 28px -10px rgba(16, 31, 58, 0.14), 0 2px 6px -2px rgba(16, 31, 58, 0.06);
+  --dn-shadow-float: 0 12px 28px -6px rgba(227, 59, 85, 0.36), 0 4px 10px -2px rgba(16, 31, 58, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   --dn-shadow-modal: 0 24px 48px -12px rgba(16, 31, 58, 0.28), 0 6px 16px -4px rgba(16, 31, 58, 0.12);
 
   /* Purposeful Lightweight Motion (150-220ms) */
@@ -50,7 +50,7 @@
 
   /* Typography */
   --dn-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --dn-font-display: 'Manrope', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --dn-font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Premium Dark Mode Palette */
@@ -238,15 +238,31 @@
   }
 
   .dn-midnight-surface {
-    background-color: #101F3A;
+    background: linear-gradient(155deg, #162B4E 0%, #101F3A 58%, #0C182E 100%);
     color: #FFFFFF;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 8px 20px -10px rgba(8, 17, 34, 0.45);
   }
 
   .dn-card {
     background-color: var(--dn-surface);
     border: 1px solid var(--dn-border);
     border-radius: var(--dn-radius-lg);
+    box-shadow: var(--dn-shadow-sm);
+  }
+
+  .dn-rail-card {
+    background-color: #F8FAFC;
+    border: 1px solid var(--dn-border);
+    border-radius: 1rem;
+    padding: 0.95rem 1rem;
     box-shadow: var(--dn-shadow-xs);
+  }
+
+  :root.dark .dn-rail-card {
+    background-color: rgba(18, 29, 51, 0.82);
+    border-color: rgba(148, 169, 209, 0.14);
   }
 
   .dn-card-interactive {
@@ -295,7 +311,20 @@
   }
 
   .dn-btn-coral {
-    @apply min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full bg-[#E33B55] hover:bg-[#C92B45] text-white text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed dn-tactile-btn dn-focus-ring;
+    @apply min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed dn-tactile-btn dn-focus-ring;
+    background: linear-gradient(180deg, #EC4863 0%, #E33B55 58%, #D12C46 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 6px 16px -6px rgba(227, 59, 85, 0.46),
+      0 1px 2px rgba(16, 31, 58, 0.12);
+  }
+
+  .dn-btn-coral:not(:disabled):hover {
+    background: linear-gradient(180deg, #E33B55 0%, #D32E49 60%, #BD233C 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 10px 20px -6px rgba(227, 59, 85, 0.52),
+      0 2px 4px rgba(16, 31, 58, 0.16);
   }
 
   .dn-btn-secondary {
@@ -359,7 +388,7 @@
   }
 
   .dn-fab {
-    background-color: var(--dn-coral);
+    background: linear-gradient(180deg, #EC4863 0%, #E33B55 58%, #D12C46 100%);
     box-shadow: var(--dn-shadow-float);
     bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
     right: 1rem;
@@ -378,7 +407,7 @@
 
   .dn-fab:hover {
     transform: translateY(-2px);
-    background-color: var(--dn-coral-hover);
+    background: linear-gradient(180deg, #E33B55 0%, #D32E49 60%, #BD233C 100%);
   }
 
   .dn-fab:active {

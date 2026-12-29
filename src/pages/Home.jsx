@@ -396,18 +396,18 @@ export default function Home({ mode = 'feed' }) {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-transparent">
         {/* Frosted editorial sticky header */}
-        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3.5">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/80 dark:border-slate-800 px-4 py-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="text-[20px] font-extrabold tracking-tight text-[#101F3A] dark:text-white leading-tight truncate">
+              <h1 className="font-display text-[20px] font-extrabold tracking-tight text-[#101F3A] dark:text-white leading-tight truncate">
                 {isExplore ? 'Explore' : 'Decide Nepal'}
               </h1>
-              <p className="text-xs text-slate-500 mt-0.5 truncate">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                 {isExplore
                   ? 'Trending polls, popular discussions, topics & local hubs'
-                  : 'Discover. Vote. Discuss. Decide. — Every opinion matters.'}
+                  : 'Discover · Vote · Discuss · Decide'}
               </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
@@ -415,7 +415,7 @@ export default function Home({ mode = 'feed' }) {
                 to="/discover"
                 className="lg:hidden dn-btn-secondary !px-3 !rounded-full text-xs"
               >
-                <Users className="h-4 w-4 text-[#2563eb]" />
+                <Users className="h-4 w-4 text-[#526FF0]" />
                 <span>People</span>
               </Link>
               <Link

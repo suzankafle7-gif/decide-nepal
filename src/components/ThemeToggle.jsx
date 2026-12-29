@@ -9,7 +9,11 @@ import {
 
 const CYCLE_ORDER = ['light', 'dark', 'system'];
 
-export default function ThemeToggle({ variant = 'segmented', onThemeChange }) {
+export default function ThemeToggle({
+  variant = 'segmented',
+  tone = 'header',
+  onThemeChange,
+}) {
   const [theme, setTheme] = useState(() => readStoredUiPrefs().theme);
 
   useEffect(() => {
@@ -40,13 +44,18 @@ export default function ThemeToggle({ variant = 'segmented', onThemeChange }) {
         ? 'Theme: Dark. Switch to System'
         : 'Theme: Light. Switch to Dark';
 
+    const toneClasses =
+      tone === 'surface'
+        ? 'rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-[#F2F4F8] dark:bg-[#192845] text-[#101F3A] dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-[#223459]'
+        : 'rounded-full text-slate-200 hover:text-white hover:bg-white/10';
+
     return (
       <button
         type="button"
         onClick={() => selectTheme(nextTheme)}
         aria-label={label}
         title={label}
-        className="h-11 w-11 inline-flex items-center justify-center rounded-full text-slate-200 hover:text-white hover:bg-white/10 transition-colors dn-focus-ring"
+        className={`h-11 w-11 shrink-0 inline-flex items-center justify-center transition-colors dn-focus-ring ${toneClasses}`}
       >
         {theme === 'system' ? (
           <Monitor className="h-4 w-4" />

@@ -333,44 +333,53 @@ export default function AuthPage({ defaultMode = 'login' }) {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white">
-        <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-zinc-200 px-4 py-3 flex items-center gap-3">
+      <div className="min-h-screen bg-[#F2F4F8] dark:bg-[#0A1120] overflow-x-clip">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/90 dark:border-slate-800 px-4 py-2.5 flex items-center gap-2">
           {mode === 'login' || mode === 'signup' ? (
             <Link
               to="/"
-              className="p-1.5 -ml-1.5 rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+              className="min-h-[44px] min-w-[44px] -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#101F3A] dark:hover:text-white transition-colors dn-focus-ring"
               aria-label="Back to home"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-5 w-5" />
             </Link>
           ) : (
             <button
               type="button"
               onClick={() => switchMode(mode === 'verify-code' ? 'forgot' : 'login')}
-              className="p-1.5 -ml-1.5 rounded-full text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+              className="min-h-[44px] min-w-[44px] -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#101F3A] dark:hover:text-white transition-colors dn-focus-ring"
               aria-label="Go back"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <h1 className="text-[17px] font-bold text-zinc-900">{pageTitle}</h1>
+          <h1 className="font-display text-[17px] font-extrabold text-[#101F3A] dark:text-white">
+            {pageTitle}
+          </h1>
         </div>
 
-        <div className="max-w-sm mx-auto px-4 py-8">
+        <div className="max-w-md mx-auto px-4 py-7 sm:py-10">
+          <div className="dn-card overflow-hidden shadow-md">
+            {/* Subtle Midnight Navy -> Electric Blue -> Coral accent strip */}
+            <div
+              aria-hidden="true"
+              className="h-1 w-full bg-gradient-to-r from-[#101F3A] via-[#526FF0] to-[#E33B55]"
+            />
+            <div className="p-5 sm:p-7">
           {/* Login / Signup */}
           {(mode === 'login' || mode === 'signup') && (
             <>
               <div className="mb-6">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#526FF0]">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#526FF0] dark:text-[#8EA2FF]">
                   Discover · Vote · Discuss · Decide
                 </p>
-                <h2 className="text-xl font-extrabold text-[#101F3A] dark:text-white mt-1">
+                <h2 className="font-display text-[22px] font-extrabold tracking-tight text-[#101F3A] dark:text-white mt-1">
                   {mode === 'login' ? 'Welcome back to Decide Nepal' : 'Join Decide Nepal'}
                 </h2>
-                <p className="text-sm text-zinc-500 mt-1">
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                   {mode === 'login'
-                    ? 'Every opinion matters. Sign in to vote, post, and discuss.'
-                    : 'Every opinion matters. Create your account in seconds.'}
+                    ? 'Sign in to vote, post, and join local discussions.'
+                    : 'Create your account in seconds and start voting.'}
                 </p>
               </div>
 
@@ -804,6 +813,8 @@ export default function AuthPage({ defaultMode = 'login' }) {
               </Link>
             </nav>
           </footer>
+            </div>
+          </div>
         </div>
       </div>
     </Layout>

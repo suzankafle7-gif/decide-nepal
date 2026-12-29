@@ -371,44 +371,52 @@ export default function PollCard({ poll, onDelete }) {
       })
     : '';
 
-  const badgeToneClasses =
+  const statusDotClass =
     pollStatus.tone === 'closed'
-      ? 'bg-zinc-100 text-zinc-500 dark:bg-slate-800 dark:text-slate-400'
+      ? 'bg-slate-400'
       : pollStatus.tone === 'urgent'
-      ? 'bg-amber-50 text-amber-800 border border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30'
-      : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300';
+      ? 'bg-amber-500'
+      : 'bg-emerald-500';
 
   return (
     <article className="group/card relative dn-card dn-card-interactive p-4 sm:p-5">
-      {/* Meta row + countdown badge + hover quick micro-actions */}
-      <div className="flex items-center justify-between gap-2 text-[12px] text-zinc-500 mb-2">
+      {/* Quiet top eyebrow line: Category + City + Status dot + hover micro-actions */}
+      <div className="flex items-center justify-between gap-2 text-[12px] text-slate-500 dark:text-slate-400 mb-2">
         <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
           {poll.category && (
             <Link
               to={`/?category=${encodeURIComponent(poll.category)}`}
-              className="px-2.5 py-0.5 rounded-full bg-[#101F3A]/[0.07] dark:bg-[#526FF0]/20 text-[#101F3A] dark:text-[#B5C4FF] font-semibold hover:bg-[#101F3A]/15 dark:hover:bg-[#526FF0]/30 transition-colors truncate dn-focus-ring"
+              className="font-semibold text-[#526FF0] dark:text-[#8EA2FF] hover:underline truncate dn-focus-ring rounded"
             >
               {poll.category}
             </Link>
           )}
+          {poll.category && poll.city && (
+            <span className="text-slate-300 dark:text-slate-600">·</span>
+          )}
           {poll.city && (
             <Link
               to={`/?city=${encodeURIComponent(poll.city)}`}
-              className="inline-flex items-center gap-0.5 text-zinc-500 hover:text-[#101F3A] dark:hover:text-white hover:underline dn-focus-ring rounded"
+              className="inline-flex items-center gap-0.5 text-slate-500 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-white hover:underline dn-focus-ring rounded"
             >
-              <MapPin className="h-3 w-3 text-[#E33B55]" />
-              {poll.city}
+              <MapPin className="h-3 w-3 text-[#E33B55] shrink-0" />
+              <span>{poll.city}</span>
             </Link>
           )}
-          {formattedDate && (
-            <>
-              <span className="text-zinc-300">·</span>
-              <span>{formattedDate}</span>
-            </>
-          )}
+          <span className="text-slate-300 dark:text-slate-600">·</span>
+          <span
+            className="inline-flex items-center gap-1.5 font-medium text-slate-500 dark:text-slate-400"
+            title={pollStatus.label}
+          >
+            <span
+              aria-hidden="true"
+              className={`h-1.5 w-1.5 rounded-full shrink-0 ${statusDotClass}`}
+            />
+            <span>{isClosed ? 'Closed' : formattedDate || 'Live'}</span>
+          </span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0">
           {/* Compact hover/focus quick copy & save micro-actions */}
           <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 transition-opacity duration-150">
             <button
@@ -418,8 +426,8 @@ export default function PollCard({ poll, onDelete }) {
               aria-label="Copy poll link"
               className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors dn-focus-ring ${
                 copied
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-200/60'
+                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                  : 'text-slate-400 hover:text-[#101F3A] dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60'
               }`}
             >
               {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
@@ -431,29 +439,13 @@ export default function PollCard({ poll, onDelete }) {
               aria-label="Quick save poll"
               className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors dn-focus-ring ${
                 saved
-                  ? 'text-[#0f294a] bg-[#0f294a]/10'
-                  : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-200/60'
+                  ? 'text-[#526FF0] bg-[#526FF0]/10'
+                  : 'text-slate-400 hover:text-[#101F3A] dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-slate-700/60'
               }`}
             >
               <Bookmark className="h-3.5 w-3.5" fill={saved ? 'currentColor' : 'none'} />
             </button>
           </div>
-
-          <span
-            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tabular-nums ${badgeToneClasses}`}
-          >
-            {pollStatus.tone === 'countdown' || pollStatus.tone === 'urgent' ? (
-              <Clock className="h-3 w-3 shrink-0" />
-            ) : (
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isClosed ? 'bg-zinc-400' : 'bg-emerald-500'
-                }`}
-              />
-            )}
-            <span>{pollStatus.label}</span>
-          </span>
         </div>
       </div>
 
@@ -466,7 +458,7 @@ export default function PollCard({ poll, onDelete }) {
                 ? `/profile/${encodeURIComponent(author.username)}`
                 : `/profile/${poll.user_id}`
             }
-            className="min-h-[36px] inline-flex items-center gap-2 py-1 group/author rounded-full dn-focus-ring"
+            className="min-h-[32px] inline-flex items-center gap-2 py-0.5 group/author rounded-full dn-focus-ring"
             onClick={(e) => e.stopPropagation()}
           >
             <UserAvatar
@@ -475,49 +467,16 @@ export default function PollCard({ poll, onDelete }) {
               username={author.username}
               size="xs"
             />
-            <span className="text-[13px] font-semibold text-zinc-700 group-hover/author:text-[#0f294a] group-hover/author:underline transition-colors">
+            <span className="text-[13px] font-semibold text-slate-600 dark:text-slate-300 group-hover/author:text-[#101F3A] dark:group-hover/author:text-white group-hover/author:underline transition-colors">
               {author.full_name || author.username || 'User'}
             </span>
           </Link>
         </div>
       )}
 
-      {/* Trustworthiness badges: Poll Type + Vote Visibility */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
-        <span
-          className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
-            isResearch
-              ? 'bg-indigo-50 text-indigo-800 border border-indigo-200/80 dark:bg-[#526FF0]/15 dark:text-[#B5C4FF] dark:border-[#526FF0]/35'
-              : 'bg-zinc-100 text-zinc-600 dark:bg-slate-800/90 dark:text-slate-300'
-          }`}
-        >
-          {isResearch ? (
-            <FlaskConical className="h-3 w-3 shrink-0" />
-          ) : (
-            <Users className="h-3 w-3 shrink-0" />
-          )}
-          <span>{isResearch ? 'Research' : 'Community'}</span>
-        </span>
-
-        <span
-          className={`inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full ${
-            isPublicVoters
-              ? 'bg-sky-50 text-sky-800 border border-sky-200/70 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30'
-              : 'bg-zinc-100/90 text-zinc-600 dark:bg-slate-800/90 dark:text-slate-300'
-          }`}
-        >
-          {isPublicVoters ? (
-            <Eye className="h-3 w-3 shrink-0" />
-          ) : (
-            <EyeOff className="h-3 w-3 shrink-0" />
-          )}
-          <span>{isPublicVoters ? 'Public Voters' : 'Anonymous'}</span>
-        </span>
-      </div>
-
       {/* Editorial question headline */}
-      <Link to={`/poll/${poll.id}`} className="block mb-3 group/title rounded-lg dn-focus-ring">
-        <h2 className="text-[17.5px] sm:text-[18.5px] font-extrabold text-[#101F3A] dark:text-slate-50 leading-snug tracking-tight group-hover/title:text-[#526FF0] dark:group-hover/title:text-[#8197FF] transition-colors">
+      <Link to={`/poll/${poll.id}`} className="block mb-3.5 group/title rounded-lg dn-focus-ring">
+        <h2 className="font-display text-[19px] sm:text-[21px] font-extrabold text-[#101F3A] dark:text-slate-50 leading-[1.26] tracking-[-0.02em] group-hover/title:text-[#526FF0] dark:group-hover/title:text-[#8EA2FF] transition-colors">
           {poll.question}
         </h2>
       </Link>
@@ -589,8 +548,50 @@ export default function PollCard({ poll, onDelete }) {
         </div>
       )}
 
+      {/* Subtle bottom meta row: total votes, expiration, poll type, vote visibility */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-slate-500 dark:text-slate-400 pb-2.5 mb-1 border-b border-slate-100 dark:border-slate-800/80">
+        <span className="font-semibold text-[#101F3A] dark:text-slate-200 dn-tabular">
+          {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
+        </span>
+        <span className="text-slate-300 dark:text-slate-600">·</span>
+        <span
+          className={`inline-flex items-center gap-1 dn-tabular font-medium ${
+            pollStatus.tone === 'urgent'
+              ? 'text-amber-700 dark:text-amber-300'
+              : pollStatus.tone === 'closed'
+              ? 'text-slate-400'
+              : 'text-emerald-700 dark:text-emerald-400'
+          }`}
+        >
+          <Clock className="h-3 w-3 shrink-0" />
+          <span>{pollStatus.label}</span>
+        </span>
+        <span className="text-slate-300 dark:text-slate-600">·</span>
+        <span
+          className={`inline-flex items-center gap-1 ${
+            isResearch ? 'text-[#526FF0] dark:text-[#9CB0FF] font-semibold' : ''
+          }`}
+        >
+          {isResearch ? (
+            <FlaskConical className="h-3 w-3 shrink-0" />
+          ) : (
+            <Users className="h-3 w-3 shrink-0" />
+          )}
+          <span>{isResearch ? 'Research' : 'Community'}</span>
+        </span>
+        <span className="text-slate-300 dark:text-slate-600">·</span>
+        <span className="inline-flex items-center gap-1">
+          {isPublicVoters ? (
+            <Eye className="h-3 w-3 shrink-0" />
+          ) : (
+            <EyeOff className="h-3 w-3 shrink-0" />
+          )}
+          <span>{isPublicVoters ? 'Public Voters' : 'Anonymous'}</span>
+        </span>
+      </div>
+
       {/* Action bar — 44x44px minimum touch targets */}
-      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-zinc-500 dark:text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-0.5 text-[13px] text-zinc-500 dark:text-slate-400">
         <div className="flex flex-wrap items-center gap-1 sm:gap-2">
           <button
             type="button"
@@ -631,10 +632,6 @@ export default function PollCard({ poll, onDelete }) {
             <Share2 className="h-4 w-4 shrink-0" />
             <span className="tabular-nums">{shareCount}</span>
           </button>
-
-          <span className="text-[12px] text-zinc-400 dark:text-slate-400 tabular-nums pl-1">
-            {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
-          </span>
         </div>
 
         <div className="flex items-center gap-0.5 -mr-1.5">

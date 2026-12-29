@@ -81,14 +81,14 @@ export default function PollOptionList({
               </div>
 
               {/* Label + animated vote fill bar footer */}
-              <div className="relative flex-1 w-full min-h-[50px] px-3 py-2.5 flex items-center justify-between gap-2 overflow-hidden bg-white dark:bg-[#121D33]">
+              <div className="relative flex-1 w-full min-h-[52px] px-3 py-2.5 flex items-center justify-between gap-2 overflow-hidden bg-white dark:bg-[#121D33]">
                 <span
                   aria-hidden="true"
                   className={`dn-vote-bar pointer-events-none absolute inset-0 w-full ${
                     isSelected
-                      ? 'bg-[#526FF0]/[0.16] dark:bg-[#526FF0]/[0.26]'
+                      ? 'bg-[#526FF0]/[0.18] dark:bg-[#526FF0]/[0.28]'
                       : isLeader
-                      ? 'bg-[#101F3A]/[0.08] dark:bg-white/[0.08]'
+                      ? 'bg-[#101F3A]/[0.09] dark:bg-[#526FF0]/[0.14]'
                       : 'bg-[#F2F4F8] dark:bg-white/[0.04]'
                   }`}
                   style={{
@@ -96,6 +96,14 @@ export default function PollOptionList({
                     opacity: showResults ? 1 : 0,
                   }}
                 />
+                {showResults && (isSelected || isLeader) && (
+                  <span
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full ${
+                      isSelected ? 'bg-[#526FF0]' : 'bg-[#101F3A]/60 dark:bg-[#8EA2FF]'
+                    }`}
+                  />
+                )}
                 <span
                   className={`relative text-[13px] leading-snug line-clamp-2 min-w-0 ${
                     isSelected || isLeader
@@ -106,13 +114,13 @@ export default function PollOptionList({
                   {opt.text}
                 </span>
                 <span
-                  className={`relative shrink-0 text-right text-[12px] font-bold dn-tabular transition-opacity duration-200 ${
+                  className={`relative shrink-0 rounded-full px-2 py-0.5 text-[11.5px] font-bold dn-tabular transition-opacity duration-200 ${
                     showResults ? 'opacity-100' : 'opacity-0'
                   } ${
                     isSelected
-                      ? 'text-[#526FF0] dark:text-[#8EA2FF]'
+                      ? 'bg-[#526FF0]/15 text-[#526FF0] dark:bg-[#526FF0]/30 dark:text-[#C5D1FF]'
                       : isLeader
-                      ? 'text-[#101F3A] dark:text-white'
+                      ? 'bg-[#101F3A]/10 text-[#101F3A] dark:bg-white/12 dark:text-white'
                       : 'text-slate-600 dark:text-slate-400'
                   }`}
                 >
@@ -149,7 +157,7 @@ export default function PollOptionList({
               isSelected
                 ? 'border-[#526FF0] ring-2 ring-[#526FF0]/25 text-[#101F3A] dark:text-white font-semibold'
                 : isLeader
-                ? 'border-[#101F3A]/30 dark:border-[#526FF0]/40 text-[#101F3A] dark:text-white font-semibold'
+                ? 'border-[#101F3A]/30 dark:border-[#526FF0]/45 text-[#101F3A] dark:text-white font-semibold'
                 : 'border-slate-200/90 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 hover:bg-[#F2F4F8]/60 dark:hover:bg-white/[0.04]'
             } ${isClosed ? 'cursor-default opacity-95' : 'cursor-pointer'}`}
           >
@@ -157,9 +165,9 @@ export default function PollOptionList({
               aria-hidden="true"
               className={`dn-vote-bar pointer-events-none absolute inset-0 w-full ${
                 isSelected
-                  ? 'bg-[#526FF0]/[0.15] dark:bg-[#526FF0]/[0.26]'
+                  ? 'bg-[#526FF0]/[0.16] dark:bg-[#526FF0]/[0.28]'
                   : isLeader
-                  ? 'bg-[#101F3A]/[0.08] dark:bg-white/[0.08]'
+                  ? 'bg-[#101F3A]/[0.09] dark:bg-[#526FF0]/[0.14]'
                   : 'bg-[#F2F4F8] dark:bg-white/[0.04]'
               }`}
               style={{
@@ -167,23 +175,31 @@ export default function PollOptionList({
                 opacity: showResults ? 1 : 0,
               }}
             />
+            {showResults && (isSelected || isLeader) && (
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-0 top-2 bottom-2 w-[3.5px] rounded-r-full ${
+                  isSelected ? 'bg-[#526FF0]' : 'bg-[#101F3A]/65 dark:bg-[#8EA2FF]'
+                }`}
+              />
+            )}
             <span className="relative flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-2.5 min-w-0">
                 {isSelected && (
-                  <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#526FF0] text-white shadow-xs">
-                    <Check className="h-2.5 w-2.5" strokeWidth={3} />
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#526FF0] text-white ring-2 ring-[#526FF0]/25 shadow-xs">
+                    <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                 )}
                 <span className="leading-snug">{opt.text}</span>
               </span>
               <span
-                className={`min-w-[3.5rem] text-right text-[12px] font-bold dn-tabular shrink-0 transition-opacity duration-200 ${
+                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-bold dn-tabular transition-opacity duration-200 ${
                   showResults ? 'opacity-100' : 'opacity-0'
                 } ${
                   isSelected
-                    ? 'text-[#526FF0] dark:text-[#8EA2FF]'
+                    ? 'bg-[#526FF0]/15 text-[#526FF0] dark:bg-[#526FF0]/30 dark:text-[#C5D1FF]'
                     : isLeader
-                    ? 'text-[#101F3A] dark:text-white'
+                    ? 'bg-[#101F3A]/10 text-[#101F3A] dark:bg-white/12 dark:text-white'
                     : 'text-slate-600 dark:text-slate-400'
                 }`}
               >

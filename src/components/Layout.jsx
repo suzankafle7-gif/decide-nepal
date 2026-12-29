@@ -177,16 +177,16 @@ export default function Layout({ children }) {
   return (
     <div className="min-h-screen bg-[#F2F4F8] dark:bg-[#0A1120] text-[#101F3A] dark:text-[#F1F5FB] flex flex-col overflow-x-clip">
       {/* Dedicated Mobile Top Header */}
-      <header className="lg:hidden sticky top-0 z-20 dn-midnight-surface border-b border-white/10 px-3 h-14 flex items-center justify-between gap-2 shadow-sm">
+      <header className="lg:hidden sticky top-0 z-20 dn-midnight-surface border-b border-white/10 px-3 h-14 flex items-center justify-between gap-2">
         <Link
           to="/"
           className="min-h-[44px] inline-flex items-center gap-2 px-1 rounded-lg dn-focus-ring"
         >
-          <span className="h-7 w-7 rounded-lg bg-white/10 border border-white/15 inline-flex items-center justify-center text-xs font-extrabold text-white">
+          <span className="h-7 w-7 rounded-lg bg-white/10 border border-white/15 inline-flex items-center justify-center font-display text-xs font-extrabold text-white">
             D<span className="text-[#E33B55]">.</span>
           </span>
-          <span className="text-base font-extrabold tracking-tight text-white">
-            Decide<span className="text-[#E33B55]">.</span>np
+          <span className="font-display text-[16px] font-extrabold tracking-tight text-white">
+            Decide Nepal
           </span>
         </Link>
 
@@ -252,12 +252,12 @@ export default function Layout({ children }) {
               to="/"
               className="inline-flex items-center gap-2.5 px-1 py-1 rounded-xl dn-focus-ring"
             >
-              <span className="h-9 w-9 rounded-xl dn-midnight-surface inline-flex items-center justify-center text-sm font-extrabold tracking-tight shadow-sm shrink-0">
+              <span className="h-9 w-9 rounded-xl dn-midnight-surface inline-flex items-center justify-center font-display text-sm font-extrabold tracking-tight shrink-0">
                 D<span className="text-[#E33B55]">.</span>
               </span>
               <div className="leading-tight">
-                <span className="block text-[17px] font-extrabold tracking-tight text-[#101F3A] dark:text-white">
-                  Decide<span className="text-[#E33B55]">.</span>np
+                <span className="block font-display text-[17px] font-extrabold tracking-tight text-[#101F3A] dark:text-white">
+                  Decide Nepal
                 </span>
                 <span className="block text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Every opinion matters.
@@ -301,29 +301,32 @@ export default function Layout({ children }) {
               })}
             </ul>
 
-            <Link to="/create" className="mt-5 w-full dn-btn-coral text-[14px]">
+            <Link to="/create" className="mt-6 w-full dn-btn-coral text-[14px]">
               <Plus className="h-4 w-4" strokeWidth={2.5} />
               <span>Create Poll</span>
             </Link>
           </nav>
 
-          {/* Theme Switcher + Session Control */}
-          <div className="pt-4 mt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
-            <ThemeToggle variant="segmented" />
+          {/* Compact Footer Row: Session Control + Theme Icon Toggle */}
+          <div className="pt-3.5 mt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center gap-2">
             {user ? (
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="w-full min-h-[44px] flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-[#E33B55] transition-colors dn-focus-ring"
+                className="flex-1 min-w-0 min-h-[44px] flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-[#E33B55] transition-colors dn-focus-ring"
               >
-                <LogOut className="h-4 w-4" />
-                <span>Log out</span>
+                <LogOut className="h-4 w-4 shrink-0" />
+                <span className="truncate">Log out</span>
               </button>
             ) : (
-              <Link to="/login" className="w-full dn-btn-primary text-xs">
+              <Link
+                to="/login"
+                className="flex-1 min-h-[44px] inline-flex items-center justify-center px-3 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-[#F2F4F8] dark:bg-[#192845] hover:bg-slate-200/70 dark:hover:bg-[#223459] text-xs font-semibold text-[#101F3A] dark:text-white transition-colors dn-focus-ring"
+              >
                 Sign in
               </Link>
             )}
+            <ThemeToggle variant="icon" tone="surface" />
           </div>
         </aside>
 
@@ -336,11 +339,11 @@ export default function Layout({ children }) {
         </main>
 
         {/* RIGHT SIDEBAR */}
-        <aside className="hidden xl:block w-80 flex-shrink-0 sticky top-0 h-screen px-4 py-5 overflow-y-auto space-y-5 bg-white dark:bg-[#0E172A]">
+        <aside className="hidden xl:block w-80 flex-shrink-0 sticky top-0 h-screen px-4 py-5 overflow-y-auto space-y-4 bg-white dark:bg-[#0E172A]">
           {/* Popular Polls */}
-          <section className="pb-4 border-b border-slate-200/80 dark:border-slate-800">
+          <section className="dn-rail-card">
             <div className="flex items-center justify-between gap-2 mb-3">
-              <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 inline-flex items-center gap-1.5">
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 inline-flex items-center gap-1.5">
                 <TrendingUp className="h-3.5 w-3.5 text-[#E33B55]" />
                 <span>Popular Polls</span>
               </h2>
@@ -351,38 +354,78 @@ export default function Layout({ children }) {
                 Explore
               </Link>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {popularPolls.length === 0 ? (
                 <p className="text-xs text-slate-500 py-1">Loading popular polls...</p>
               ) : (
-                popularPolls.map((poll) => (
-                  <Link
-                    key={poll.id}
-                    to={`/poll/${poll.id}`}
-                    className="block p-2.5 -mx-2 rounded-xl hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors group dn-focus-ring"
-                  >
-                    <p className="text-[13px] font-semibold text-[#101F3A] dark:text-slate-100 group-hover:text-[#526FF0] line-clamp-2 leading-snug">
-                      {poll.question}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-500 dn-tabular flex items-center gap-1.5">
-                      <BarChart3 className="h-3 w-3 text-[#526FF0]" />
-                      <span>{poll.vote_count || 0} votes</span>
-                      {poll.category && (
-                        <>
-                          <span>·</span>
-                          <span className="truncate">{poll.category}</span>
-                        </>
-                      )}
-                    </p>
-                  </Link>
-                ))
+                (() => {
+                  const maxPopularVotes = Math.max(
+                    1,
+                    ...popularPolls.map((p) => p.vote_count || 0)
+                  );
+                  return popularPolls.map((poll, idx) => {
+                    const sharePct = Math.max(
+                      12,
+                      Math.round(((poll.vote_count || 0) / maxPopularVotes) * 100)
+                    );
+                    return (
+                      <Link
+                        key={poll.id}
+                        to={`/poll/${poll.id}`}
+                        className="block p-2.5 -mx-1.5 rounded-xl hover:bg-white dark:hover:bg-[#192845] transition-colors group dn-focus-ring"
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <span
+                            className={`mt-0.5 h-5 w-5 shrink-0 rounded-md text-[11px] font-bold dn-tabular inline-flex items-center justify-center ${
+                              idx === 0
+                                ? 'bg-[#101F3A] text-white dark:bg-[#526FF0]'
+                                : 'bg-slate-200/80 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300'
+                            }`}
+                          >
+                            {idx + 1}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[13px] font-semibold text-[#101F3A] dark:text-slate-100 group-hover:text-[#526FF0] line-clamp-2 leading-snug">
+                              {poll.question}
+                            </p>
+                            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400 dn-tabular flex items-center gap-1.5">
+                              <BarChart3 className="h-3 w-3 text-[#526FF0] shrink-0" />
+                              <span>{poll.vote_count || 0} votes</span>
+                              {poll.category && (
+                                <>
+                                  <span>·</span>
+                                  <span className="truncate">{poll.category}</span>
+                                </>
+                              )}
+                            </p>
+                            <div
+                              aria-hidden="true"
+                              className="mt-2 h-[3px] w-full rounded-full bg-slate-200/80 dark:bg-slate-700/70 overflow-hidden"
+                            >
+                              <div
+                                className={`h-full rounded-full ${
+                                  idx === 0
+                                    ? 'bg-[#526FF0]'
+                                    : idx === 1
+                                    ? 'bg-[#E33B55]/80'
+                                    : 'bg-slate-400 dark:bg-slate-500'
+                                }`}
+                                style={{ width: `${sharePct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      </Link>
+                    );
+                  });
+                })()
               )}
             </div>
           </section>
 
           {/* Trending Topics */}
-          <section className="pb-4 border-b border-slate-200/80 dark:border-slate-800">
-            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+          <section className="dn-rail-card">
+            <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
               Trending Topics
             </h2>
             <div className="flex flex-wrap gap-1.5">
@@ -393,18 +436,32 @@ export default function Layout({ children }) {
                     { name: 'Tech & IT', count: 0, slug: 'tech-and-it' },
                     { name: 'Food', count: 0, slug: 'food' },
                   ]
-              ).map((topic) => (
-                <Link
-                  key={topic.name}
-                  to={`/?category=${encodeURIComponent(topic.name)}`}
-                  className="min-h-[36px] px-3 py-1.5 rounded-full bg-[#F2F4F8] dark:bg-[#192845] hover:bg-[#526FF0]/15 text-xs font-semibold text-[#101F3A] dark:text-slate-100 hover:text-[#526FF0] inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
-                >
-                  <span>{topic.name}</span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 dn-tabular">
-                    {topic.count}
-                  </span>
-                </Link>
-              ))}
+              ).map((topic, idx) => {
+                const dotColors = [
+                  'bg-[#E33B55]',
+                  'bg-[#526FF0]',
+                  'bg-emerald-500',
+                  'bg-amber-500',
+                ];
+                return (
+                  <Link
+                    key={topic.name}
+                    to={`/?category=${encodeURIComponent(topic.name)}`}
+                    className="min-h-[36px] px-3 py-1.5 rounded-full bg-white dark:bg-[#192845] border border-slate-200/80 dark:border-slate-700/70 hover:border-[#526FF0]/50 hover:bg-[#526FF0]/[0.06] text-xs font-semibold text-[#101F3A] dark:text-slate-100 hover:text-[#526FF0] inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                        dotColors[idx % dotColors.length]
+                      }`}
+                    />
+                    <span>{topic.name}</span>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 dn-tabular">
+                      {topic.count}
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           </section>
 
@@ -412,9 +469,9 @@ export default function Layout({ children }) {
           <WhoToFollow />
 
           {/* Popular Communities */}
-          <section className="pb-4 border-b border-slate-200/80 dark:border-slate-800">
+          <section className="dn-rail-card">
             <div className="flex items-center justify-between gap-2 mb-2.5">
-              <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Popular Communities
               </h2>
               <Link
@@ -429,13 +486,13 @@ export default function Layout({ children }) {
                 <Link
                   key={comm.slug}
                   to={`/communities/${comm.slug}`}
-                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-2.5 rounded-xl hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors group dn-focus-ring"
+                  className="min-h-[44px] flex items-center justify-between px-2.5 py-2 -mx-1.5 rounded-xl hover:bg-white dark:hover:bg-[#192845] transition-colors group dn-focus-ring"
                 >
                   <span className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-[#101F3A] dark:text-slate-100 group-hover:text-[#526FF0] truncate">
                     <Globe2 className="h-3.5 w-3.5 text-[#526FF0] shrink-0" />
                     <span className="truncate">{comm.name}</span>
                   </span>
-                  <span className="text-[11px] font-semibold text-slate-500 dn-tabular shrink-0 ml-2">
+                  <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 dn-tabular shrink-0 ml-2">
                     {comm.count} {comm.count === 1 ? 'poll' : 'polls'}
                   </span>
                 </Link>
@@ -444,14 +501,13 @@ export default function Layout({ children }) {
           </section>
 
           {/* Brand Footer */}
-          <footer className="rounded-2xl dn-midnight-surface p-4 text-[12px] text-slate-300 space-y-2 leading-relaxed">
+          <footer className="rounded-2xl dn-midnight-surface p-4 text-[12px] text-slate-300 space-y-2 leading-relaxed border border-white/10">
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#8EA2FF]">
               Discover · Vote · Discuss · Decide
             </p>
             <p className="dn-tabular text-white text-sm font-bold">
               <span>{stats.totalPolls}</span> polls · <span>{stats.totalVotes}</span> votes
             </p>
-            <p className="text-[11px] text-slate-300/90">Every opinion matters.</p>
             <div className="flex flex-wrap gap-x-2.5 gap-y-1 text-[11px] text-slate-300/80 pt-1">
               <Link to="/about" className="hover:text-white hover:underline dn-focus-ring rounded">
                 About
