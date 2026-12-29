@@ -7,6 +7,11 @@ import {
   generateGoogleNonce,
   loadGoogleIdentityScript,
 } from '../lib/googleIdentity';
+import {
+  readStoredUiPrefs,
+  resolveEffectiveTheme,
+  UI_PREFS_CHANGED_EVENT,
+} from '../lib/uiPreferences';
 
 const GOOGLE_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
 
@@ -41,9 +46,38 @@ export default function AuthPage({ defaultMode = 'login' }) {
   const [gisReady, setGisReady] = useState(false);
   const [gisFallback, setGisFallback] = useState(!GOOGLE_CLIENT_ID);
   const [gisAttempt, setGisAttempt] = useState(0);
+  const [resolvedTheme, setResolvedTheme] = useState(() => {
+    if (typeof document !== 'undefined') {
+      return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    }
+    return resolveEffectiveTheme(readStoredUiPrefs().theme);
+  });
 
   const googleBtnContainerRef = useRef(null);
   const rawNonceRef = useRef('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+
+    const syncTheme = () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      setResolvedTheme(isDark ? 'dark' : 'light');
+    };
+
+    syncTheme();
+    window.addEventListener(UI_PREFS_CHANGED_EVENT, syncTheme);
+
+    const observer = new MutationObserver(syncTheme);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class', 'data-theme'],
+    });
+
+    return () => {
+      window.removeEventListener(UI_PREFS_CHANGED_EVENT, syncTheme);
+      observer.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (user && (mode === 'login' || mode === 'signup')) {
@@ -124,13 +158,18 @@ export default function AuthPage({ defaultMode = 'login' }) {
 
         googleAccountsId.renderButton(container, {
           type: 'standard',
-          theme: 'filled_black',
+          theme: resolvedTheme === 'dark' ? 'filled_black' : 'outline',
           size: 'large',
           shape: 'pill',
           text: mode === 'signup' ? 'signup_with' : 'continue_with',
           logo_alignment: 'center',
           width: containerWidth,
         });
+
+        const gisIframe = container.querySelector('iframe');
+        if (gisIframe && resolvedTheme === 'dark') {
+          gisIframe.style.colorScheme = 'light';
+        }
 
         if (!cancelled) {
           setGisReady(true);
@@ -150,7 +189,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
       cancelled = true;
       window.google?.accounts?.id?.cancel?.();
     };
-  }, [mode, gisAttempt, handleGoogleCredential]);
+  }, [mode, gisAttempt, resolvedTheme, handleGoogleCredential]);
 
   const switchMode = (nextMode) => {
     setMode(nextMode);
@@ -350,11 +389,15 @@ export default function AuthPage({ defaultMode = 'login' }) {
 
               {/* Continue with Google (GIS + signInWithIdToken when VITE_GOOGLE_CLIENT_ID is set; graceful OAuth fallback otherwise) */}
               {!gisFallback && GOOGLE_CLIENT_ID ? (
-                <div className="rounded-2xl bg-[#101F3A] border border-slate-700/80 p-3 shadow-sm">
-                  <div className="relative flex items-center justify-center min-h-[44px]">
+                <div className="w-full">
+                  <div
+                    className="relative flex items-center justify-center min-h-[44px]"
+                    style={resolvedTheme === 'dark' ? { colorScheme: 'light' } : undefined}
+                  >
                     <div
                       ref={googleBtnContainerRef}
-                      className={`w-full flex items-center justify-center transition-opacity ${
+                      style={resolvedTheme === 'dark' ? { colorScheme: 'light' } : undefined}
+                      className={`w-full min-h-[44px] flex items-center justify-center transition-opacity ${
                         googleLoading ? 'opacity-50 pointer-events-none' : ''
                       }`}
                       aria-busy={googleLoading || !gisReady}
@@ -364,7 +407,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                         className="absolute inset-0 flex items-center justify-center"
                         aria-label="Loading Google sign-in"
                       >
-                        <div className="h-10 w-full max-w-[320px] rounded-full bg-white/10 animate-pulse" />
+                        <div className="h-11 w-full max-w-[320px] rounded-full dn-skeleton" />
                       </div>
                     )}
                   </div>
@@ -372,7 +415,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                     <p
                       role="status"
                       aria-live="polite"
-                      className="mt-2 text-center text-xs font-medium text-slate-300"
+                      className="mt-2 text-center text-xs font-medium text-slate-500 dark:text-slate-400"
                     >
                       Completing Google sign-in...
                     </p>
