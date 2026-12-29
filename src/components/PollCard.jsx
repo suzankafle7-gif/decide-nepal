@@ -22,6 +22,7 @@ import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
 import PollOptionList from './PollOptionList';
+import ShareModal from './ShareModal';
 import { getPollStatus } from '../lib/pollHelpers';
 
 export default function PollCard({ poll, onDelete }) {
@@ -44,6 +45,7 @@ export default function PollCard({ poll, onDelete }) {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [shareCount, setShareCount] = useState(poll.share_count || 0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [voteCount, setVoteCount] = useState(poll.vote_count || 0);
@@ -301,7 +303,14 @@ export default function PollCard({ poll, onDelete }) {
     setReporting(false);
   };
 
-  const handleShare = async () => {
+  const recordPollShare = async () => {
+    const { error } = await supabase.rpc('increment_poll_share_count', {
+      target_poll_id: poll.id,
+    });
+    if (!error) setShareCount((c) => c + 1);
+  };
+
+  const handleQuickCopy = async () => {
     const url = `${window.location.origin}/poll/${poll.id}`;
     let copiedOk = false;
 
@@ -334,14 +343,10 @@ export default function PollCard({ poll, onDelete }) {
       setCopied(true);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
       copyTimerRef.current = setTimeout(() => setCopied(false), 2200);
+      await recordPollShare();
     } else {
       setErrorMsg('Could not copy poll link automatically.');
     }
-
-    const { error } = await supabase.rpc('increment_poll_share_count', {
-      target_poll_id: poll.id,
-    });
-    if (!error) setShareCount((c) => c + 1);
   };
 
   const handleDelete = async () => {
@@ -408,7 +413,7 @@ export default function PollCard({ poll, onDelete }) {
           <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 transition-opacity duration-150">
             <button
               type="button"
-              onClick={handleShare}
+              onClick={handleQuickCopy}
               title={copied ? 'Link copied' : 'Copy link'}
               aria-label="Copy poll link"
               className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors dn-focus-ring ${
@@ -612,17 +617,19 @@ export default function PollCard({ poll, onDelete }) {
 
           <button
             type="button"
-            onClick={handleShare}
+            onClick={() => setShareOpen(true)}
             className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
-              copied
-                ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 font-semibold'
+              shareOpen
+                ? 'text-[#526FF0] dark:text-[#8197FF] bg-[#526FF0]/10 font-semibold'
                 : 'hover:bg-zinc-100 dark:hover:bg-slate-800 hover:text-zinc-900 dark:hover:text-white'
             }`}
-            aria-label="Copy link and share poll"
-            title="Copy link"
+            aria-label="Share poll"
+            aria-haspopup="dialog"
+            aria-expanded={shareOpen}
+            title="Share poll"
           >
-            {copied ? <Check className="h-4 w-4 shrink-0" /> : <Share2 className="h-4 w-4 shrink-0" />}
-            <span className="tabular-nums">{copied ? 'Copied' : shareCount}</span>
+            <Share2 className="h-4 w-4 shrink-0" />
+            <span className="tabular-nums">{shareCount}</span>
           </button>
 
           <span className="text-[12px] text-zinc-400 dark:text-slate-400 tabular-nums pl-1">
@@ -670,6 +677,20 @@ export default function PollCard({ poll, onDelete }) {
           )}
         </div>
       </div>
+
+      <ShareModal
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
+        url={`${window.location.origin}/poll/${poll.id}`}
+        title={poll.question || 'Decide Nepal Poll'}
+        text={
+          poll.question
+            ? `Vote on Decide Nepal: ${poll.question}`
+            : 'Vote on this poll on Decide Nepal'
+        }
+        kind="poll"
+        onShareComplete={recordPollShare}
+      />
     </article>
   );
 }

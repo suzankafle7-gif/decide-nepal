@@ -1,14 +1,13 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
   ArrowLeft,
   Heart,
   MessageCircle,
   Bookmark,
-  Link2,
+  Share2,
   Trash2,
   MapPin,
-  Check,
   Flag,
   Pencil,
   Lock,
@@ -24,6 +23,7 @@ import Layout from '../components/Layout';
 import UserAvatar from '../components/UserAvatar';
 import PollOptionList from '../components/PollOptionList';
 import CommentsThread from '../components/CommentsThread';
+import ShareModal from '../components/ShareModal';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { getPollStatus } from '../lib/pollHelpers';
@@ -32,7 +32,6 @@ export default function PollDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, profile } = useAuth();
-  const copyTimerRef = useRef(null);
 
   const [poll, setPoll] = useState(null);
   const [author, setAuthor] = useState(null);
@@ -45,7 +44,7 @@ export default function PollDetail() {
   const [liking, setLiking] = useState(false);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [shareCount, setShareCount] = useState(0);
   const [reported, setReported] = useState(false);
   const [reporting, setReporting] = useState(false);
@@ -58,12 +57,6 @@ export default function PollDetail() {
   const [actionError, setActionError] = useState('');
 
   const [commentsCount, setCommentsCount] = useState(0);
-
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    };
-  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -354,44 +347,8 @@ export default function PollDetail() {
     setReporting(false);
   };
 
-  const handleShare = async () => {
+  const recordPollShare = async () => {
     if (!poll) return;
-    const url = `${window.location.origin}/poll/${poll.id}`;
-    let copiedOk = false;
-
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(url);
-        copiedOk = true;
-      }
-    } catch {
-      copiedOk = false;
-    }
-
-    if (!copiedOk) {
-      try {
-        const tempInput = document.createElement('textarea');
-        tempInput.value = url;
-        tempInput.setAttribute('readonly', '');
-        tempInput.style.position = 'fixed';
-        tempInput.style.opacity = '0';
-        document.body.appendChild(tempInput);
-        tempInput.select();
-        copiedOk = document.execCommand('copy');
-        document.body.removeChild(tempInput);
-      } catch {
-        copiedOk = false;
-      }
-    }
-
-    if (copiedOk) {
-      setCopied(true);
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = setTimeout(() => setCopied(false), 2200);
-    } else {
-      setActionError('Could not copy link automatically.');
-    }
-
     const { error } = await supabase.rpc('increment_poll_share_count', {
       target_poll_id: poll.id,
     });
@@ -695,21 +652,10 @@ export default function PollDetail() {
                 </p>
               )}
 
-              {copied && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-zinc-900 text-white px-3.5 py-1.5 text-xs font-semibold shadow-sm"
-                >
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>Poll link copied to clipboard</span>
-                </div>
-              )}
-
               {actionError && (
                 <div
                   role="alert"
-                  className="mb-3 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
+                  className="mb-3 dn-alert-error"
                 >
                   <AlertCircle className="h-4 w-4 shrink-0" />
                   <span>{actionError}</span>
@@ -717,14 +663,14 @@ export default function PollDetail() {
               )}
 
               {/* Action bar — 44x44px minimum touch targets */}
-              <div className="flex flex-wrap items-center justify-between gap-y-1 pt-2 text-[13px] text-zinc-500">
+              <div className="flex flex-wrap items-center justify-between gap-y-1 pt-2 text-[13px] text-zinc-500 dark:text-slate-400">
                 <div className="flex flex-wrap items-center gap-1 sm:gap-2">
                   <button
                     type="button"
                     onClick={handleToggleLike}
                     disabled={liking}
-                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 hover:text-[#b91c3c] transition-colors disabled:opacity-60 dn-focus-ring ${
-                      liked ? 'text-[#b91c3c] font-semibold' : ''
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-[#E33B55] transition-colors disabled:opacity-60 dn-focus-ring ${
+                      liked ? 'text-[#E33B55] font-semibold' : ''
                     }`}
                     aria-label="Like poll"
                     aria-pressed={liked}
@@ -740,17 +686,19 @@ export default function PollDetail() {
 
                   <button
                     type="button"
-                    onClick={handleShare}
+                    onClick={() => setShareOpen(true)}
                     className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-full transition-colors dn-focus-ring ${
-                      copied
-                        ? 'text-emerald-700 bg-emerald-50 font-semibold'
-                        : 'hover:bg-zinc-100 hover:text-zinc-900'
+                      shareOpen
+                        ? 'text-[#526FF0] dark:text-[#8197FF] bg-[#526FF0]/10 font-semibold'
+                        : 'hover:bg-zinc-100 dark:hover:bg-slate-800 hover:text-zinc-900 dark:hover:text-white'
                     }`}
-                    aria-label="Copy poll link"
+                    aria-label="Share poll"
+                    aria-haspopup="dialog"
+                    aria-expanded={shareOpen}
                   >
-                    {copied ? <Check className="h-4 w-4 shrink-0" /> : <Link2 className="h-4 w-4 shrink-0" />}
+                    <Share2 className="h-4 w-4 shrink-0" />
                     <span className="tabular-nums">
-                      {copied ? 'Copied' : `Copy link${shareCount > 0 ? ` (${shareCount})` : ''}`}
+                      Share{shareCount > 0 ? ` (${shareCount})` : ''}
                     </span>
                   </button>
 
@@ -811,6 +759,20 @@ export default function PollDetail() {
                 onCountChange={setCommentsCount}
               />
             </section>
+
+            <ShareModal
+              isOpen={shareOpen}
+              onClose={() => setShareOpen(false)}
+              url={`${window.location.origin}/poll/${poll.id}`}
+              title={poll.question || 'Decide Nepal Poll'}
+              text={
+                poll.question
+                  ? `Vote on Decide Nepal: ${poll.question}`
+                  : 'Vote on this poll on Decide Nepal'
+              }
+              kind="poll"
+              onShareComplete={recordPollShare}
+            />
           </div>
         )}
       </div>

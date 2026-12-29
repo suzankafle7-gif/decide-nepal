@@ -15,6 +15,7 @@ import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
 import CommentsThread from './CommentsThread';
+import ShareModal from './ShareModal';
 
 function formatRelativeDate(dateStr) {
   if (!dateStr) return '';
@@ -46,6 +47,7 @@ export default function PostCard({
   const [saving, setSaving] = useState(false);
   const [showComments, setShowComments] = useState(defaultShowComments);
   const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -429,16 +431,19 @@ export default function PostCard({
 
           <button
             type="button"
-            onClick={handleCopyLink}
+            onClick={() => setShareOpen(true)}
             className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
-              copied
-                ? 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/15 font-semibold'
+              shareOpen
+                ? 'text-[#526FF0] dark:text-[#8197FF] bg-[#526FF0]/10 font-semibold'
                 : 'hover:bg-zinc-100 dark:hover:bg-slate-800 hover:text-zinc-900 dark:hover:text-white'
             }`}
-            aria-label="Copy link"
+            aria-label="Share post"
+            aria-haspopup="dialog"
+            aria-expanded={shareOpen}
+            title="Share post"
           >
-            {copied ? <Check className="h-4 w-4 shrink-0" /> : <Share2 className="h-4 w-4 shrink-0" />}
-            <span>{copied ? 'Copied' : 'Share'}</span>
+            <Share2 className="h-4 w-4 shrink-0" />
+            <span>Share</span>
           </button>
         </div>
 
@@ -477,6 +482,19 @@ export default function PostCard({
           onCountChange={setCommentsCount}
         />
       )}
+
+      <ShareModal
+        isOpen={shareOpen}
+        onClose={() => setShareOpen(false)}
+        url={`${window.location.origin}/post/${post.id}`}
+        title="Decide Nepal"
+        text={
+          post.content
+            ? post.content.slice(0, 140)
+            : 'Join this discussion on Decide Nepal'
+        }
+        kind="post"
+      />
     </article>
   );
 }

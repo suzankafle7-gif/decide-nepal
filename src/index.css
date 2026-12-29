@@ -391,8 +391,26 @@
     animation: modalIn var(--dn-dur-base) var(--dn-ease-out) both;
   }
 
+  .dn-modal-surface-exit {
+    animation: modalOut var(--dn-dur-fast) ease-in both;
+  }
+
+  .dn-sheet-surface {
+    background-color: var(--dn-surface);
+    box-shadow: var(--dn-shadow-modal);
+    animation: sheetIn var(--dn-dur-base) var(--dn-ease-out) both;
+  }
+
+  .dn-sheet-surface-exit {
+    animation: sheetOut var(--dn-dur-fast) ease-in both;
+  }
+
   .dn-backdrop-surface {
     animation: backdropIn var(--dn-dur-fast) ease-out both;
+  }
+
+  .dn-backdrop-surface-exit {
+    animation: backdropOut var(--dn-dur-fast) ease-in both;
   }
 }
 
@@ -429,12 +447,54 @@
   }
 }
 
+@keyframes modalOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes sheetOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
 @keyframes backdropIn {
   from {
     opacity: 0;
   }
   to {
     opacity: 1;
+  }
+}
+
+@keyframes backdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 
