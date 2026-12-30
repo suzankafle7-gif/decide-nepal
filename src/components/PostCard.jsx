@@ -284,7 +284,7 @@ export default function PostCard({
   const containerClass =
     variant === 'card'
       ? 'group/card relative dn-card p-4 sm:p-5'
-      : 'group/card relative px-4 py-4 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0A1120] hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors';
+      : 'group/card relative px-4 py-4 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0B1120] hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors';
 
   return (
     <article className={containerClass}>
@@ -301,7 +301,7 @@ export default function PostCard({
               username={author?.username}
               size="xs"
             />
-            <span className="font-bold text-[#101F3A] dark:text-slate-100 group-hover/author:underline truncate">
+            <span className="font-bold text-[#1E293B] dark:text-slate-100 group-hover/author:underline truncate">
               {author?.full_name || author?.username || 'Community Member'}
             </span>
             {author?.username && (
@@ -326,9 +326,9 @@ export default function PostCard({
               <span className="text-slate-300 dark:text-slate-600">·</span>
               <Link
                 to={`/?city=${encodeURIComponent(post.city)}`}
-                className="inline-flex items-center gap-0.5 hover:text-[#101F3A] dark:hover:text-white hover:underline dn-focus-ring rounded"
+                className="inline-flex items-center gap-0.5 hover:text-[#1E293B] dark:hover:text-white hover:underline dn-focus-ring rounded"
               >
-                <MapPin className="h-3 w-3 text-[#E33B55] shrink-0" />
+                <MapPin className="h-3 w-3 text-[#526FF0] shrink-0" />
                 <span>{post.city}</span>
               </Link>
             </>
@@ -349,7 +349,7 @@ export default function PostCard({
             aria-label="More post options"
             aria-haspopup="menu"
             aria-expanded={menuOpen}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-slate-400 hover:text-[#101F3A] dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors dn-focus-ring"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-slate-400 hover:text-[#1E293B] dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors dn-focus-ring"
           >
             <MoreHorizontal className="h-4 w-4" />
           </button>
@@ -358,7 +358,7 @@ export default function PostCard({
             <div
               role="menu"
               aria-label="Post actions"
-              className="absolute right-0 top-11 z-30 w-44 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#121D33] py-1 shadow-lg"
+              className="absolute right-0 top-11 z-30 w-44 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#111827] py-1 shadow-lg"
             >
               <button
                 type="button"
@@ -367,7 +367,7 @@ export default function PostCard({
                   setMenuOpen(false);
                   handleCopyLink();
                 }}
-                className="w-full min-h-[44px] px-3.5 py-2 text-left text-xs font-semibold text-[#101F3A] dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#192845] inline-flex items-center gap-2.5 transition-colors dn-focus-ring"
+                className="w-full min-h-[44px] px-3.5 py-2 text-left text-xs font-semibold text-[#1E293B] dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#1E293B] inline-flex items-center gap-2.5 transition-colors dn-focus-ring"
               >
                 {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Link2 className="h-4 w-4 text-slate-400" />}
                 <span>{copied ? 'Link copied' : 'Copy link'}</span>
@@ -381,7 +381,7 @@ export default function PostCard({
                     setMenuOpen(false);
                     handleDelete();
                   }}
-                  className="w-full min-h-[44px] px-3.5 py-2 text-left text-xs font-semibold text-[#E33B55] hover:bg-rose-50 dark:hover:bg-rose-500/15 inline-flex items-center gap-2.5 transition-colors dn-focus-ring"
+                  className="w-full min-h-[44px] px-3.5 py-2 text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/15 inline-flex items-center gap-2.5 transition-colors dn-focus-ring"
                 >
                   <Trash2 className="h-4 w-4 shrink-0" />
                   <span>Delete post</span>
@@ -452,8 +452,8 @@ export default function PostCard({
           type="button"
           onClick={handleToggleLike}
           disabled={liking}
-          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-[#E33B55] transition-colors disabled:opacity-60 dn-focus-ring ${
-            liked ? 'text-[#E33B55] font-semibold' : ''
+          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-[#EEF2FF] dark:hover:bg-[#526FF0]/16 hover:text-[#526FF0] dark:hover:text-[#93A8FF] transition-colors disabled:opacity-60 dn-focus-ring ${
+            liked ? 'text-[#526FF0] dark:text-[#93A8FF] font-semibold' : ''
           }`}
           aria-label="Like post"
           aria-pressed={liked}

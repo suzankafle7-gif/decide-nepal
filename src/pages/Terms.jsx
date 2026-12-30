@@ -5,18 +5,18 @@ import Layout from '../components/Layout';
 export default function Terms() {
   return (
     <Layout>
-      <div className="min-h-screen bg-[#F2F4F8] dark:bg-[#0A1120] overflow-x-clip">
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B1120] overflow-x-clip">
         {/* Sticky header */}
         <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/90 dark:border-slate-800 px-4 py-2.5 flex items-center gap-2">
           <Link
             to="/"
-            className="min-h-[44px] min-w-[44px] -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#101F3A] dark:hover:text-white transition-colors dn-focus-ring"
+            className="min-h-[44px] min-w-[44px] -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#1E293B] dark:hover:text-white transition-colors dn-focus-ring"
             aria-label="Back to feed"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div className="min-w-0">
-            <h1 className="text-[17px] font-extrabold text-[#101F3A] dark:text-white truncate">
+            <h1 className="text-[17px] font-extrabold text-[#1E293B] dark:text-white truncate">
               Terms of Use
             </h1>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -29,7 +29,7 @@ export default function Terms() {
           {/* Hero summary */}
           <section className="rounded-2xl dn-midnight-surface p-5 space-y-2 border border-slate-700/60">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8EA2FF]">
-              <FileText className="h-4 w-4 text-[#E33B55]" />
+              <FileText className="h-4 w-4 text-[#526FF0]" />
               <span>Terms of Service</span>
             </div>
             <h2 className="text-lg font-extrabold text-white">
@@ -46,24 +46,24 @@ export default function Terms() {
 
           {/* Accounts & Content Ownership */}
           <section className="dn-card p-5 space-y-3">
-            <h2 className="text-base font-extrabold text-[#101F3A] dark:text-white">
+            <h2 className="text-base font-extrabold text-[#1E293B] dark:text-white">
               1. Accounts &amp; User Content Rules
             </h2>
             <ul className="space-y-2 text-sm text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-5">
               <li>
-                <strong className="text-[#101F3A] dark:text-white">Your Content:</strong> You retain
+                <strong className="text-[#1E293B] dark:text-white">Your Content:</strong> You retain
                 ownership of the polls, posts, comments, and images you submit, and you grant Decide
                 Nepal a non-exclusive license to host, format, and display them on the platform and
                 in shared preview cards.
               </li>
               <li>
-                <strong className="text-[#101F3A] dark:text-white">Prohibited Content:</strong> Do
+                <strong className="text-[#1E293B] dark:text-white">Prohibited Content:</strong> Do
                 not post unlawful material, hate speech, targeted harassment, credible threats,
                 impersonation, explicit 18+/NSFW imagery, or private personal information (such as
                 phone numbers, home addresses, or ID documents) without consent.
               </li>
               <li>
-                <strong className="text-[#101F3A] dark:text-white">Media Rights:</strong> Only
+                <strong className="text-[#1E293B] dark:text-white">Media Rights:</strong> Only
                 upload photos or videos you own or have permission to share.
               </li>
             </ul>
@@ -72,8 +72,8 @@ export default function Terms() {
           {/* Anti-Spam & Vote Manipulation */}
           <section className="dn-card p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <ShieldAlert className="h-5 w-5 text-[#E33B55] shrink-0" />
-              <h2 className="text-base font-extrabold text-[#101F3A] dark:text-white">
+              <ShieldAlert className="h-5 w-5 text-[#526FF0] shrink-0" />
+              <h2 className="text-base font-extrabold text-[#1E293B] dark:text-white">
                 2. Anti-Spam &amp; Vote Manipulation
               </h2>
             </div>
@@ -101,7 +101,7 @@ export default function Terms() {
           <section className="dn-card p-5 space-y-3">
             <div className="flex items-center gap-2">
               <Scale className="h-5 w-5 text-[#526FF0] shrink-0" />
-              <h2 className="text-base font-extrabold text-[#101F3A] dark:text-white">
+              <h2 className="text-base font-extrabold text-[#1E293B] dark:text-white">
                 3. Moderation, Availability &amp; Disclaimers
               </h2>
             </div>
@@ -118,19 +118,19 @@ export default function Terms() {
             <div className="flex flex-wrap items-center gap-1">
               <Link
                 to="/privacy"
-                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#1E293B] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] transition-colors dn-focus-ring"
               >
                 Privacy Policy
               </Link>
               <Link
                 to="/guidelines"
-                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#1E293B] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] transition-colors dn-focus-ring"
               >
                 Community Guidelines
               </Link>
               <Link
                 to="/about"
-                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#1E293B] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] transition-colors dn-focus-ring"
               >
                 About
               </Link>

@@ -43,16 +43,16 @@ export default function PostDetail() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white dark:bg-[#0A1120]">
+      <div className="min-h-screen bg-white dark:bg-[#0B1120]">
         <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/85 dark:border-slate-800/90 px-4 py-2.5 flex items-center gap-2">
           <Link
             to="/"
-            className="h-11 w-11 -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#101F3A] dark:hover:text-white transition-colors dn-focus-ring"
+            className="h-11 w-11 -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#1E293B] dark:hover:text-white transition-colors dn-focus-ring"
             aria-label="Back to feed"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="font-display text-[17px] font-extrabold text-[#101F3A] dark:text-white">
+          <h1 className="font-display text-[17px] font-extrabold text-[#1E293B] dark:text-white">
             Post
           </h1>
         </div>
@@ -75,8 +75,8 @@ export default function PostDetail() {
               role="alert"
               className="dn-card p-8 text-center space-y-3"
             >
-              <AlertCircle className="h-6 w-6 text-[#E33B55] mx-auto" />
-              <p className="text-sm font-medium text-[#101F3A] dark:text-slate-100">
+              <AlertCircle className="h-6 w-6 text-rose-600 dark:text-rose-400 mx-auto" />
+              <p className="text-sm font-medium text-[#1E293B] dark:text-slate-100">
                 {error || 'Post not found.'}
               </p>
               <Link

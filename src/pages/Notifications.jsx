@@ -108,7 +108,7 @@ export default function Notifications() {
   const getIcon = (type) => {
     if (type === 'comment') return <MessageSquare className="h-4 w-4 text-sky-600" />;
     if (type === 'report') return <ShieldAlert className="h-4 w-4 text-amber-600" />;
-    return <Sparkles className="h-4 w-4 text-[#0f294a]" />;
+    return <Sparkles className="h-4 w-4 text-[#526FF0]" />;
   };
 
   return (
@@ -121,7 +121,7 @@ export default function Notifications() {
           >
             <Link
               to="/"
-              className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#0f294a] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+              className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
             >
               Feed
             </Link>
@@ -131,7 +131,7 @@ export default function Notifications() {
 
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-[#0b1f3a]">
+              <h1 className="text-lg font-extrabold tracking-tight text-[#1E293B]">
                 Notifications
               </h1>
               <p className="text-xs text-slate-500 tabular-nums">
@@ -145,14 +145,14 @@ export default function Notifications() {
                   onClick={markAllAsRead}
                   className="dn-btn-secondary !px-3.5 text-xs"
                 >
-                  <CheckCheck className="h-4 w-4 text-[#2563eb]" />
+                  <CheckCheck className="h-4 w-4 text-[#526FF0]" />
                   <span>Mark all read</span>
                 </button>
               )}
               <Link
                 to="/settings#notifications"
                 aria-label="Notification settings"
-                className="h-11 w-11 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-[#2563eb] hover:bg-slate-50 inline-flex items-center justify-center dn-focus-ring"
+                className="h-11 w-11 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-[#526FF0] hover:bg-slate-50 inline-flex items-center justify-center dn-focus-ring"
               >
                 <SettingsIcon className="h-4 w-4" />
               </Link>
@@ -183,7 +183,7 @@ export default function Notifications() {
               <div className="h-12 w-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
                 <Bell className="h-5 w-5" />
               </div>
-              <p className="text-sm font-semibold text-[#0b1f3a]">No notifications yet</p>
+              <p className="text-sm font-semibold text-[#1E293B]">No notifications yet</p>
               <p className="mt-1 text-xs text-slate-500 max-w-xs">
                 Replies, poll updates, and follow alerts will show up here.
               </p>
@@ -200,7 +200,7 @@ export default function Notifications() {
                 const body = (
                   <div
                     className={`flex items-start gap-3 px-4 py-3.5 min-h-[60px] transition-colors hover:bg-zinc-50 ${
-                      !n.is_read ? 'bg-[#0f294a]/[0.04]' : 'bg-white'
+                      !n.is_read ? 'bg-[#526FF0]/[0.04]' : 'bg-white'
                     }`}
                   >
                     <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100">
@@ -220,7 +220,7 @@ export default function Notifications() {
                     {!n.is_read && (
                       <span
                         aria-label="Unread"
-                        className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#b91c3c]"
+                        className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#526FF0]"
                       />
                     )}
                   </div>

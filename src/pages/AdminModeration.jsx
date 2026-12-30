@@ -130,8 +130,8 @@ export default function AdminModeration() {
       <Layout>
         <div className="mx-auto max-w-lg px-4 py-16 text-center">
           <div className="dn-card p-8">
-            <ShieldAlert className="mx-auto h-10 w-10 text-[#E33B55]" />
-            <h1 className="mt-4 font-display text-xl font-extrabold text-[#101F3A] dark:text-white">
+            <ShieldAlert className="mx-auto h-10 w-10 text-rose-600 dark:text-rose-400" />
+            <h1 className="mt-4 font-display text-xl font-extrabold text-[#1E293B] dark:text-white">
               Access Denied
             </h1>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
@@ -339,7 +339,7 @@ export default function AdminModeration() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white dark:bg-[#0A1120] overflow-x-clip">
+      <div className="min-h-screen bg-white dark:bg-[#0B1120] overflow-x-clip">
         {/* Sticky Header */}
         <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/85 dark:border-slate-800/90">
           <div className="px-4 py-3 flex items-center justify-between gap-2">
@@ -352,7 +352,7 @@ export default function AdminModeration() {
                 <ArrowLeft className="h-5 w-5" />
               </Link>
               <div className="min-w-0">
-                <h1 className="font-display text-[18px] font-extrabold text-[#101F3A] dark:text-white truncate">
+                <h1 className="font-display text-[18px] font-extrabold text-[#1E293B] dark:text-white truncate">
                   Admin Moderation
                 </h1>
                 <p className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate">
@@ -395,7 +395,7 @@ export default function AdminModeration() {
                   }}
                   className={`relative min-h-[44px] flex items-center justify-center gap-1.5 text-xs sm:text-[13px] transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04] dn-focus-ring ${
                     active
-                      ? 'font-bold text-[#101F3A] dark:text-white'
+                      ? 'font-bold text-[#1E293B] dark:text-white'
                       : 'font-medium text-slate-500 dark:text-slate-400'
                   }`}
                 >
@@ -428,8 +428,8 @@ export default function AdminModeration() {
                 onClick={() => setFilter(tab.id)}
                 className={`min-h-[44px] sm:min-h-[38px] rounded-full px-4 py-1.5 text-xs font-semibold dn-tabular transition-colors dn-focus-ring ${
                   filter === tab.id
-                    ? 'bg-[#101F3A] dark:bg-[#526FF0] text-white'
-                    : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#121D33] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#192845]'
+                    ? 'bg-[#526FF0] dark:bg-[#526FF0] text-white'
+                    : 'border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111827] text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-[#1E293B]'
                 }`}
               >
                 {tab.label}
@@ -463,7 +463,7 @@ export default function AdminModeration() {
           ) : section === 'reports' ? (
             filteredReports.length === 0 ? (
               <div className="dn-empty-state">
-                <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+                <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                   No reports in this queue.
                 </p>
               </div>
@@ -497,7 +497,7 @@ export default function AdminModeration() {
                         </span>
                       </div>
 
-                      <h3 className="text-sm sm:text-base font-bold text-[#101F3A] dark:text-white break-words">
+                      <h3 className="text-sm sm:text-base font-bold text-[#1E293B] dark:text-white break-words">
                         {poll ? (
                           <Link
                             to={`/poll/${poll.id}`}
@@ -625,7 +625,7 @@ export default function AdminModeration() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => dismissReport(report.id)}
-                          className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#192845] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#223459] disabled:opacity-50 dn-focus-ring"
+                          className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1E293B] disabled:opacity-50 dn-focus-ring"
                         >
                           <XCircle className="h-3.5 w-3.5" />
                           <span>Dismiss Report</span>
@@ -639,7 +639,7 @@ export default function AdminModeration() {
           ) : section === 'posts' ? (
             filteredPosts.length === 0 ? (
               <div className="dn-empty-state">
-                <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+                <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                   No posts match this filter.
                 </p>
               </div>
@@ -676,7 +676,7 @@ export default function AdminModeration() {
 
                       <Link
                         to={`/post/${post.id}`}
-                        className="block text-sm text-[#101F3A] dark:text-slate-100 hover:text-[#526FF0] break-words whitespace-pre-wrap dn-focus-ring rounded"
+                        className="block text-sm text-[#1E293B] dark:text-slate-100 hover:text-[#526FF0] break-words whitespace-pre-wrap dn-focus-ring rounded"
                       >
                         {post.content || '(Media-only post)'}
                       </Link>
@@ -737,7 +737,7 @@ export default function AdminModeration() {
             )
           ) : filteredComments.length === 0 ? (
             <div className="dn-empty-state">
-              <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                 No comments match this filter.
               </p>
             </div>
@@ -762,7 +762,7 @@ export default function AdminModeration() {
                           Visible
                         </span>
                       )}
-                      <span className="text-xs font-semibold text-[#101F3A] dark:text-slate-200">
+                      <span className="text-xs font-semibold text-[#1E293B] dark:text-slate-200">
                         {comment.author || 'Anonymous'}
                       </span>
                       <span className="text-xs text-slate-400 dn-tabular">

@@ -138,7 +138,7 @@ export default function Discover() {
             >
               <Link
                 to="/"
-                className="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#0f294a] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+                className="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
               >
                 <HomeIcon className="h-3.5 w-3.5" />
                 <span>Feed</span>
@@ -146,7 +146,7 @@ export default function Discover() {
               <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
               <span className="text-zinc-900 font-semibold px-1">Discover People</span>
             </nav>
-            <h1 className="text-lg font-extrabold tracking-tight text-[#0b1f3a]">
+            <h1 className="text-lg font-extrabold tracking-tight text-[#1E293B]">
               Discover People
             </h1>
             <p className="text-xs text-slate-500">
@@ -162,7 +162,7 @@ export default function Discover() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by name, @username, city, or bio..."
               aria-label="Search people"
-              className="w-full min-h-[44px] text-sm bg-white border border-slate-200/90 rounded-full pl-10 pr-4 py-2 focus:border-[#2563eb] focus:ring-2 focus:ring-[#2563eb]/20 focus:outline-none"
+              className="w-full min-h-[44px] text-sm bg-white border border-slate-200/90 rounded-full pl-10 pr-4 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/20 focus:outline-none"
             />
           </div>
 
@@ -176,8 +176,8 @@ export default function Discover() {
                   onClick={() => setSelectedCity(c)}
                   className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
                     active
-                      ? 'bg-[#0b1f3a] text-white border-[#0b1f3a] shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#2563eb]/40 hover:text-[#2563eb]'
+                      ? 'bg-[#526FF0] text-white border-[#526FF0] shadow-xs'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#526FF0]/40 hover:text-[#526FF0]'
                   }`}
                 >
                   {c}
@@ -228,7 +228,7 @@ export default function Discover() {
                     setQuery('');
                     setSelectedCity('All');
                   }}
-                  className="mt-4 min-h-[44px] px-4 py-2 rounded-full bg-[#0f294a]/10 text-[#0f294a] text-xs font-semibold hover:bg-[#0f294a]/15 dn-focus-ring"
+                  className="mt-4 min-h-[44px] px-4 py-2 rounded-full bg-[#526FF0]/10 text-[#526FF0] text-xs font-semibold hover:bg-[#526FF0]/15 dn-focus-ring"
                 >
                   Reset filters
                 </button>
@@ -259,12 +259,12 @@ export default function Discover() {
                     />
                     <div className="min-w-0 flex-1 space-y-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <p className="text-sm font-bold text-zinc-900 group-hover:text-[#0f294a] truncate">
+                        <p className="text-sm font-bold text-zinc-900 group-hover:text-[#526FF0] truncate">
                           {person.full_name || person.username}
                         </p>
                         {person.city && (
                           <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-zinc-100 text-[11px] font-medium text-zinc-600">
-                            <MapPin className="h-3 w-3 text-[#b91c3c]/75" />
+                            <MapPin className="h-3 w-3 text-[#526FF0]/75" />
                             {person.city}
                           </span>
                         )}

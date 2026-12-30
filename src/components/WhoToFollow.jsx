@@ -145,7 +145,7 @@ export default function WhoToFollow() {
                     size="sm"
                   />
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-zinc-900 group-hover:text-[#0f294a] truncate">
+                    <p className="text-[13px] font-semibold text-zinc-900 group-hover:text-[#526FF0] truncate">
                       {person.full_name || person.username}
                     </p>
                     <p className="text-[11px] text-zinc-500 truncate">

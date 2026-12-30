@@ -133,7 +133,7 @@ export default function CommunityDetail() {
         <div className="p-6">
           <div className="dn-empty-state">
             <Globe2 className="h-8 w-8 text-slate-400 mb-3" />
-            <h1 className="text-lg font-bold text-[#101F3A] dark:text-white">
+            <h1 className="text-lg font-bold text-[#1E293B] dark:text-white">
               Community not found
             </h1>
             <p className="text-xs text-slate-500 mt-1">
@@ -179,13 +179,13 @@ export default function CommunityDetail() {
               Communities
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-            <span className="font-semibold text-[#101F3A] dark:text-white truncate px-1">
+            <span className="font-semibold text-[#1E293B] dark:text-white truncate px-1">
               {community.name}
             </span>
           </nav>
 
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-lg font-extrabold tracking-tight text-[#101F3A] dark:text-white truncate">
+            <h1 className="text-lg font-extrabold tracking-tight text-[#1E293B] dark:text-white truncate">
               {community.name}
             </h1>
             <Link to={createHref} className="dn-btn-coral !px-3.5 text-xs shrink-0">
@@ -202,7 +202,7 @@ export default function CommunityDetail() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 text-xs font-semibold text-white">
                   {community.kind === 'city' ? (
-                    <MapPin className="h-3.5 w-3.5 text-[#E33B55]" />
+                    <MapPin className="h-3.5 w-3.5 text-[#526FF0]" />
                   ) : (
                     <Globe2 className="h-3.5 w-3.5 text-[#8EA2FF]" />
                   )}
@@ -232,7 +232,7 @@ export default function CommunityDetail() {
                   {polls.length} {polls.length === 1 ? 'poll' : 'polls'}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MessageSquare className="h-4 w-4 text-[#E33B55]" />
+                  <MessageSquare className="h-4 w-4 text-[#526FF0]" />
                   {posts.length} {posts.length === 1 ? 'discussion' : 'discussions'}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -243,7 +243,7 @@ export default function CommunityDetail() {
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-white dark:bg-[#121D33] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <div className="px-5 py-3 bg-white dark:bg-[#111827] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
               <span className="inline-flex items-center gap-1.5">
                 <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0" />
                 <span>
@@ -263,7 +263,7 @@ export default function CommunityDetail() {
           <div
             role="tablist"
             aria-label="Community sections"
-            className="flex gap-1 bg-[#E9EEF5] dark:bg-[#0D172B] p-1 rounded-xl overflow-x-auto max-w-full sm:w-fit"
+            className="flex gap-1 bg-[#E9EEF5] dark:bg-[#111827] p-1 rounded-xl overflow-x-auto max-w-full sm:w-fit"
           >
             {[
               { id: 'polls', label: 'Polls', count: polls.length },
@@ -280,8 +280,8 @@ export default function CommunityDetail() {
                   onClick={() => setActiveTab(t.id)}
                   className={`min-h-[44px] shrink-0 px-4 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
                     active
-                      ? 'bg-[#101F3A] dark:bg-[#526FF0] text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-white'
+                      ? 'bg-[#526FF0] dark:bg-[#526FF0] text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
                   }`}
                 >
                   <span>{t.label}</span>
@@ -318,7 +318,7 @@ export default function CommunityDetail() {
             polls.length === 0 ? (
               <div className="dn-empty-state">
                 <BarChart3 className="h-7 w-7 text-slate-400 mb-2.5" />
-                <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+                <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                   No polls in {community.name} yet
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
@@ -346,7 +346,7 @@ export default function CommunityDetail() {
             posts.length === 0 ? (
               <div className="dn-empty-state">
                 <MessageSquare className="h-7 w-7 text-slate-400 mb-2.5" />
-                <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+                <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                   No discussions in {community.name} yet
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
@@ -372,7 +372,7 @@ export default function CommunityDetail() {
           ) : members.length === 0 ? (
             <div className="dn-empty-state">
               <Users className="h-7 w-7 text-slate-400 mb-2.5" />
-              <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                 No active members listed yet
               </p>
               <p className="text-xs text-slate-500 mt-1">
@@ -401,7 +401,7 @@ export default function CommunityDetail() {
                         size="md"
                       />
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#101F3A] dark:text-white group-hover:text-[#526FF0] truncate">
+                        <p className="text-sm font-bold text-[#1E293B] dark:text-white group-hover:text-[#526FF0] truncate">
                           {member.full_name || member.username || 'Member'}
                         </p>
                         {member.username && (

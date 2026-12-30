@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Mail, Lock, User, KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react';
 import Layout from '../components/Layout';
+import DecideNepalLogo from '../components/DecideNepalLogo';
 import { useAuth } from '../context/AuthContext';
 import {
   generateGoogleNonce,
@@ -333,12 +334,12 @@ export default function AuthPage({ defaultMode = 'login' }) {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white dark:bg-[#0A1120] overflow-x-clip">
+      <div className="min-h-screen bg-white dark:bg-[#0B1120] overflow-x-clip">
         <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/90 dark:border-slate-800 px-4 py-2.5 flex items-center gap-2">
           {mode === 'login' || mode === 'signup' ? (
             <Link
               to="/"
-              className="min-h-[44px] min-w-[44px] -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#101F3A] dark:hover:text-white transition-colors dn-focus-ring"
+              className="min-h-[44px] min-w-[44px] -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#1E293B] dark:hover:text-white transition-colors dn-focus-ring"
               aria-label="Back to home"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -347,39 +348,37 @@ export default function AuthPage({ defaultMode = 'login' }) {
             <button
               type="button"
               onClick={() => switchMode(mode === 'verify-code' ? 'forgot' : 'login')}
-              className="min-h-[44px] min-w-[44px] -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#101F3A] dark:hover:text-white transition-colors dn-focus-ring"
+              className="min-h-[44px] min-w-[44px] -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#1E293B] dark:hover:text-white transition-colors dn-focus-ring"
               aria-label="Go back"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           )}
-          <h1 className="font-display text-[17px] font-extrabold text-[#101F3A] dark:text-white">
+          <h1 className="font-display text-[17px] font-extrabold text-[#1E293B] dark:text-white">
             {pageTitle}
           </h1>
         </div>
 
         <div className="max-w-md mx-auto px-4 py-7 sm:py-10">
           <div className="dn-card overflow-hidden shadow-md">
-            {/* Subtle Midnight Navy -> Electric Blue -> Coral accent strip */}
+            {/* Crisp Electric Blue brand top accent strip */}
             <div
               aria-hidden="true"
-              className="h-1 w-full bg-gradient-to-r from-[#101F3A] via-[#526FF0] to-[#E33B55]"
+              className="h-1 w-full bg-[#526FF0]"
             />
             <div className="p-5 sm:p-7">
           {/* Login / Signup */}
           {(mode === 'login' || mode === 'signup') && (
             <>
-              <div className="mb-6">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-[#526FF0] dark:text-[#8EA2FF]">
-                  Discover · Vote · Discuss · Decide
-                </p>
-                <h2 className="font-display text-[22px] font-extrabold tracking-tight text-[#101F3A] dark:text-white mt-1">
-                  {mode === 'login' ? 'Welcome back to Decide Nepal' : 'Join Decide Nepal'}
+              <div className="mb-6 flex flex-col items-center text-center">
+                <DecideNepalLogo variant="stacked" className="mb-4" />
+                <h2 className="font-display text-[21px] font-extrabold tracking-tight text-[#1E293B] dark:text-[#F8FAFC]">
+                  {mode === 'login' ? 'Welcome back' : 'Create your account'}
                 </h2>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-sm text-[#64748B] dark:text-[#94A3B8] mt-1">
                   {mode === 'login'
                     ? 'Sign in to vote, post, and join local discussions.'
-                    : 'Create your account in seconds and start voting.'}
+                    : 'Join in seconds and start voting across Nepal.'}
                 </p>
               </div>
 
@@ -435,7 +434,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                   type="button"
                   onClick={handleGoogleOAuthFallback}
                   disabled={googleLoading || submitting}
-                  className="min-h-[44px] w-full flex items-center justify-center gap-2.5 bg-white hover:bg-zinc-50 dark:bg-[#192845] dark:hover:bg-[#223459] text-zinc-800 dark:text-slate-100 text-sm font-semibold py-2.5 px-4 rounded-full border border-zinc-300 dark:border-slate-700 disabled:opacity-50 transition-colors dn-tactile-btn dn-focus-ring"
+                  className="min-h-[44px] w-full flex items-center justify-center gap-2.5 bg-white hover:bg-zinc-50 dark:bg-[#1E293B] dark:hover:bg-[#1E293B] text-zinc-800 dark:text-slate-100 text-sm font-semibold py-2.5 px-4 rounded-full border border-zinc-300 dark:border-slate-700 disabled:opacity-50 transition-colors dn-tactile-btn dn-focus-ring"
                 >
                   <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                     <path
@@ -482,7 +481,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Your name"
-                        className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
+                        className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
                       />
                     </div>
                   </div>
@@ -504,7 +503,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@email.com"
                       required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
+                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -521,7 +520,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                       <button
                         type="button"
                         onClick={() => switchMode('forgot')}
-                        className="text-xs font-semibold text-[#0f294a] hover:underline"
+                        className="text-xs font-semibold text-[#526FF0] hover:underline"
                       >
                         Forgot password?
                       </button>
@@ -536,7 +535,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter your password"
                       required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
+                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -544,7 +543,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 <button
                   type="submit"
                   disabled={submitting || googleLoading}
-                  className="min-h-[44px] w-full bg-[#101F3A] hover:bg-[#1B3159] dark:bg-[#526FF0] dark:hover:bg-[#3F5DE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors dn-tactile-btn dn-focus-ring"
+                  className="min-h-[44px] w-full bg-[#526FF0] hover:bg-[#3F5CE0] dark:bg-[#526FF0] dark:hover:bg-[#3F5CE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors dn-tactile-btn dn-focus-ring"
                 >
                   {submitting
                     ? 'Please wait...'
@@ -559,7 +558,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 <button
                   type="button"
                   onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
-                  className="font-semibold text-[#0f294a] hover:underline"
+                  className="font-semibold text-[#526FF0] hover:underline"
                 >
                   {mode === 'login' ? 'Sign up' : 'Sign in'}
                 </button>
@@ -594,7 +593,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@email.com"
                       required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
+                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -615,7 +614,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-[#0f294a] hover:bg-[#0a1d36] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
+                  className="w-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
                 >
                   {submitting ? 'Sending code...' : 'Send verification code'}
                 </button>
@@ -626,7 +625,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 <button
                   type="button"
                   onClick={() => switchMode('login')}
-                  className="font-semibold text-[#0f294a] hover:underline"
+                  className="font-semibold text-[#526FF0] hover:underline"
                 >
                   Back to sign in
                 </button>
@@ -664,7 +663,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                       onChange={(e) => setOtpCode(e.target.value)}
                       placeholder="123456"
                       required
-                      className="w-full text-sm tracking-[0.25em] font-mono bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
+                      className="w-full text-sm tracking-[0.25em] font-mono bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -685,7 +684,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-[#0f294a] hover:bg-[#0a1d36] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
+                  className="w-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
                 >
                   {submitting ? 'Verifying...' : 'Verify code'}
                 </button>
@@ -697,7 +696,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                   type="button"
                   onClick={handleSendResetCode}
                   disabled={submitting}
-                  className="font-semibold text-[#0f294a] hover:underline disabled:opacity-50"
+                  className="font-semibold text-[#526FF0] hover:underline disabled:opacity-50"
                 >
                   Resend code
                 </button>
@@ -732,7 +731,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="At least 6 characters"
                       required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
+                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -753,7 +752,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Re-enter your password"
                       required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#0f294a] focus:outline-none transition-colors"
+                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -774,7 +773,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full bg-[#0f294a] hover:bg-[#0a1d36] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
+                  className="w-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
                 >
                   {submitting ? 'Updating...' : 'Update password'}
                 </button>
@@ -793,21 +792,21 @@ export default function AuthPage({ defaultMode = 'login' }) {
             >
               <Link
                 to="/privacy"
-                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#101F3A] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
               >
                 Privacy
               </Link>
               <span className="text-slate-300 dark:text-slate-600">·</span>
               <Link
                 to="/terms"
-                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#101F3A] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
               >
                 Terms
               </Link>
               <span className="text-slate-300 dark:text-slate-600">·</span>
               <Link
                 to="/guidelines"
-                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#101F3A] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
               >
                 Guidelines
               </Link>

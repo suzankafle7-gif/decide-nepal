@@ -9,10 +9,21 @@ module.exports = {
     extend: {
       colors: {
         dn: {
-          navy: '#101F3A',
-          coral: '#E33B55',
+          primary: '#526FF0',
+          primaryHover: '#3F5CE0',
+          soft: '#EEF2FF',
+          ink: '#1E293B',
+          muted: '#64748B',
+          surface: '#F8FAFC',
+          border: '#E2E8F0',
+          navy: '#1E293B',
           blue: '#526FF0',
-          bg: '#F2F4F8',
+          bg: '#F8FAFC',
+          darkBg: '#0B1120',
+          darkSurface: '#111827',
+          darkBorder: '#1E293B',
+          darkText: '#F8FAFC',
+          darkMuted: '#94A3B8',
         },
       },
       fontFamily: {

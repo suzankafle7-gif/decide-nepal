@@ -46,7 +46,7 @@ export default function ThemeToggle({
 
     const toneClasses =
       tone === 'surface'
-        ? 'rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-[#F2F4F8] dark:bg-[#192845] text-[#101F3A] dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-[#223459]'
+        ? 'rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#111827] text-[#1E293B] dark:text-[#F8FAFC] hover:bg-[#EEF2FF] dark:hover:bg-[#1E293B] hover:text-[#526FF0]'
         : 'rounded-full text-slate-200 hover:text-white hover:bg-white/10';
 
     return (
@@ -72,7 +72,7 @@ export default function ThemeToggle({
     <div
       role="radiogroup"
       aria-label="Theme mode"
-      className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F2F4F8] dark:bg-[#0D172B] border border-slate-200/80 dark:border-slate-700/70"
+      className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-[#F8FAFC] dark:bg-[#0B1120] border border-[#E2E8F0] dark:border-[#1E293B]"
     >
       {[
         { id: 'light', label: 'Light', icon: Sun },
@@ -89,8 +89,8 @@ export default function ThemeToggle({
             onClick={() => selectTheme(opt.id)}
             className={`min-h-[38px] px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all dn-focus-ring ${
               active
-                ? 'bg-white dark:bg-[#1B2B4B] text-[#101F3A] dark:text-white shadow-xs ring-1 ring-slate-200/80 dark:ring-slate-600/60'
-                : 'text-slate-600 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-white'
+                ? 'bg-white dark:bg-[#111827] text-[#526FF0] dark:text-[#93A8FF] shadow-xs ring-1 ring-[#526FF0]/30'
+                : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
             }`}
           >
             <opt.icon className="h-3.5 w-3.5 shrink-0" />

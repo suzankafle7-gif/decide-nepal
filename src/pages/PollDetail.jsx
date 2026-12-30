@@ -468,7 +468,7 @@ export default function PollDetail() {
             <p className="text-sm font-medium text-zinc-700">{errorMsg || 'Poll not found.'}</p>
             <Link
               to="/"
-              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#0f294a] text-white text-xs font-semibold inline-flex items-center dn-focus-ring"
+              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#526FF0] text-white text-xs font-semibold inline-flex items-center dn-focus-ring"
             >
               Back to Feed
             </Link>
@@ -483,7 +483,7 @@ export default function PollDetail() {
                   {poll.category && (
                     <Link
                       to={`/?category=${encodeURIComponent(poll.category)}`}
-                      className="px-2.5 py-0.5 rounded-full bg-[#0f294a]/[0.07] text-[#0f294a] text-xs font-semibold hover:bg-[#0f294a]/15 truncate dn-focus-ring"
+                      className="px-2.5 py-0.5 rounded-full bg-[#526FF0]/[0.07] text-[#526FF0] text-xs font-semibold hover:bg-[#526FF0]/15 truncate dn-focus-ring"
                     >
                       {poll.category}
                     </Link>
@@ -493,7 +493,7 @@ export default function PollDetail() {
                       to={`/?city=${encodeURIComponent(poll.city)}`}
                       className="inline-flex items-center gap-0.5 hover:underline"
                     >
-                      <MapPin className="h-3 w-3 text-[#b91c3c]/70" />
+                      <MapPin className="h-3 w-3 text-[#526FF0]/70" />
                       {poll.city}
                     </Link>
                   )}
@@ -539,7 +539,7 @@ export default function PollDetail() {
                       username={author.username}
                       size="xs"
                     />
-                    <span className="text-[13px] font-semibold text-zinc-700 group-hover:text-[#0f294a] group-hover:underline">
+                    <span className="text-[13px] font-semibold text-zinc-700 group-hover:text-[#526FF0] group-hover:underline">
                       {author.full_name || author.username || 'User'}
                     </span>
                   </Link>
@@ -676,8 +676,8 @@ export default function PollDetail() {
                     type="button"
                     onClick={handleToggleLike}
                     disabled={liking}
-                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-[#E33B55] transition-colors disabled:opacity-60 dn-focus-ring ${
-                      liked ? 'text-[#E33B55] font-semibold' : ''
+                    className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-[#526FF0] transition-colors disabled:opacity-60 dn-focus-ring ${
+                      liked ? 'text-[#526FF0] font-semibold' : ''
                     }`}
                     aria-label="Like poll"
                     aria-pressed={liked}
@@ -734,7 +734,7 @@ export default function PollDetail() {
                     onClick={handleToggleSave}
                     disabled={saving}
                     className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-zinc-100 hover:text-zinc-900 transition-colors disabled:opacity-60 dn-focus-ring ${
-                      saved ? 'text-[#0f294a]' : ''
+                      saved ? 'text-[#526FF0]' : ''
                     }`}
                     aria-label="Save poll"
                     aria-pressed={saved}

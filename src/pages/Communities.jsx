@@ -125,11 +125,11 @@ export default function Communities() {
                   <span>Home</span>
                 </Link>
                 <ChevronRight className="h-3.5 w-3.5 text-slate-400" />
-                <span className="font-semibold text-[#101F3A] dark:text-white px-1">
+                <span className="font-semibold text-[#1E293B] dark:text-white px-1">
                   Communities
                 </span>
               </nav>
-              <h1 className="text-xl font-extrabold tracking-tight text-[#101F3A] dark:text-white">
+              <h1 className="text-xl font-extrabold tracking-tight text-[#1E293B] dark:text-white">
                 Communities
               </h1>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -146,7 +146,7 @@ export default function Communities() {
             <div
               role="tablist"
               aria-label="Community type"
-              className="inline-flex items-center gap-1 bg-[#F2F4F8] dark:bg-[#0D172B] p-1 rounded-full border border-slate-200/80 dark:border-slate-700/70 w-fit"
+              className="inline-flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#111827] p-1 rounded-full border border-slate-200/80 dark:border-slate-700/70 w-fit"
             >
               {[
                 { id: 'topics', label: 'Topics', icon: Globe2 },
@@ -162,8 +162,8 @@ export default function Communities() {
                     onClick={() => setTab(item.id)}
                     className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
                       active
-                        ? 'bg-[#101F3A] dark:bg-[#526FF0] text-white shadow-xs'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-white'
+                        ? 'bg-[#526FF0] dark:bg-[#526FF0] text-white shadow-xs'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
                     }`}
                   >
                     <item.icon className="h-3.5 w-3.5" />
@@ -181,7 +181,7 @@ export default function Communities() {
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search communities..."
                 aria-label="Search communities"
-                className="w-full min-h-[44px] text-sm sm:text-xs bg-white dark:bg-[#0E172A] border border-slate-200/90 dark:border-slate-700 rounded-full pl-9 pr-3.5 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/20 focus:outline-none"
+                className="w-full min-h-[44px] text-sm sm:text-xs bg-white dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700 rounded-full pl-9 pr-3.5 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/20 focus:outline-none"
               />
             </div>
           </div>
@@ -216,7 +216,7 @@ export default function Communities() {
           ) : enriched.length === 0 ? (
             <div className="dn-empty-state">
               <Globe2 className="h-7 w-7 text-slate-400 mb-2.5" />
-              <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                 No communities match &ldquo;{query}&rdquo;
               </p>
               <button
@@ -239,7 +239,7 @@ export default function Communities() {
                     <span
                       className={`h-10 w-10 rounded-xl shrink-0 inline-flex items-center justify-center ${
                         comm.kind === 'city'
-                          ? 'bg-[#E33B55]/12 text-[#E33B55]'
+                          ? 'bg-[#526FF0]/12 text-[#526FF0]'
                           : 'bg-[#526FF0]/12 text-[#526FF0]'
                       }`}
                     >
@@ -251,7 +251,7 @@ export default function Communities() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <h2 className="text-[15px] font-bold text-[#101F3A] dark:text-white truncate">
+                        <h2 className="text-[15px] font-bold text-[#1E293B] dark:text-white truncate">
                           {comm.name}
                         </h2>
                         <ChevronRight className="h-4 w-4 text-slate-400 shrink-0" />
@@ -268,7 +268,7 @@ export default function Communities() {
                       {comm.pollsCount} {comm.pollsCount === 1 ? 'poll' : 'polls'}
                     </span>
                     <span className="inline-flex items-center gap-1">
-                      <MessageSquare className="h-3.5 w-3.5 text-[#E33B55]" />
+                      <MessageSquare className="h-3.5 w-3.5 text-[#526FF0]" />
                       {comm.postsCount} {comm.postsCount === 1 ? 'post' : 'posts'}
                     </span>
                     <span className="inline-flex items-center gap-1 ml-auto">

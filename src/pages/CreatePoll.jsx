@@ -337,7 +337,7 @@ export default function CreatePoll() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask Nepal something clear and specific..."
-              className="w-full text-[15px] bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none resize-none transition-all"
+              className="w-full text-[15px] bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none resize-none transition-all"
             />
           </div>
 
@@ -353,7 +353,7 @@ export default function CreatePoll() {
                 </p>
               </div>
               {attachedOptionImagesCount > 0 && (
-                <span className="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#0f294a]/10 text-[#0f294a] tabular-nums">
+                <span className="shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#526FF0]/10 text-[#526FF0] tabular-nums">
                   {attachedOptionImagesCount} photo{attachedOptionImagesCount === 1 ? '' : 's'}
                 </span>
               )}
@@ -372,11 +372,11 @@ export default function CreatePoll() {
                       onChange={(e) => handleOptionTextChange(idx, e.target.value)}
                       placeholder={`Option ${idx + 1}`}
                       aria-label={`Option ${idx + 1} label`}
-                      className="flex-1 min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3.5 py-2 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none transition-all"
+                      className="flex-1 min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3.5 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none transition-all"
                     />
 
                     <label
-                      className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 hover:text-[#0f294a] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                      className="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 hover:text-[#526FF0] inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
                       title={opt.imagePreview ? 'Replace option photo' : 'Attach option photo'}
                     >
                       <ImagePlus className="h-4 w-4 shrink-0" />
@@ -441,7 +441,7 @@ export default function CreatePoll() {
               <button
                 type="button"
                 onClick={addOption}
-                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-dashed border-zinc-300 hover:border-[#0f294a] hover:bg-[#0f294a]/[0.03] inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f294a] transition-colors dn-focus-ring"
+                className="min-h-[44px] px-3.5 py-2 rounded-xl border border-dashed border-zinc-300 hover:border-[#526FF0] hover:bg-[#526FF0]/[0.03] inline-flex items-center gap-1.5 text-xs font-semibold text-[#526FF0] transition-colors dn-focus-ring"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add option</span>
@@ -462,7 +462,7 @@ export default function CreatePoll() {
                 id="poll-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3 py-2 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none"
+                className="w-full min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -483,7 +483,7 @@ export default function CreatePoll() {
                 id="poll-city"
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="w-full min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3 py-2 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none"
+                className="w-full min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -505,7 +505,7 @@ export default function CreatePoll() {
                 id="poll-duration"
                 value={duration}
                 onChange={(e) => setDuration(Number(e.target.value))}
-                className="w-full min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3 py-2 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none"
+                className="w-full min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none"
               >
                 {DURATION_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -538,12 +538,12 @@ export default function CreatePoll() {
                         onClick={() => setPollKind(item.id)}
                         className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all dn-focus-ring ${
                           active
-                            ? 'border-[#0f294a] bg-[#0f294a]/[0.06] ring-1 ring-[#0f294a]/20'
+                            ? 'border-[#526FF0] bg-[#526FF0]/[0.06] ring-1 ring-[#526FF0]/25'
                             : 'border-zinc-200 bg-white hover:bg-zinc-50'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900">
-                          <item.icon className="h-3.5 w-3.5 text-[#0f294a]" />
+                          <item.icon className="h-3.5 w-3.5 text-[#526FF0]" />
                           {item.label}
                         </span>
                         <span className="block text-[11px] text-zinc-500 mt-0.5">
@@ -574,12 +574,12 @@ export default function CreatePoll() {
                         onClick={() => setVoteVisibility(item.id)}
                         className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all dn-focus-ring ${
                           active
-                            ? 'border-[#0f294a] bg-[#0f294a]/[0.06] ring-1 ring-[#0f294a]/20'
+                            ? 'border-[#526FF0] bg-[#526FF0]/[0.06] ring-1 ring-[#526FF0]/25'
                             : 'border-zinc-200 bg-white hover:bg-zinc-50'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900">
-                          <item.icon className="h-3.5 w-3.5 text-[#0f294a]" />
+                          <item.icon className="h-3.5 w-3.5 text-[#526FF0]" />
                           {item.label}
                         </span>
                         <span className="block text-[11px] text-zinc-500 mt-0.5">
@@ -607,7 +607,7 @@ export default function CreatePoll() {
                   value={methodologyNote}
                   onChange={(e) => setMethodologyNote(e.target.value)}
                   placeholder="Describe target audience, question framing, or limitations (e.g., Kathmandu valley residents surveyed online)..."
-                  className="w-full text-sm bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none"
+                  className="w-full text-sm bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none"
                 />
                 <p className="mt-1 text-[11px] text-zinc-400 text-right tabular-nums">
                   {methodologyNote.length}/400
@@ -631,7 +631,7 @@ export default function CreatePoll() {
               <button
                 type="button"
                 onClick={() => coverInputRef.current?.click()}
-                className="w-full min-h-[88px] border border-dashed border-zinc-300 hover:border-[#0f294a]/50 hover:bg-zinc-50/70 rounded-xl py-5 px-4 flex flex-col items-center justify-center gap-1.5 text-zinc-500 hover:text-zinc-800 transition-colors dn-focus-ring"
+                className="w-full min-h-[88px] border border-dashed border-zinc-300 hover:border-[#526FF0]/50 hover:bg-zinc-50/70 rounded-xl py-5 px-4 flex flex-col items-center justify-center gap-1.5 text-zinc-500 hover:text-zinc-800 transition-colors dn-focus-ring"
               >
                 <UploadCloud className="h-5 w-5" />
                 <span className="text-xs font-medium">
@@ -687,7 +687,7 @@ export default function CreatePoll() {
             <button
               type="submit"
               disabled={submitting}
-              className="w-full min-h-[48px] bg-[#0f294a] hover:bg-[#173b69] text-white text-sm font-semibold py-3 rounded-full disabled:opacity-50 transition-all inline-flex items-center justify-center gap-2 shadow-sm dn-tactile-btn dn-focus-ring"
+              className="w-full min-h-[48px] bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold py-3 rounded-full disabled:opacity-50 transition-all inline-flex items-center justify-center gap-2 shadow-sm dn-tactile-btn dn-focus-ring"
             >
               {submitting ? (
                 <>

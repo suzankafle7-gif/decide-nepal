@@ -54,7 +54,7 @@ export default function UserAvatar({
   return (
     <span
       aria-label={displayAlt}
-      className={`${sizeClass} rounded-full shrink-0 bg-[#0f294a] text-white font-bold inline-flex items-center justify-center select-none ring-1 ring-[#0f294a]/15 ${className}`}
+      className={`${sizeClass} rounded-full shrink-0 bg-[#526FF0] text-white font-bold inline-flex items-center justify-center select-none ring-1 ring-[#526FF0]/20 ${className}`}
     >
       {initials}
     </span>

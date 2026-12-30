@@ -105,9 +105,9 @@ export default function NotificationsBell() {
   };
 
   const getIcon = (type) => {
-    if (type === 'comment') return <MessageSquare className="h-4 w-4 text-sky-600" />;
+    if (type === 'comment') return <MessageSquare className="h-4 w-4 text-[#526FF0]" />;
     if (type === 'report') return <ShieldAlert className="h-4 w-4 text-amber-600" />;
-    return <Sparkles className="h-4 w-4 text-[#0f294a]" />;
+    return <Sparkles className="h-4 w-4 text-[#526FF0]" />;
   };
 
   return (
@@ -117,25 +117,25 @@ export default function NotificationsBell() {
         onClick={() => setOpen((v) => !v)}
         aria-label="Notifications"
         aria-expanded={open}
-        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-slate-200/90 bg-white text-[#0b1f3a] transition-colors hover:bg-slate-50 hover:border-[#2563eb]/40 dn-focus-ring"
+        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] text-[#1E293B] dark:text-[#F8FAFC] transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] hover:border-[#526FF0]/50 dn-focus-ring"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#e12d4b] px-1 text-[10px] font-bold text-white tabular-nums">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#526FF0] px-1 text-[10px] font-bold text-white tabular-nums">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="dn-modal-surface absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2">
-            <h3 className="text-sm font-bold text-[#0b1f3a]">Notifications</h3>
+        <div className="dn-modal-surface absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827]">
+          <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#1E293B] px-4 py-2">
+            <h3 className="text-sm font-bold text-[#1E293B] dark:text-[#F8FAFC]">Notifications</h3>
             {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="min-h-[44px] px-2 -mr-2 flex items-center gap-1 text-xs font-semibold text-[#2563eb] hover:text-[#1d4ed8] rounded-lg dn-focus-ring"
+                className="min-h-[44px] px-2 -mr-2 flex items-center gap-1 text-xs font-semibold text-[#526FF0] hover:text-[#3F5CE0] rounded-lg dn-focus-ring"
               >
                 <CheckCheck className="h-3.5 w-3.5" />
                 Mark all read
@@ -164,28 +164,28 @@ export default function NotificationsBell() {
               items.map((n) => {
                 const content = (
                   <div
-                    className={`flex gap-3 px-4 py-3 transition hover:bg-slate-50 ${
-                      !n.is_read ? 'bg-sky-50/50' : 'bg-white'
+                    className={`flex gap-3 px-4 py-3 transition hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/60 ${
+                      !n.is_read ? 'bg-[#EEF2FF]/70 dark:bg-[#526FF0]/16' : 'bg-white dark:bg-[#111827]'
                     }`}
                   >
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100">
+                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EEF2FF] dark:bg-[#1E293B]">
                       {getIcon(n.type)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs font-semibold text-slate-900">
+                      <p className="text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
                         {n.title}
                       </p>
                       {n.body && (
-                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                        <p className="mt-0.5 line-clamp-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
                           {n.body}
                         </p>
                       )}
-                      <p className="mt-1 text-[11px] text-slate-400">
+                      <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#94A3B8]">
                         {formatTime(n.created_at)}
                       </p>
                     </div>
                     {!n.is_read && (
-                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-sky-600" />
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#526FF0]" />
                     )}
                   </div>
                 );
@@ -215,11 +215,11 @@ export default function NotificationsBell() {
               })
             )}
           </div>
-          <div className="border-t border-slate-100 bg-slate-50/70 px-3 py-1">
+          <div className="border-t border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1120] px-3 py-1">
             <Link
               to="/notifications"
               onClick={() => setOpen(false)}
-              className="min-h-[44px] w-full flex items-center justify-center text-xs font-semibold text-[#0f294a] hover:underline rounded-lg dn-focus-ring"
+              className="min-h-[44px] w-full flex items-center justify-center text-xs font-semibold text-[#526FF0] hover:underline rounded-lg dn-focus-ring"
             >
               View all notifications
             </Link>

@@ -285,7 +285,7 @@ export default function ShareModal({
       id: 'x',
       label: 'X',
       icon: XIcon,
-      iconBg: 'bg-[#101F3A]/10 text-[#101F3A] dark:bg-slate-700/80 dark:text-slate-100',
+      iconBg: 'bg-[#526FF0]/10 text-[#1E293B] dark:bg-slate-700/80 dark:text-slate-100',
       onClick: () =>
         handleExternalShare(
           'x',
@@ -307,7 +307,7 @@ export default function ShareModal({
       id: 'instagram',
       label: 'Instagram',
       icon: InstagramIcon,
-      iconBg: 'bg-[#E33B55]/12 text-[#E33B55] dark:bg-[#E33B55]/20 dark:text-[#FF7A90]',
+      iconBg: 'bg-[#526FF0]/12 text-[#526FF0] dark:bg-[#526FF0]/20 dark:text-[#FF7A90]',
       onClick: handleInstagramShare,
     },
   ];
@@ -316,7 +316,7 @@ export default function ShareModal({
 
   const content = (
     <div
-      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#101F3A]/60 backdrop-blur-[2px] ${
+      className={`fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#526FF0]/60 backdrop-blur-[2px] ${
         closing ? 'dn-backdrop-surface-exit' : 'dn-backdrop-surface'
       }`}
       onMouseDown={(e) => {
@@ -330,7 +330,7 @@ export default function ShareModal({
         aria-modal="true"
         aria-labelledby="dn-share-modal-title"
         onClick={(e) => e.stopPropagation()}
-        className={`w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#121D33] text-[#101F3A] dark:text-slate-100 overflow-hidden ${
+        className={`w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#111827] text-[#1E293B] dark:text-slate-100 overflow-hidden ${
           closing
             ? 'dn-sheet-surface-exit sm:dn-modal-surface-exit'
             : 'dn-sheet-surface sm:dn-modal-surface'
@@ -346,7 +346,7 @@ export default function ShareModal({
           <div className="min-w-0">
             <h2
               id="dn-share-modal-title"
-              className="text-base font-extrabold text-[#101F3A] dark:text-white tracking-tight"
+              className="text-base font-extrabold text-[#1E293B] dark:text-white tracking-tight"
             >
               {modalTitle}
             </h2>
@@ -360,7 +360,7 @@ export default function ShareModal({
             ref={closeBtnRef}
             type="button"
             onClick={requestClose}
-            className="min-h-[44px] min-w-[44px] -mr-2 rounded-full inline-flex items-center justify-center text-slate-500 hover:text-[#101F3A] dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors dn-focus-ring"
+            className="min-h-[44px] min-w-[44px] -mr-2 rounded-full inline-flex items-center justify-center text-slate-500 hover:text-[#1E293B] dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors dn-focus-ring"
             aria-label="Close share dialog"
           >
             <X className="h-5 w-5" />
@@ -378,14 +378,14 @@ export default function ShareModal({
                   key={item.id}
                   type="button"
                   onClick={item.onClick}
-                  className="min-h-[74px] min-w-[44px] flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-[#F2F4F8] dark:hover:bg-[#192845] px-2 py-2.5 transition-colors dn-tactile-btn dn-focus-ring"
+                  className="min-h-[74px] min-w-[44px] flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-transparent hover:border-slate-200 dark:hover:border-slate-700 hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] px-2 py-2.5 transition-colors dn-tactile-btn dn-focus-ring"
                 >
                   <span
                     className={`h-11 w-11 rounded-full inline-flex items-center justify-center ${item.iconBg}`}
                   >
                     <Icon className="h-5 w-5" />
                   </span>
-                  <span className="text-[11.5px] font-semibold text-[#101F3A] dark:text-slate-200">
+                  <span className="text-[11.5px] font-semibold text-[#1E293B] dark:text-slate-200">
                     {item.label}
                   </span>
                 </button>
@@ -398,10 +398,10 @@ export default function ShareModal({
             <div
               role="status"
               aria-live="polite"
-              className="rounded-xl border border-[#E33B55]/30 bg-[#E33B55]/[0.07] dark:bg-[#E33B55]/15 px-3.5 py-3 space-y-2.5"
+              className="rounded-xl border border-[#526FF0]/30 bg-[#526FF0]/[0.07] dark:bg-[#526FF0]/15 px-3.5 py-3 space-y-2.5"
             >
-              <div className="flex items-start gap-2 text-xs font-medium text-[#101F3A] dark:text-slate-100">
-                <Check className="h-4 w-4 shrink-0 text-[#E33B55] mt-0.5" />
+              <div className="flex items-start gap-2 text-xs font-medium text-[#1E293B] dark:text-slate-100">
+                <Check className="h-4 w-4 shrink-0 text-[#526FF0] mt-0.5" />
                 <span>
                   Link copied — paste into an Instagram Story Link sticker or DM
                 </span>
@@ -410,7 +410,7 @@ export default function ShareModal({
                 href="https://www.instagram.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E33B55] hover:bg-[#C92B45] text-white text-xs font-semibold px-3.5 py-2 transition-colors dn-tactile-btn dn-focus-ring"
+                className="min-h-[44px] w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-xs font-semibold px-3.5 py-2 transition-colors dn-tactile-btn dn-focus-ring"
               >
                 <InstagramIcon className="h-4 w-4" />
                 <span>Open Instagram</span>
@@ -424,7 +424,7 @@ export default function ShareModal({
             <label htmlFor="dn-share-url-input" className="sr-only">
               Share link
             </label>
-            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-[#F2F4F8] dark:bg-[#0E172A] p-1.5 pl-3">
+            <div className="flex items-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-[#F8FAFC] dark:bg-[#111827] p-1.5 pl-3">
               <input
                 id="dn-share-url-input"
                 type="text"
@@ -439,7 +439,7 @@ export default function ShareModal({
                 className={`min-h-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition-colors dn-tactile-btn dn-focus-ring ${
                   copiedLink
                     ? 'bg-emerald-600 text-white'
-                    : 'bg-[#101F3A] hover:bg-[#1B3159] dark:bg-[#526FF0] dark:hover:bg-[#3F5DE0] text-white'
+                    : 'bg-[#526FF0] hover:bg-[#3F5CE0] dark:bg-[#526FF0] dark:hover:bg-[#3F5CE0] text-white'
                 }`}
               >
                 {copiedLink ? (
@@ -462,7 +462,7 @@ export default function ShareModal({
             <button
               type="button"
               onClick={handleNativeShare}
-              className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#526FF0]/35 bg-[#526FF0]/[0.08] hover:bg-[#526FF0]/15 dark:bg-[#526FF0]/18 dark:hover:bg-[#526FF0]/28 text-[#101F3A] dark:text-[#C5D1FF] text-sm font-semibold px-4 py-2.5 transition-colors dn-tactile-btn dn-focus-ring"
+              className="min-h-[44px] w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#526FF0]/35 bg-[#526FF0]/[0.08] hover:bg-[#526FF0]/15 dark:bg-[#526FF0]/18 dark:hover:bg-[#526FF0]/28 text-[#1E293B] dark:text-[#C5D1FF] text-sm font-semibold px-4 py-2.5 transition-colors dn-tactile-btn dn-focus-ring"
             >
               <Share2 className="h-4 w-4 text-[#526FF0] dark:text-[#8CA3FF]" />
               <span>More apps / Native Share</span>

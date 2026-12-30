@@ -396,12 +396,12 @@ export default function Home({ mode = 'feed' }) {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white dark:bg-[#0A1120]">
+      <div className="min-h-screen bg-white dark:bg-[#0B1120]">
         {/* Flat Sticky Frosted X-Style Header & Underline Tabs */}
         <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/85 dark:border-slate-800/90">
           <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="font-display text-[19px] font-extrabold tracking-tight text-[#101F3A] dark:text-white leading-tight truncate">
+              <h1 className="font-display text-[19px] font-extrabold tracking-tight text-[#1E293B] dark:text-white leading-tight truncate">
                 {isExplore ? 'Explore' : 'Decide Nepal'}
               </h1>
               <p className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate">
@@ -449,8 +449,8 @@ export default function Home({ mode = 'feed' }) {
                     onClick={() => setFeedScope(tab.id)}
                     className={`relative min-h-[44px] flex items-center justify-center text-[13.5px] transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04] dn-focus-ring ${
                       active
-                        ? 'font-bold text-[#101F3A] dark:text-white'
-                        : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-slate-200'
+                        ? 'font-bold text-[#1E293B] dark:text-white'
+                        : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-slate-200'
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -495,15 +495,15 @@ export default function Home({ mode = 'feed' }) {
                   onClick={() => setSortBy(tab.id)}
                   className={`relative min-h-[44px] flex-1 sm:flex-none px-3.5 flex items-center justify-center text-[13px] shrink-0 transition-colors hover:bg-slate-100/60 dark:hover:bg-white/[0.03] dn-focus-ring ${
                     active
-                      ? 'font-bold text-[#101F3A] dark:text-white'
-                      : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-slate-200'
+                      ? 'font-bold text-[#1E293B] dark:text-white'
+                      : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-slate-200'
                   }`}
                 >
                   <span>{tab.label}</span>
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[3px] w-10 rounded-full bg-[#E33B55]"
+                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[3px] w-10 rounded-full bg-[#526FF0]"
                     />
                   )}
                 </button>
@@ -520,14 +520,14 @@ export default function Home({ mode = 'feed' }) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isExplore ? 'Search polls...' : 'Search posts & polls...'}
-                className="w-full min-h-[44px] text-sm sm:text-xs bg-[#F7F9FC] dark:bg-[#121D33] border border-slate-200/90 dark:border-slate-700/80 rounded-full pl-9 pr-3.5 py-2 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
+                className="w-full min-h-[44px] text-sm sm:text-xs bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700/80 rounded-full pl-9 pr-3.5 py-2 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
               />
             </div>
             <div className="grid grid-cols-2 sm:flex gap-2">
               <select
                 value={selectedCategory}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F7F9FC] dark:bg-[#121D33] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-2 text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
+                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-2 text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
                 aria-label="Filter by category"
               >
                 <option value="All">All topics</option>
@@ -540,7 +540,7 @@ export default function Home({ mode = 'feed' }) {
               <select
                 value={selectedCity}
                 onChange={(e) => handleCityChange(e.target.value)}
-                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F7F9FC] dark:bg-[#121D33] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-2 text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
+                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-2 text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
                 aria-label="Filter by city"
               >
                 <option value="All">All cities</option>
@@ -564,8 +564,8 @@ export default function Home({ mode = 'feed' }) {
                     onClick={() => handleCategoryChange(cat)}
                     className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
                       active
-                        ? 'bg-[#101F3A] dark:bg-[#526FF0] text-white border-transparent'
-                        : 'bg-transparent text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700 hover:border-[#526FF0]/50 hover:text-[#526FF0]'
+                        ? 'bg-[#526FF0] text-white border-transparent'
+                        : 'bg-transparent text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#526FF0]/50 hover:text-[#526FF0]'
                     }`}
                   >
                     {cat}
@@ -577,7 +577,7 @@ export default function Home({ mode = 'feed' }) {
         </div>
 
         {/* Flush Hairline Feed Stream — Zero "Boxes Inside Boxes" */}
-        <div className="bg-white dark:bg-[#0A1120] min-h-[calc(100vh-11rem)]">
+        <div className="bg-white dark:bg-[#0B1120] min-h-[calc(100vh-11rem)]">
           {!isExplore && (
             <PostComposer
               onPostCreated={handlePostCreated}
@@ -598,7 +598,7 @@ export default function Home({ mode = 'feed' }) {
                 <button
                   type="button"
                   onClick={() => setReloadTick((n) => n + 1)}
-                  className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-rose-200 bg-white dark:bg-[#192845] text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 inline-flex items-center gap-1.5 dn-focus-ring"
+                  className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-rose-200 bg-white dark:bg-[#1E293B] text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 inline-flex items-center gap-1.5 dn-focus-ring"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   <span>Retry</span>
@@ -639,7 +639,7 @@ export default function Home({ mode = 'feed' }) {
               <div className="w-12 h-12 rounded-full bg-[#526FF0]/10 text-[#526FF0] flex items-center justify-center mx-auto">
                 <Users className="h-5 w-5" />
               </div>
-              <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                 Sign in to view your Following feed
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
@@ -670,7 +670,7 @@ export default function Home({ mode = 'feed' }) {
                   <SlidersHorizontal className="h-5 w-5" />
                 )}
               </div>
-              <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
+              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
                 {feedScope === 'following'
                   ? 'Your Following feed is quiet'
                   : 'No posts or polls match your filters'}

@@ -64,7 +64,7 @@ export default function RecentActivity() {
         return {
           label: log.action.replace(/_/g, ' '),
           detail: question || '',
-          icon: <Activity className="h-4 w-4 text-[#0f294a]" />,
+          icon: <Activity className="h-4 w-4 text-[#526FF0]" />,
           link: null,
         };
     }
@@ -75,8 +75,8 @@ export default function RecentActivity() {
   return (
     <div className="dn-card p-5">
       <div className="mb-4 flex items-center gap-2">
-        <Activity className="h-5 w-5 text-[#2563eb]" />
-        <h2 className="text-base font-bold text-[#0b1f3a]">Recent Activity</h2>
+        <Activity className="h-5 w-5 text-[#526FF0]" />
+        <h2 className="text-base font-bold text-[#1E293B]">Recent Activity</h2>
       </div>
 
       {loading ? (
@@ -98,7 +98,7 @@ export default function RecentActivity() {
         </div>
       ) : logs.length === 0 ? (
         <div className="py-6 text-center space-y-1">
-          <p className="text-sm font-semibold text-[#0b1f3a]">No recent activity yet</p>
+          <p className="text-sm font-semibold text-[#1E293B]">No recent activity yet</p>
           <p className="text-xs text-slate-500">
             Polls you create or moderate will appear here.
           </p>

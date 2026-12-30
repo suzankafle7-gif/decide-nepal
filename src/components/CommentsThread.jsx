@@ -182,7 +182,7 @@ export default function CommentsThread({
       {user ? (
         <form onSubmit={handleSubmit} className="space-y-2">
           {replyingTo && (
-            <div className="flex items-center justify-between gap-2 rounded-xl bg-[#0f294a]/[0.06] px-3 py-1.5 text-xs text-[#0f294a]">
+            <div className="flex items-center justify-between gap-2 rounded-xl bg-[#526FF0]/[0.06] px-3 py-1.5 text-xs text-[#526FF0]">
               <span className="inline-flex items-center gap-1.5 font-medium truncate">
                 <CornerDownRight className="h-3.5 w-3.5 shrink-0" />
                 Replying to <strong className="truncate">{replyingTo.author || 'Member'}</strong>
@@ -191,7 +191,7 @@ export default function CommentsThread({
                 type="button"
                 onClick={() => setReplyingTo(null)}
                 aria-label="Cancel reply target"
-                className="h-8 w-8 -mr-1.5 rounded-full inline-flex items-center justify-center hover:bg-[#0f294a]/10 dn-focus-ring"
+                className="h-8 w-8 -mr-1.5 rounded-full inline-flex items-center justify-center hover:bg-[#526FF0]/10 dn-focus-ring"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -214,7 +214,7 @@ export default function CommentsThread({
               type="submit"
               disabled={submitting || !text.trim()}
               aria-label="Post reply"
-              className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full bg-[#0f294a] text-white hover:bg-[#173b69] disabled:opacity-40 transition-colors dn-focus-ring"
+              className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full bg-[#526FF0] text-white hover:bg-[#3F5CE0] disabled:opacity-40 transition-colors dn-focus-ring"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -226,7 +226,7 @@ export default function CommentsThread({
         </form>
       ) : (
         <p className="text-xs text-zinc-600">
-          <Link to="/login" className="font-semibold text-[#0f294a] hover:underline">
+          <Link to="/login" className="font-semibold text-[#526FF0] hover:underline">
             Sign in
           </Link>{' '}
           to join the conversation.
@@ -284,7 +284,7 @@ export default function CommentsThread({
                             author: comment.author || 'Member',
                           })
                         }
-                        className="min-h-[44px] px-2.5 -ml-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-[#2563eb] hover:bg-blue-50 inline-flex items-center gap-1 transition-colors dn-focus-ring"
+                        className="min-h-[44px] px-2.5 -ml-2.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-[#526FF0] hover:bg-blue-50 inline-flex items-center gap-1 transition-colors dn-focus-ring"
                       >
                         <CornerDownRight className="h-3.5 w-3.5" />
                         <span>Reply</span>

@@ -94,9 +94,9 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
 
   if (!user) {
     return (
-      <div className="dn-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[#0b1f3a]/15">
+      <div className="dn-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[#526FF0]/15">
         <div>
-          <p className="text-sm font-bold text-[#0b1f3a]">Join the conversation across Nepal</p>
+          <p className="text-sm font-bold text-[#1E293B]">Join the conversation across Nepal</p>
           <p className="text-xs text-slate-500 mt-0.5">
             Sign in to share posts, photos, or create community polls.
           </p>
@@ -372,7 +372,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
   return (
     <section
       aria-label="Create post or poll"
-      className="px-4 py-3.5 sm:px-5 border-b border-slate-200/85 dark:border-slate-800/90 bg-white dark:bg-[#0A1120] space-y-3"
+      className="px-4 py-3.5 sm:px-5 border-b border-slate-200/85 dark:border-slate-800/90 bg-white dark:bg-[#0B1120] space-y-3"
     >
       {/* Mode Switcher */}
       <div className="flex items-center justify-between gap-2">
@@ -391,8 +391,8 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             }}
             className={`min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
               mode === 'post'
-                ? 'bg-[#0b1f3a] text-white shadow-sm'
-                : 'text-slate-600 hover:text-[#0b1f3a]'
+                ? 'bg-[#526FF0] text-white shadow-sm'
+                : 'text-slate-600 hover:text-[#1E293B]'
             }`}
           >
             <MessageSquarePlus className="h-3.5 w-3.5" />
@@ -408,8 +408,8 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             }}
             className={`min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
               mode === 'poll'
-                ? 'bg-[#0b1f3a] text-white shadow-sm'
-                : 'text-slate-600 hover:text-[#0b1f3a]'
+                ? 'bg-[#526FF0] text-white shadow-sm'
+                : 'text-slate-600 hover:text-[#1E293B]'
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -433,7 +433,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             onChange={(e) => setPostContent(e.target.value)}
             placeholder="Share an update, civic observation, or photo with Nepal..."
             aria-label="Write a post"
-            className="w-full text-sm bg-zinc-50/70 border border-zinc-200/90 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none resize-none transition-all"
+            className="w-full text-sm bg-zinc-50/70 border border-zinc-200/90 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none resize-none transition-all"
           />
 
           {postMediaPreview && (
@@ -470,7 +470,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                 type="button"
                 onClick={() => postImageInputRef.current?.click()}
                 disabled={submitting}
-                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 hover:text-[#0f294a] inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 hover:text-[#526FF0] inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
               >
                 <ImagePlus className="h-4 w-4" />
                 <span>Photo</span>
@@ -480,7 +480,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
                 aria-label="Post topic"
-                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 focus:bg-white focus:border-[#526FF0] focus:outline-none"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -493,7 +493,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 aria-label="Post city"
-                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+                className="min-h-[44px] max-w-full min-w-0 text-xs font-medium bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-2 text-zinc-700 focus:bg-white focus:border-[#526FF0] focus:outline-none"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -521,7 +521,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask Nepal a poll question..."
             aria-label="Poll question"
-            className="w-full min-h-[44px] text-sm font-medium bg-zinc-50/70 border border-zinc-200/90 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none"
+            className="w-full min-h-[44px] text-sm font-medium bg-zinc-50/70 border border-zinc-200/90 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none"
           />
 
           <div className="space-y-2">
@@ -541,10 +541,10 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                     }
                     placeholder={`Option ${idx + 1}`}
                     aria-label={`Poll option ${idx + 1}`}
-                    className="flex-1 min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3 py-2 focus:border-[#0f294a] focus:outline-none"
+                    className="flex-1 min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3 py-2 focus:border-[#526FF0] focus:outline-none"
                   />
                   <label
-                    className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 hover:text-[#0f294a] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
+                    className="min-h-[44px] min-w-[44px] px-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 hover:text-[#526FF0] inline-flex items-center justify-center gap-1 cursor-pointer shrink-0"
                     title="Attach photo to option"
                   >
                     <ImagePlus className="h-4 w-4" />
@@ -605,7 +605,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
                 <button
                   type="button"
                   onClick={() => setOptions((prev) => [...prev, makeOptionRow(prev.length)])}
-                  className="min-h-[44px] px-3 py-1.5 rounded-xl border border-dashed border-zinc-300 text-xs font-semibold text-[#0f294a] hover:border-[#0f294a] inline-flex items-center gap-1 dn-focus-ring"
+                  className="min-h-[44px] px-3 py-1.5 rounded-xl border border-dashed border-zinc-300 text-xs font-semibold text-[#526FF0] hover:border-[#526FF0] inline-flex items-center gap-1 dn-focus-ring"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add option</span>
@@ -731,7 +731,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               onChange={(e) => setMethodologyNote(e.target.value)}
               placeholder="Optional methodology note (audience, framing, limitations)..."
               aria-label="Methodology note"
-              className="w-full min-h-[44px] text-xs bg-zinc-50/70 border border-zinc-200 rounded-xl px-3.5 py-2 focus:bg-white focus:border-[#0f294a] focus:outline-none"
+              className="w-full min-h-[44px] text-xs bg-zinc-50/70 border border-zinc-200 rounded-xl px-3.5 py-2 focus:bg-white focus:border-[#526FF0] focus:outline-none"
             />
           )}
         </form>

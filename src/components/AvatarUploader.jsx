@@ -413,7 +413,7 @@ export default function AvatarUploader({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={uploading || removing || restoring}
-              className="min-h-[44px] px-4 py-2 bg-[#0f294a] hover:bg-[#173b69] text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
+              className="min-h-[44px] px-4 py-2 bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold rounded-xl inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
             >
               <Upload className="h-4 w-4" />
               <span>{avatarUrl ? 'Replace photo' : 'Upload photo'}</span>
@@ -543,7 +543,7 @@ export default function AvatarUploader({
               {/* Circular Crop Viewport */}
               <div className="flex flex-col items-center gap-2.5">
                 <div
-                  className="relative rounded-full overflow-hidden bg-zinc-900 ring-4 ring-[#0f294a]/15 shadow-inner select-none cursor-grab active:cursor-grabbing"
+                  className="relative rounded-full overflow-hidden bg-zinc-900 ring-4 ring-[#526FF0]/20 shadow-inner select-none cursor-grab active:cursor-grabbing"
                   style={{
                     width: `${PREVIEW_FRAME_PX}px`,
                     height: `${PREVIEW_FRAME_PX}px`,
@@ -599,7 +599,7 @@ export default function AvatarUploader({
                     onChange={(e) => handleZoomChange(parseFloat(e.target.value))}
                     disabled={uploading}
                     aria-label="Zoom level"
-                    className="flex-1 h-11 accent-[#0f294a] cursor-pointer"
+                    className="flex-1 h-11 accent-[#526FF0] cursor-pointer"
                   />
                   <button
                     type="button"
@@ -650,7 +650,7 @@ export default function AvatarUploader({
                   type="button"
                   onClick={handleSaveCroppedAvatar}
                   disabled={uploading || !naturalSize}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[#0f294a] hover:bg-[#173b69] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
+                  className="min-h-[44px] px-5 py-2 rounded-xl bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
                 >
                   {uploading ? (
                     <>

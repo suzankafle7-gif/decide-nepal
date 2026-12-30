@@ -291,7 +291,7 @@ export default function FollowersModal({
                 onClick={() => setActiveTab(tab.id)}
                 className={`relative min-h-[48px] py-3 text-sm font-semibold transition-colors flex items-center justify-center gap-1.5 dn-focus-ring ${
                   isSelected
-                    ? 'text-[#0f294a]'
+                    ? 'text-[#526FF0]'
                     : 'text-zinc-500 hover:text-zinc-800'
                 }`}
               >
@@ -299,7 +299,7 @@ export default function FollowersModal({
                 {typeof tab.count === 'number' && (
                   <span
                     className={`text-xs font-semibold tabular-nums ${
-                      isSelected ? 'text-[#0f294a]/80' : 'text-zinc-400'
+                      isSelected ? 'text-[#526FF0]/80' : 'text-zinc-400'
                     }`}
                   >
                     {tab.count}
@@ -314,7 +314,7 @@ export default function FollowersModal({
               activeTab === 'following' ? 'translate-x-full' : 'translate-x-0'
             }`}
           >
-            <span className="block h-full w-full rounded-full bg-[#0f294a]" />
+            <span className="block h-full w-full rounded-full bg-[#526FF0]" />
           </span>
         </div>
 
@@ -397,7 +397,7 @@ export default function FollowersModal({
                       size="md"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-zinc-900 group-hover:text-[#0f294a] truncate transition-colors">
+                      <p className="text-sm font-semibold text-zinc-900 group-hover:text-[#526FF0] truncate transition-colors">
                         {person.full_name || person.username || 'User'}
                       </p>
                       {person.username && (

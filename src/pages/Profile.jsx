@@ -405,7 +405,7 @@ export default function Profile() {
       <Layout>
         <div className="min-h-[70vh] bg-zinc-50/70 flex items-center justify-center p-4">
           <div className="w-full max-w-md dn-card p-8 text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-full bg-[#0f294a]/10 text-[#0f294a] flex items-center justify-center">
+            <div className="w-12 h-12 mx-auto rounded-full bg-[#526FF0]/10 text-[#526FF0] flex items-center justify-center">
               <User className="h-6 w-6" />
             </div>
             <h1 className="text-xl font-bold text-zinc-900">Sign in to view your profile</h1>
@@ -415,7 +415,7 @@ export default function Profile() {
             <div className="flex gap-3 pt-2">
               <Link
                 to="/login"
-                className="flex-1 min-h-[44px] inline-flex items-center justify-center py-2.5 bg-[#0f294a] hover:bg-[#173b69] text-white rounded-xl text-sm font-semibold dn-focus-ring"
+                className="flex-1 min-h-[44px] inline-flex items-center justify-center py-2.5 bg-[#526FF0] hover:bg-[#3F5CE0] text-white rounded-xl text-sm font-semibold dn-focus-ring"
               >
                 Sign In
               </Link>
@@ -452,7 +452,7 @@ export default function Profile() {
           >
             <Link
               to="/"
-              className="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#0f294a] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+              className="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
             >
               <HomeIcon className="h-3.5 w-3.5" />
               <span>Feed</span>
@@ -468,14 +468,14 @@ export default function Profile() {
             <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 to="/discover"
-                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#526FF0] hover:bg-zinc-50 inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
               >
                 <Users className="h-4 w-4" />
                 <span className="hidden sm:inline">Discover</span>
               </Link>
               <Link
                 to="/settings"
-                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#0f294a] hover:bg-zinc-50 inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
+                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 hover:text-[#526FF0] hover:bg-zinc-50 inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
               >
                 <SettingsIcon className="h-4 w-4" />
                 <span className="hidden sm:inline">Settings</span>
@@ -504,7 +504,7 @@ export default function Profile() {
               )}
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-[#E33B55]"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1 bg-[#526FF0]"
               />
             </div>
             <div className="px-5 sm:px-6 pb-6">
@@ -520,7 +520,7 @@ export default function Profile() {
                   <button
                     type="button"
                     onClick={() => setEditing((prev) => !prev)}
-                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#0f294a] bg-[#0f294a]/[0.06] hover:bg-[#0f294a]/12 border border-[#0f294a]/15 rounded-xl transition-colors dn-tactile-btn dn-focus-ring"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-[#526FF0] bg-[#526FF0]/[0.06] hover:bg-[#526FF0]/12 border border-[#526FF0]/15 rounded-xl transition-colors dn-tactile-btn dn-focus-ring"
                   >
                     {editing ? <X className="h-4 w-4" /> : <Edit3 className="h-4 w-4" />}
                     <span>{editing ? 'Close Editor' : 'Edit Profile'}</span>
@@ -541,7 +541,7 @@ export default function Profile() {
                   <h2 className="text-xl font-bold text-zinc-900">{displayName}</h2>
                   {city && (
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700">
-                      <MapPin className="h-3 w-3 text-[#b91c3c]" />
+                      <MapPin className="h-3 w-3 text-[#526FF0]" />
                       {city}
                     </span>
                   )}
@@ -618,7 +618,7 @@ export default function Profile() {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Your name"
-                        className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -630,7 +630,7 @@ export default function Profile() {
                         value={username}
                         onChange={(e) => setUsername(e.target.value)}
                         placeholder="Username (optional)"
-                        className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -645,7 +645,7 @@ export default function Profile() {
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="Kathmandu, Chitwan, Pokhara..."
-                        className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                        className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -658,14 +658,14 @@ export default function Profile() {
                       onChange={(e) => setBio(e.target.value)}
                       rows="2"
                       placeholder="Tell the community a bit about you..."
-                      className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                      className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="submit"
                       disabled={saving}
-                      className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#0f294a] hover:bg-[#173b69] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-70 dn-tactile-btn dn-focus-ring"
+                      className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#526FF0] hover:bg-[#3F5CE0] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-70 dn-tactile-btn dn-focus-ring"
                     >
                       <Save className="h-4 w-4" />
                       {saving ? 'Saving...' : 'Save Changes'}
@@ -686,7 +686,7 @@ export default function Profile() {
           {/* Compact Stats */}
           <section className="grid grid-cols-3 gap-3">
             <div className="dn-card p-4 text-center min-h-[84px] flex flex-col justify-center">
-              <BarChart3 className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
+              <BarChart3 className="h-4 w-4 mx-auto text-[#526FF0] mb-1" />
               <div className="text-xl font-bold text-zinc-900 tabular-nums">
                 {myPosts.length + myPolls.length}
               </div>
@@ -697,7 +697,7 @@ export default function Profile() {
               onClick={() => setFollowModalTab('followers')}
               className="dn-card dn-card-interactive p-4 text-center min-h-[84px] flex flex-col justify-center hover:bg-zinc-50/80 dn-focus-ring"
             >
-              <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
+              <User className="h-4 w-4 mx-auto text-[#526FF0] mb-1" />
               <div className="text-xl font-bold text-zinc-900 tabular-nums">
                 {followerCount === null ? (
                   <span className="inline-block h-6 w-8 rounded bg-zinc-100 animate-pulse align-middle" />
@@ -712,7 +712,7 @@ export default function Profile() {
               onClick={() => setFollowModalTab('following')}
               className="dn-card dn-card-interactive p-4 text-center min-h-[84px] flex flex-col justify-center hover:bg-zinc-50/80 dn-focus-ring"
             >
-              <User className="h-4 w-4 mx-auto text-[#0f294a] mb-1" />
+              <User className="h-4 w-4 mx-auto text-[#526FF0] mb-1" />
               <div className="text-xl font-bold text-zinc-900 tabular-nums">
                 {followingCount === null ? (
                   <span className="inline-block h-6 w-8 rounded bg-zinc-100 animate-pulse align-middle" />
@@ -742,8 +742,8 @@ export default function Profile() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`min-h-[44px] shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
                       isSelected
-                        ? 'bg-[#0b1f3a] text-white shadow-sm'
-                        : 'text-slate-600 hover:text-[#0b1f3a]'
+                        ? 'bg-[#526FF0] text-white shadow-sm'
+                        : 'text-slate-600 hover:text-[#1E293B]'
                     }`}
                   >
                     <span>{tab.label}</span>
@@ -786,7 +786,7 @@ export default function Profile() {
                   </p>
                   <Link
                     to="/"
-                    className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold transition-colors dn-focus-ring"
+                    className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-xs font-semibold transition-colors dn-focus-ring"
                   >
                     <HomeIcon className="h-4 w-4" />
                     Go to Feed
@@ -825,7 +825,7 @@ export default function Profile() {
                   </p>
                   <Link
                     to="/create"
-                    className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#0f294a] hover:bg-[#173b69] text-white text-xs font-semibold transition-colors dn-focus-ring"
+                    className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-xs font-semibold transition-colors dn-focus-ring"
                   >
                     <Plus className="h-4 w-4" />
                     Create your first poll
@@ -843,7 +843,7 @@ export default function Profile() {
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#0f294a]/10 text-[#0f294a] truncate">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#526FF0]/10 text-[#526FF0] truncate">
                               {poll.category || 'General'}
                             </span>
                             <span
@@ -899,7 +899,7 @@ export default function Profile() {
                         className="block dn-card dn-card-interactive p-4 space-y-1.5 dn-focus-ring"
                       >
                         <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
-                          <span className="font-semibold text-[#0f294a]">
+                          <span className="font-semibold text-[#526FF0]">
                             {reply.poll_id ? 'Reply on Poll' : 'Reply on Post'}
                           </span>
                           <span className="tabular-nums">

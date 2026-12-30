@@ -200,7 +200,7 @@ export default function EditPoll() {
                   onChange={(e) => setQuestion(e.target.value)}
                   rows="3"
                   required
-                  className="w-full p-3 border border-zinc-200 rounded-xl text-sm focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none"
+                  className="w-full p-3 border border-zinc-200 rounded-xl text-sm focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none"
                 />
               </div>
 
@@ -212,7 +212,7 @@ export default function EditPoll() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white focus:border-[#526FF0] focus:outline-none"
                   >
                     {[...new Set([category, ...CATEGORIES].filter(Boolean))].map((cat) => (
                       <option key={cat} value={cat}>
@@ -229,7 +229,7 @@ export default function EditPoll() {
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm focus:border-[#526FF0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -253,7 +253,7 @@ export default function EditPoll() {
                           )
                         )
                       }
-                      className="flex-1 min-h-[44px] px-3 py-2 bg-white border border-zinc-200 rounded-xl text-sm focus:border-[#0f294a] focus:outline-none"
+                      className="flex-1 min-h-[44px] px-3 py-2 bg-white border border-zinc-200 rounded-xl text-sm focus:border-[#526FF0] focus:outline-none"
                       required
                     />
                     <label className="min-h-[44px] cursor-pointer px-3 py-2 bg-white hover:bg-zinc-50 border border-zinc-200 rounded-xl text-xs font-semibold text-zinc-700 inline-flex items-center gap-1.5 shrink-0">
@@ -313,7 +313,7 @@ export default function EditPoll() {
                       },
                     ])
                   }
-                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-dashed border-zinc-300 text-xs font-semibold text-[#0f294a] hover:border-[#0f294a] inline-flex items-center gap-1.5 dn-focus-ring"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl border border-dashed border-zinc-300 text-xs font-semibold text-[#526FF0] hover:border-[#526FF0] inline-flex items-center gap-1.5 dn-focus-ring"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Add option</span>
@@ -330,7 +330,7 @@ export default function EditPoll() {
                   <select
                     value={pollKind}
                     onChange={(e) => setPollKind(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white focus:border-[#526FF0] focus:outline-none"
                   >
                     <option value="community">Community</option>
                     <option value="research">Research</option>
@@ -343,7 +343,7 @@ export default function EditPoll() {
                   <select
                     value={voteVisibility}
                     onChange={(e) => setVoteVisibility(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm bg-white focus:border-[#526FF0] focus:outline-none"
                   >
                     <option value="anonymous">Anonymous</option>
                     <option value="public_voters">Public Voters</option>
@@ -362,7 +362,7 @@ export default function EditPoll() {
                     value={methodologyNote}
                     onChange={(e) => setMethodologyNote(e.target.value)}
                     placeholder="Describe target audience or framing notes..."
-                    className="w-full p-3 border border-zinc-200 rounded-xl text-sm focus:border-[#0f294a] focus:outline-none"
+                    className="w-full p-3 border border-zinc-200 rounded-xl text-sm focus:border-[#526FF0] focus:outline-none"
                   />
                 </div>
               )}
@@ -375,7 +375,7 @@ export default function EditPoll() {
                   type="date"
                   value={expiry}
                   onChange={(e) => setExpiry(e.target.value)}
-                  className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm focus:border-[#0f294a] focus:outline-none"
+                  className="w-full min-h-[44px] px-3 py-2 border border-zinc-200 rounded-xl text-sm focus:border-[#526FF0] focus:outline-none"
                 />
               </div>
             </div>
@@ -383,7 +383,7 @@ export default function EditPoll() {
             <button
               type="submit"
               disabled={isSaving || options.some((o) => o.uploading)}
-              className="w-full min-h-[48px] bg-[#0f294a] hover:bg-[#173b69] text-white py-3 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60 dn-tactile-btn dn-focus-ring"
+              className="w-full min-h-[48px] bg-[#526FF0] hover:bg-[#3F5CE0] text-white py-3 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60 dn-tactile-btn dn-focus-ring"
             >
               {isSaving ? (
                 <>

@@ -3,28 +3,32 @@
 @tailwind utilities;
 
 :root {
-  /* Decide Nepal Global Palette */
-  --dn-midnight: #101F3A;
-  --dn-midnight-elevated: #172B4F;
-  --dn-navy: #101F3A;
-  --dn-navy-hover: #1A315A;
-  --dn-coral: #E33B55;
-  --dn-coral-hover: #C92B45;
-  --dn-crimson: #C92B45;
+  /* Decide Nepal Brand Palette (Synced with Electric Blue #526FF0 & Deep Slate #1E293B) */
+  --dn-primary: #526FF0;
+  --dn-primary-hover: #3F5CE0;
+  --dn-primary-soft: #EEF2FF;
+  --dn-midnight: #1E293B;
+  --dn-midnight-elevated: #0F172A;
+  --dn-navy: #1E293B;
+  --dn-navy-hover: #0F172A;
+  --dn-coral: #526FF0;
+  --dn-coral-hover: #3F5CE0;
+  --dn-crimson: #3F5CE0;
   --dn-electric: #526FF0;
-  --dn-electric-hover: #3D5BE0;
-  --dn-electric-soft: rgba(82, 111, 240, 0.12);
+  --dn-electric-hover: #3F5CE0;
+  --dn-electric-soft: #EEF2FF;
 
   /* Light Mode Surfaces & Ink */
-  --dn-ink: #101F3A;
-  --dn-ink-body: #25334D;
-  --dn-ink-muted: #5C6B84;
+  --dn-bg: #FFFFFF;
+  --dn-ink: #1E293B;
+  --dn-ink-body: #334155;
+  --dn-ink-muted: #64748B;
   --dn-surface: #FFFFFF;
-  --dn-surface-subtle: #F2F4F8;
-  --dn-surface-muted: #E9EEF5;
-  --dn-border: rgba(16, 31, 58, 0.1);
-  --dn-border-strong: rgba(16, 31, 58, 0.18);
-  --dn-frosted-bg: rgba(255, 255, 255, 0.88);
+  --dn-surface-subtle: #F8FAFC;
+  --dn-surface-muted: #F1F5F9;
+  --dn-border: #E2E8F0;
+  --dn-border-strong: #CBD5E1;
+  --dn-frosted-bg: rgba(255, 255, 255, 0.9);
   --dn-focus-offset: #FFFFFF;
 
   /* Radii */
@@ -35,11 +39,11 @@
   --dn-radius-pill: 9999px;
 
   /* Restrained Architectural Elevation */
-  --dn-shadow-xs: 0 1px 2px rgba(16, 31, 58, 0.045), 0 1px 1px rgba(16, 31, 58, 0.025);
-  --dn-shadow-sm: 0 3px 10px -3px rgba(16, 31, 58, 0.08), 0 1px 2px rgba(16, 31, 58, 0.045);
-  --dn-shadow-md: 0 12px 28px -10px rgba(16, 31, 58, 0.14), 0 2px 6px -2px rgba(16, 31, 58, 0.06);
-  --dn-shadow-float: 0 12px 28px -6px rgba(227, 59, 85, 0.36), 0 4px 10px -2px rgba(16, 31, 58, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-  --dn-shadow-modal: 0 24px 48px -12px rgba(16, 31, 58, 0.28), 0 6px 16px -4px rgba(16, 31, 58, 0.12);
+  --dn-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.045), 0 1px 1px rgba(15, 23, 42, 0.025);
+  --dn-shadow-sm: 0 3px 10px -3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.045);
+  --dn-shadow-md: 0 12px 28px -10px rgba(15, 23, 42, 0.14), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --dn-shadow-float: 0 12px 28px -6px rgba(82, 111, 240, 0.38), 0 4px 10px -2px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --dn-shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.28), 0 6px 16px -4px rgba(15, 23, 42, 0.12);
 
   /* Purposeful Lightweight Motion (150-220ms) */
   --dn-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -53,26 +57,30 @@
   --dn-font-display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Premium Dark Mode Palette */
+/* Dark Mode Palette (#0B1120 bg, #111827 surface, #1E293B border, #F8FAFC text, #94A3B8 muted) */
 :root.dark {
-  --dn-midnight: #101F3A;
-  --dn-midnight-elevated: #172B4F;
+  --dn-primary: #526FF0;
+  --dn-primary-hover: #3F5CE0;
+  --dn-primary-soft: rgba(82, 111, 240, 0.16);
+  --dn-midnight: #111827;
+  --dn-midnight-elevated: #1E293B;
   --dn-navy: #526FF0;
-  --dn-navy-hover: #6983F5;
-  --dn-electric: #6B85FF;
-  --dn-electric-hover: #8197FF;
-  --dn-electric-soft: rgba(107, 133, 255, 0.18);
+  --dn-navy-hover: #3F5CE0;
+  --dn-electric: #526FF0;
+  --dn-electric-hover: #3F5CE0;
+  --dn-electric-soft: rgba(82, 111, 240, 0.16);
 
-  --dn-ink: #F1F5FB;
-  --dn-ink-body: #D6DFEE;
-  --dn-ink-muted: #93A3BE;
-  --dn-surface: #121D33;
-  --dn-surface-subtle: #0A1120;
-  --dn-surface-muted: #192845;
-  --dn-border: rgba(148, 169, 209, 0.16);
-  --dn-border-strong: rgba(148, 169, 209, 0.28);
-  --dn-frosted-bg: rgba(12, 20, 36, 0.88);
-  --dn-focus-offset: #121D33;
+  --dn-bg: #0B1120;
+  --dn-ink: #F8FAFC;
+  --dn-ink-body: #E2E8F0;
+  --dn-ink-muted: #94A3B8;
+  --dn-surface: #111827;
+  --dn-surface-subtle: #0B1120;
+  --dn-surface-muted: #1E293B;
+  --dn-border: #1E293B;
+  --dn-border-strong: #334155;
+  --dn-frosted-bg: rgba(11, 17, 32, 0.88);
+  --dn-focus-offset: #111827;
 
   --dn-shadow-xs: 0 1px 2px rgba(2, 6, 16, 0.36);
   --dn-shadow-sm: 0 4px 12px -2px rgba(2, 6, 16, 0.44);
@@ -82,17 +90,17 @@
 
 /* High-contrast accessibility preference (Light & Dark aware) */
 :root[data-contrast='high'] {
-  --dn-ink: #050C1A;
-  --dn-ink-muted: #2B3952;
-  --dn-border: rgba(16, 31, 58, 0.34);
-  --dn-border-strong: rgba(16, 31, 58, 0.56);
+  --dn-ink: #0F172A;
+  --dn-ink-muted: #334155;
+  --dn-border: #94A3B8;
+  --dn-border-strong: #475569;
 }
 
 :root.dark[data-contrast='high'] {
   --dn-ink: #FFFFFF;
   --dn-ink-muted: #CBD5E1;
-  --dn-border: rgba(203, 213, 225, 0.34);
-  --dn-border-strong: rgba(226, 232, 240, 0.55);
+  --dn-border: #475569;
+  --dn-border-strong: #94A3B8;
 }
 
 @layer base {
@@ -162,7 +170,8 @@
 :root.dark .text-slate-900,
 :root.dark .text-\[\#0b1f3a\],
 :root.dark .text-\[\#0f294a\],
-:root.dark .text-\[\#101F3A\] {
+:root.dark .text-\[\#101F3A\],
+:root.dark .text-\[\#1E293B\] {
   color: var(--dn-ink);
 }
 
@@ -185,14 +194,14 @@
 :root.dark input:not([type='range']):not([type='checkbox']):not([type='radio']),
 :root.dark textarea,
 :root.dark select {
-  background-color: #0E172A;
+  background-color: #0B1120;
   color: var(--dn-ink);
   border-color: var(--dn-border-strong);
 }
 
 :root.dark input::placeholder,
 :root.dark textarea::placeholder {
-  color: #7D8FA9;
+  color: #94A3B8;
 }
 
 :root.dark .hover\:bg-zinc-50:hover,
@@ -238,11 +247,11 @@
   }
 
   .dn-midnight-surface {
-    background: linear-gradient(155deg, #162B4E 0%, #101F3A 58%, #0C182E 100%);
-    color: #FFFFFF;
+    background: linear-gradient(155deg, #1E293B 0%, #111827 60%, #0B1120 100%);
+    color: #F8FAFC;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 8px 20px -10px rgba(8, 17, 34, 0.45);
+      0 8px 20px -10px rgba(11, 17, 32, 0.45);
   }
 
   .dn-card {
@@ -253,16 +262,16 @@
   }
 
   .dn-rail-card {
-    background-color: #F7F9FC;
-    border: 1px solid var(--dn-border);
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
     border-radius: 1rem;
     padding: 0.95rem 1rem;
     box-shadow: var(--dn-shadow-xs);
   }
 
   :root.dark .dn-rail-card {
-    background-color: #121D33;
-    border-color: rgba(148, 169, 209, 0.16);
+    background-color: #111827;
+    border-color: #1E293B;
   }
 
   .dn-card-interactive {
@@ -307,28 +316,28 @@
   }
 
   .dn-btn-primary {
-    @apply min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#101F3A] hover:bg-[#1B3159] dark:bg-[#526FF0] dark:hover:bg-[#3F5DE0] text-white text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed dn-tactile-btn dn-focus-ring;
+    @apply min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold shadow-sm disabled:opacity-50 disabled:cursor-not-allowed dn-tactile-btn dn-focus-ring;
   }
 
   .dn-btn-coral {
     @apply min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed dn-tactile-btn dn-focus-ring;
-    background: linear-gradient(180deg, #EC4863 0%, #E33B55 58%, #D12C46 100%);
+    background: linear-gradient(180deg, #5E7AF6 0%, #526FF0 58%, #3F5CE0 100%);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.24),
-      0 6px 16px -6px rgba(227, 59, 85, 0.46),
-      0 1px 2px rgba(16, 31, 58, 0.12);
+      0 6px 16px -6px rgba(82, 111, 240, 0.46),
+      0 1px 2px rgba(15, 23, 42, 0.12);
   }
 
   .dn-btn-coral:not(:disabled):hover {
-    background: linear-gradient(180deg, #E33B55 0%, #D32E49 60%, #BD233C 100%);
+    background: linear-gradient(180deg, #526FF0 0%, #3F5CE0 60%, #344FD0 100%);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.22),
-      0 10px 20px -6px rgba(227, 59, 85, 0.52),
-      0 2px 4px rgba(16, 31, 58, 0.16);
+      0 10px 20px -6px rgba(82, 111, 240, 0.52),
+      0 2px 4px rgba(15, 23, 42, 0.16);
   }
 
   .dn-btn-secondary {
-    @apply min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#192845] hover:bg-[#F2F4F8] dark:hover:bg-[#223459] text-[#101F3A] dark:text-slate-100 text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed dn-tactile-btn dn-focus-ring;
+    @apply min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] text-[#1E293B] dark:text-[#F8FAFC] text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed dn-tactile-btn dn-focus-ring;
   }
 
   .dn-alert-error {
@@ -340,7 +349,7 @@
   }
 
   .dn-toast {
-    @apply inline-flex items-center gap-2 rounded-full bg-[#101F3A] dark:bg-[#526FF0] text-white px-3.5 py-1.5 text-xs font-semibold shadow-md;
+    @apply inline-flex items-center gap-2 rounded-full bg-[#1E293B] dark:bg-[#526FF0] text-white px-3.5 py-1.5 text-xs font-semibold shadow-md;
     animation: toastIn var(--dn-dur-fast) var(--dn-ease-spring) both;
   }
 
@@ -384,7 +393,7 @@
   }
 
   .dn-fab {
-    background: linear-gradient(180deg, #EC4863 0%, #E33B55 58%, #D12C46 100%);
+    background: linear-gradient(180deg, #5E7AF6 0%, #526FF0 58%, #3F5CE0 100%);
     box-shadow: var(--dn-shadow-float);
     bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
     right: 1rem;
@@ -403,7 +412,7 @@
 
   .dn-fab:hover {
     transform: translateY(-2px);
-    background: linear-gradient(180deg, #E33B55 0%, #D32E49 60%, #BD233C 100%);
+    background: linear-gradient(180deg, #526FF0 0%, #3F5CE0 60%, #344FD0 100%);
   }
 
   .dn-fab:active {

@@ -78,7 +78,7 @@ export function applyUiPrefs(prefs) {
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#0B1324' : '#101F3A');
+      metaTheme.setAttribute('content', isDark ? '#0B1120' : '#526FF0');
     }
   }
 

@@ -218,7 +218,7 @@ export default function FollowButton({
         className={`group dn-tactile-btn dn-focus-ring ${sizeClasses} inline-flex items-center justify-center gap-1.5 disabled:opacity-70 disabled:cursor-not-allowed ${
           isFollowing
             ? 'bg-zinc-100 hover:bg-red-50 border border-zinc-200/90 hover:border-red-200 text-zinc-800 hover:text-red-600'
-            : 'bg-[#0f294a] hover:bg-[#173b69] text-white shadow-sm hover:shadow'
+            : 'bg-[#526FF0] hover:bg-[#3F5CE0] text-white shadow-sm hover:shadow'
         }`}
       >
         {loading ? (

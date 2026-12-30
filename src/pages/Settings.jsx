@@ -64,7 +64,7 @@ function ToggleRow({
       >
         <span
           className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-            checked ? 'bg-[#2563eb]' : 'bg-slate-300'
+            checked ? 'bg-[#526FF0]' : 'bg-slate-300'
           }`}
         >
           <span
@@ -346,14 +346,14 @@ export default function Settings() {
           >
             <Link
               to="/"
-              className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#0f294a] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+              className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
             >
               Feed
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
             <Link
               to="/profile"
-              className="inline-flex items-center min-h-[32px] px-1.5 rounded-lg hover:text-[#0f294a] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+              className="inline-flex items-center min-h-[32px] px-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
             >
               Profile
             </Link>
@@ -363,7 +363,7 @@ export default function Settings() {
 
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-[#0b1f3a]">
+              <h1 className="text-lg font-extrabold tracking-tight text-[#1E293B]">
                 Settings
               </h1>
               <p className="text-xs text-slate-500">
@@ -374,7 +374,7 @@ export default function Settings() {
               to="/profile"
               className="dn-btn-secondary !px-3.5 text-xs shrink-0"
             >
-              <User className="h-3.5 w-3.5 text-[#2563eb]" />
+              <User className="h-3.5 w-3.5 text-[#526FF0]" />
               <span>View Profile</span>
             </Link>
           </div>
@@ -385,7 +385,7 @@ export default function Settings() {
               <a
                 key={sec.id}
                 href={`#${sec.id}`}
-                className="min-h-[44px] px-3.5 py-2 rounded-full bg-white border border-slate-200/90 text-xs font-semibold text-slate-700 hover:text-[#2563eb] hover:border-[#2563eb]/40 hover:bg-blue-50/40 inline-flex items-center gap-1.5 shrink-0 transition-colors dn-focus-ring"
+                className="min-h-[44px] px-3.5 py-2 rounded-full bg-white border border-slate-200/90 text-xs font-semibold text-slate-700 hover:text-[#526FF0] hover:border-[#526FF0]/40 hover:bg-blue-50/40 inline-flex items-center gap-1.5 shrink-0 transition-colors dn-focus-ring"
               >
                 <sec.icon className="h-3.5 w-3.5" />
                 <span>{sec.label}</span>
@@ -398,7 +398,7 @@ export default function Settings() {
           {/* 1. Account & Profile */}
           <section id="account" className="dn-card p-5 space-y-5 scroll-mt-44">
             <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#0f294a]/10 text-[#0f294a] inline-flex items-center justify-center">
+              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
                 <User className="h-4 w-4" />
               </span>
               <div>
@@ -431,7 +431,7 @@ export default function Settings() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -447,7 +447,7 @@ export default function Settings() {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="username"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -467,7 +467,7 @@ export default function Settings() {
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     placeholder="Kathmandu, Pokhara, Chitwan..."
-                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -486,7 +486,7 @@ export default function Settings() {
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Tell the Decide Nepal community about yourself..."
-                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                 />
                 <p className="mt-1 text-[11px] text-zinc-400 text-right tabular-nums">
                   {bio.length}/280
@@ -535,7 +535,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={savingAccount}
-                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#0f294a] hover:bg-[#173b69] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
                 >
                   {savingAccount ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -551,7 +551,7 @@ export default function Settings() {
           {/* 2. Privacy & Social */}
           <section id="privacy" className="dn-card p-5 space-y-4 scroll-mt-44">
             <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#0f294a]/10 text-[#0f294a] inline-flex items-center justify-center">
+              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
                 <Shield className="h-4 w-4" />
               </span>
               <div>
@@ -627,7 +627,7 @@ export default function Settings() {
           {/* 3. Notifications */}
           <section id="notifications" className="dn-card p-5 space-y-4 scroll-mt-44">
             <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#0f294a]/10 text-[#0f294a] inline-flex items-center justify-center">
+              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
                 <Bell className="h-4 w-4" />
               </span>
               <div>
@@ -688,7 +688,7 @@ export default function Settings() {
           {/* 4. Appearance & Accessibility */}
           <section id="appearance" className="dn-card p-5 space-y-4 scroll-mt-44">
             <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#0f294a]/10 text-[#0f294a] inline-flex items-center justify-center">
+              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
                 <Eye className="h-4 w-4" />
               </span>
               <div>
@@ -737,7 +737,7 @@ export default function Settings() {
                       aria-pressed={active}
                       className={`min-h-[56px] p-3.5 rounded-xl border text-left transition-all dn-focus-ring ${
                         active
-                          ? 'border-[#0f294a] bg-[#0f294a]/[0.05] ring-1 ring-[#0f294a]/20'
+                          ? 'border-[#526FF0] bg-[#526FF0]/[0.06] ring-1 ring-[#526FF0]/25'
                           : 'border-zinc-200 bg-white hover:bg-zinc-50'
                       }`}
                     >
@@ -783,7 +783,7 @@ export default function Settings() {
           {/* 5. Security & Session */}
           <section id="security" className="dn-card p-5 space-y-5 scroll-mt-44">
             <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#0f294a]/10 text-[#0f294a] inline-flex items-center justify-center">
+              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
                 <Lock className="h-4 w-4" />
               </span>
               <div>
@@ -810,7 +810,7 @@ export default function Settings() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="At least 8 characters"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -827,7 +827,7 @@ export default function Settings() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repeat new password"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#0f294a]/25 focus:border-[#0f294a] focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -836,7 +836,7 @@ export default function Settings() {
                 <button
                   type="submit"
                   disabled={updatingPassword || !newPassword}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0f294a] hover:bg-[#173b69] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-50"
+                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-50"
                 >
                   {updatingPassword ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -885,7 +885,7 @@ export default function Settings() {
 
             {/* Password guidance notice */}
             <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3.5 flex items-start gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-[#0f294a] shrink-0 mt-0.5" />
+              <ShieldCheck className="h-4 w-4 text-[#526FF0] shrink-0 mt-0.5" />
               <p className="text-xs text-zinc-700 leading-relaxed">
                 <span className="font-semibold text-zinc-900">Stronger password protection:</span>{' '}
                 Choose a unique, strong password that hasn&apos;t appeared in public data breaches.
@@ -915,25 +915,25 @@ export default function Settings() {
             <nav aria-label="Legal and trust links" className="flex flex-wrap items-center gap-1">
               <Link
                 to="/privacy"
-                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#1E293B] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] transition-colors dn-focus-ring"
               >
                 Privacy Policy
               </Link>
               <Link
                 to="/terms"
-                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#1E293B] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] transition-colors dn-focus-ring"
               >
                 Terms of Use
               </Link>
               <Link
                 to="/guidelines"
-                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#1E293B] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] transition-colors dn-focus-ring"
               >
                 Community Guidelines
               </Link>
               <Link
                 to="/about"
-                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#101F3A] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F2F4F8] dark:hover:bg-[#192845] transition-colors dn-focus-ring"
+                className="min-h-[44px] inline-flex items-center px-2.5 rounded-lg font-semibold text-[#1E293B] dark:text-slate-200 hover:text-[#526FF0] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] transition-colors dn-focus-ring"
               >
                 About
               </Link>
