@@ -253,7 +253,7 @@
   }
 
   .dn-rail-card {
-    background-color: #F8FAFC;
+    background-color: #F7F9FC;
     border: 1px solid var(--dn-border);
     border-radius: 1rem;
     padding: 0.95rem 1rem;
@@ -261,8 +261,8 @@
   }
 
   :root.dark .dn-rail-card {
-    background-color: rgba(18, 29, 51, 0.82);
-    border-color: rgba(148, 169, 209, 0.14);
+    background-color: #121D33;
+    border-color: rgba(148, 169, 209, 0.16);
   }
 
   .dn-card-interactive {
@@ -354,7 +354,6 @@
 
   .dn-poll-option {
     position: relative;
-    background-color: var(--dn-surface);
     transition:
       transform var(--dn-dur-fast) var(--dn-ease-out),
       border-color var(--dn-dur-fast) ease,
@@ -363,14 +362,11 @@
   }
 
   .dn-poll-option:not(:disabled):hover {
-    transform: translateY(-1px);
-    border-color: rgba(82, 111, 240, 0.55);
-    box-shadow: var(--dn-shadow-sm);
+    transform: translateY(-0.5px);
   }
 
   .dn-poll-option:not(:disabled):active {
     transform: translateY(0);
-    box-shadow: var(--dn-shadow-xs);
   }
 
   .dn-vote-bar {

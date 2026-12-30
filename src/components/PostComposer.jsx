@@ -410,7 +410,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
   return (
     <section
       aria-label="Create post or poll"
-      className="dn-card p-4 space-y-3.5"
+      className="px-4 py-3.5 sm:px-5 border-b border-slate-200/85 dark:border-slate-800/90 bg-white dark:bg-[#0A1120] space-y-3"
     >
       {/* Mode Switcher */}
       <div className="flex items-center justify-between gap-2">

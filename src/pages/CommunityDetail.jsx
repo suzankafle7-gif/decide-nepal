@@ -330,7 +330,7 @@ export default function CommunityDetail() {
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="-mx-4 border-t border-slate-200/80 dark:border-slate-800/90">
                 {polls.map((poll) => (
                   <PollCard
                     key={poll.id}
@@ -357,7 +357,7 @@ export default function CommunityDetail() {
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="-mx-4 border-t border-slate-200/80 dark:border-slate-800/90">
                 {posts.map((post) => (
                   <PostCard
                     key={post.id}

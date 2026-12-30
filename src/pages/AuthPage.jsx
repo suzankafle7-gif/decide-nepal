@@ -333,7 +333,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-[#F2F4F8] dark:bg-[#0A1120] overflow-x-clip">
+      <div className="min-h-screen bg-white dark:bg-[#0A1120] overflow-x-clip">
         <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/90 dark:border-slate-800 px-4 py-2.5 flex items-center gap-2">
           {mode === 'login' || mode === 'signup' ? (
             <Link

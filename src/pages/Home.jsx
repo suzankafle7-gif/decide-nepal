@@ -396,15 +396,15 @@ export default function Home({ mode = 'feed' }) {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-transparent">
-        {/* Frosted editorial sticky header */}
-        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/80 dark:border-slate-800 px-4 py-3.5">
-          <div className="flex items-center justify-between gap-2">
+      <div className="min-h-screen bg-white dark:bg-[#0A1120]">
+        {/* Flat Sticky Frosted X-Style Header & Underline Tabs */}
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/85 dark:border-slate-800/90">
+          <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="font-display text-[20px] font-extrabold tracking-tight text-[#101F3A] dark:text-white leading-tight truncate">
+              <h1 className="font-display text-[19px] font-extrabold tracking-tight text-[#101F3A] dark:text-white leading-tight truncate">
                 {isExplore ? 'Explore' : 'Decide Nepal'}
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+              <p className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate">
                 {isExplore
                   ? 'Trending polls, popular discussions, topics & local hubs'
                   : 'Discover · Vote · Discuss · Decide'}
@@ -420,7 +420,7 @@ export default function Home({ mode = 'feed' }) {
               </Link>
               <Link
                 to="/create"
-                className="dn-btn-coral !px-3.5 sm:!px-4 text-xs"
+                className="lg:hidden dn-btn-coral !px-3.5 text-xs"
               >
                 <Plus className="h-4 w-4" />
                 <span>New poll</span>
@@ -428,89 +428,106 @@ export default function Home({ mode = 'feed' }) {
             </div>
           </div>
 
-          {/* For You / All vs Following tabs + Sort tabs */}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            {!isExplore && (
-              <div
-                role="tablist"
-                aria-label="Feed stream"
-                className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200/70"
-              >
-                {[
-                  { id: 'all', label: 'For You' },
-                  { id: 'following', label: 'Following' },
-                ].map((tab) => {
-                  const active = feedScope === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setFeedScope(tab.id)}
-                      className={`min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold transition-all dn-focus-ring ${
-                        active
-                          ? 'bg-[#0b1f3a] text-white shadow-sm'
-                          : 'text-slate-600 hover:text-[#0b1f3a]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#0D172B] p-1 rounded-full border border-slate-200/70 dark:border-slate-700/70 max-w-full overflow-x-auto">
-              {(isExplore
-                ? [
-                    { id: 'trending', label: 'Trending' },
-                    { id: 'latest', label: 'Latest' },
-                    { id: 'top', label: 'Most voted' },
-                    { id: 'discussions', label: 'Discussions' },
-                  ]
-                : [
-                    { id: 'trending', label: 'Trending' },
-                    { id: 'latest', label: 'Latest' },
-                    { id: 'top', label: 'Most voted' },
-                  ]
-              ).map((tab) => {
-                const active = sortBy === tab.id;
+          {/* Primary Underline Tabs: For You / Following (Home) */}
+          {!isExplore && (
+            <div
+              role="tablist"
+              aria-label="Feed stream"
+              className="grid grid-cols-2 border-b border-slate-200/75 dark:border-slate-800/80"
+            >
+              {[
+                { id: 'all', label: 'For You' },
+                { id: 'following', label: 'Following' },
+              ].map((tab) => {
+                const active = feedScope === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setSortBy(tab.id)}
-                    className={`min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition-all dn-focus-ring ${
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFeedScope(tab.id)}
+                    className={`relative min-h-[44px] flex items-center justify-center text-[13.5px] transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04] dn-focus-ring ${
                       active
-                        ? 'bg-white dark:bg-[#1B2B4B] text-[#526FF0] dark:text-white shadow-sm ring-1 ring-[#526FF0]/25'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-white'
+                        ? 'font-bold text-[#101F3A] dark:text-white'
+                        : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-slate-200'
                     }`}
                   >
-                    {tab.label}
+                    <span>{tab.label}</span>
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[3px] w-14 rounded-full bg-[#526FF0]"
+                      />
+                    )}
                   </button>
                 );
               })}
             </div>
+          )}
+
+          {/* Sort Underline Tabs: Trending / Latest / Most voted (+ Discussions on Explore) */}
+          <div
+            role="tablist"
+            aria-label="Sort stream"
+            className="flex items-center px-2 overflow-x-auto border-b border-slate-200/70 dark:border-slate-800/70"
+          >
+            {(isExplore
+              ? [
+                  { id: 'trending', label: 'Trending' },
+                  { id: 'latest', label: 'Latest' },
+                  { id: 'top', label: 'Most voted' },
+                  { id: 'discussions', label: 'Discussions' },
+                ]
+              : [
+                  { id: 'trending', label: 'Trending' },
+                  { id: 'latest', label: 'Latest' },
+                  { id: 'top', label: 'Most voted' },
+                ]
+            ).map((tab) => {
+              const active = sortBy === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSortBy(tab.id)}
+                  className={`relative min-h-[44px] flex-1 sm:flex-none px-3.5 flex items-center justify-center text-[13px] shrink-0 transition-colors hover:bg-slate-100/60 dark:hover:bg-white/[0.03] dn-focus-ring ${
+                    active
+                      ? 'font-bold text-[#101F3A] dark:text-white'
+                      : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#101F3A] dark:hover:text-slate-200'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[3px] w-10 rounded-full bg-[#E33B55]"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Search & Filters */}
-          <div className="mt-3 flex flex-col sm:flex-row gap-2">
+          {/* Search & Compact Filters */}
+          <div className="px-4 py-2.5 flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1 min-w-0">
-              <Search className="h-4 w-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isExplore ? 'Search polls...' : 'Search posts & polls...'}
-                className="w-full min-h-[44px] text-sm sm:text-xs bg-zinc-50/90 border border-zinc-200/90 rounded-full pl-9 pr-3.5 py-2.5 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
+                className="w-full min-h-[44px] text-sm sm:text-xs bg-[#F7F9FC] dark:bg-[#121D33] border border-slate-200/90 dark:border-slate-700/80 rounded-full pl-9 pr-3.5 py-2 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
               />
             </div>
             <div className="grid grid-cols-2 sm:flex gap-2">
               <select
                 value={selectedCategory}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="min-w-0 min-h-[44px] text-xs font-medium bg-zinc-50/90 border border-zinc-200/90 rounded-full px-3 py-2.5 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
+                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F7F9FC] dark:bg-[#121D33] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-2 text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
                 aria-label="Filter by category"
               >
                 <option value="All">All topics</option>
@@ -523,7 +540,7 @@ export default function Home({ mode = 'feed' }) {
               <select
                 value={selectedCity}
                 onChange={(e) => handleCityChange(e.target.value)}
-                className="min-w-0 min-h-[44px] text-xs font-medium bg-zinc-50/90 border border-zinc-200/90 rounded-full px-3 py-2.5 text-zinc-700 focus:bg-white focus:border-[#0f294a] focus:outline-none focus:ring-2 focus:ring-[#0f294a]/15 transition-all"
+                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F7F9FC] dark:bg-[#121D33] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-2 text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
                 aria-label="Filter by city"
               >
                 <option value="All">All cities</option>
@@ -537,7 +554,7 @@ export default function Home({ mode = 'feed' }) {
           </div>
 
           {isExplore && (
-            <div className="mt-3 flex items-center gap-1.5 overflow-x-auto pb-1">
+            <div className="px-4 pb-2.5 flex items-center gap-1.5 overflow-x-auto">
               {['All', ...CATEGORIES].map((cat) => {
                 const active = selectedCategory === cat;
                 return (
@@ -545,10 +562,10 @@ export default function Home({ mode = 'feed' }) {
                     key={cat}
                     type="button"
                     onClick={() => handleCategoryChange(cat)}
-                    className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
+                    className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
                       active
-                        ? 'bg-[#0b1f3a] text-white border-[#0b1f3a] shadow-xs'
-                        : 'bg-white text-slate-700 border-slate-200 hover:border-[#2563eb]/40 hover:text-[#2563eb]'
+                        ? 'bg-[#101F3A] dark:bg-[#526FF0] text-white border-transparent'
+                        : 'bg-transparent text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700 hover:border-[#526FF0]/50 hover:text-[#526FF0]'
                     }`}
                   >
                     {cat}
@@ -559,8 +576,8 @@ export default function Home({ mode = 'feed' }) {
           )}
         </div>
 
-        {/* Central Stream */}
-        <div className="p-3 sm:p-4 space-y-3.5 bg-zinc-50/70 min-h-[calc(100vh-11rem)]">
+        {/* Flush Hairline Feed Stream — Zero "Boxes Inside Boxes" */}
+        <div className="bg-white dark:bg-[#0A1120] min-h-[calc(100vh-11rem)]">
           {!isExplore && (
             <PostComposer
               onPostCreated={handlePostCreated}
@@ -569,91 +586,96 @@ export default function Home({ mode = 'feed' }) {
           )}
 
           {errorMsg && (
-            <div
-              role="alert"
-              className="dn-alert-error justify-between items-center flex-wrap"
-            >
-              <span className="inline-flex items-center gap-2 font-medium">
-                <AlertCircle className="h-4 w-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setReloadTick((n) => n + 1)}
-                className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-100 inline-flex items-center gap-1.5 dn-focus-ring"
+            <div className="p-4 border-b border-slate-200/80 dark:border-slate-800/90">
+              <div
+                role="alert"
+                className="dn-alert-error justify-between items-center flex-wrap"
               >
-                <RefreshCw className="h-3.5 w-3.5" />
-                <span>Retry</span>
-              </button>
+                <span className="inline-flex items-center gap-2 font-medium">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{errorMsg}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReloadTick((n) => n + 1)}
+                  className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-rose-200 bg-white dark:bg-[#192845] text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 inline-flex items-center gap-1.5 dn-focus-ring"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>Retry</span>
+                </button>
+              </div>
             </div>
           )}
 
           {showFeedSkeleton ? (
-            <div aria-label="Loading feed" className="space-y-3">
+            <div aria-label="Loading feed">
               {[0, 1, 2].map((idx) => (
-                <div key={idx} className="dn-card p-4 sm:p-5 space-y-3 animate-pulse">
+                <div
+                  key={idx}
+                  className="px-4 py-5 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/90 space-y-3 animate-pulse"
+                >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="h-5 w-16 rounded-full bg-zinc-200" />
-                      <div className="h-3.5 w-24 rounded bg-zinc-100" />
+                      <div className="h-6 w-6 rounded-full dn-skeleton" />
+                      <div className="h-3.5 w-36 dn-skeleton" />
                     </div>
-                    <div className="h-4 w-12 rounded-full bg-zinc-100" />
+                    <div className="h-4 w-6 dn-skeleton" />
                   </div>
-                  <div className="h-5 w-4/5 rounded bg-zinc-200" />
+                  <div className="h-5 w-4/5 dn-skeleton" />
                   <div className="space-y-2 pt-1">
-                    <div className="h-11 w-full rounded-xl bg-zinc-100" />
-                    <div className="h-11 w-full rounded-xl bg-zinc-100" />
+                    <div className="h-11 w-full rounded-xl dn-skeleton" />
+                    <div className="h-11 w-full rounded-xl dn-skeleton" />
                   </div>
-                  <div className="flex items-center gap-5 pt-1">
-                    <div className="h-4 w-10 rounded bg-zinc-100" />
-                    <div className="h-4 w-10 rounded bg-zinc-100" />
-                    <div className="h-4 w-14 rounded bg-zinc-100" />
+                  <div className="flex items-center gap-8 pt-1">
+                    <div className="h-4 w-10 dn-skeleton" />
+                    <div className="h-4 w-10 dn-skeleton" />
+                    <div className="h-4 w-10 dn-skeleton" />
                   </div>
                 </div>
               ))}
             </div>
           ) : feedScope === 'following' && !user ? (
-            <div className="dn-card px-6 py-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-[#0f294a]/10 text-[#0f294a] flex items-center justify-center mx-auto">
+            <div className="px-6 py-14 text-center space-y-3 border-b border-slate-200/80 dark:border-slate-800/90">
+              <div className="w-12 h-12 rounded-full bg-[#526FF0]/10 text-[#526FF0] flex items-center justify-center mx-auto">
                 <Users className="h-5 w-5" />
               </div>
-              <p className="text-sm font-semibold text-zinc-900">
+              <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
                 Sign in to view your Following feed
               </p>
-              <p className="text-xs text-zinc-500 max-w-xs mx-auto">
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
                 Follow neighbors, civic organizers, and friends to see their posts and polls here.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <Link
                   to="/login"
-                  className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#0f294a] text-white text-xs font-semibold inline-flex items-center dn-focus-ring"
+                  className="dn-btn-primary !rounded-full !px-5 text-xs"
                 >
                   Sign in
                 </Link>
                 <button
                   type="button"
                   onClick={() => setFeedScope('all')}
-                  className="min-h-[44px] px-4 py-2.5 rounded-full border border-zinc-200 bg-white text-xs font-semibold text-zinc-700 dn-focus-ring"
+                  className="dn-btn-secondary !rounded-full !px-4 text-xs"
                 >
                   Switch to For You
                 </button>
               </div>
             </div>
           ) : unifiedFeed.length === 0 ? (
-            <div className="dn-card px-6 py-14 text-center">
-              <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto mb-3">
+            <div className="px-6 py-14 text-center border-b border-slate-200/80 dark:border-slate-800/90">
+              <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
                 {feedScope === 'following' ? (
                   <Users className="h-5 w-5" />
                 ) : (
                   <SlidersHorizontal className="h-5 w-5" />
                 )}
               </div>
-              <p className="text-sm font-semibold text-zinc-900">
+              <p className="text-sm font-semibold text-[#101F3A] dark:text-white">
                 {feedScope === 'following'
                   ? 'Your Following feed is quiet'
                   : 'No posts or polls match your filters'}
               </p>
-              <p className="text-xs text-zinc-500 mt-1 max-w-xs mx-auto">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
                 {feedScope === 'following'
                   ? 'Follow people across Nepal to see their latest posts and polls here.'
                   : 'Try broadening your search or switching topics.'}
@@ -662,7 +684,7 @@ export default function Home({ mode = 'feed' }) {
                 {feedScope === 'following' && (
                   <Link
                     to="/discover"
-                    className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#0f294a] text-white text-xs font-semibold inline-flex items-center gap-1.5 dn-focus-ring"
+                    className="dn-btn-primary !rounded-full !px-5 text-xs"
                   >
                     <Users className="h-4 w-4" />
                     <span>Discover People</span>
@@ -677,7 +699,7 @@ export default function Home({ mode = 'feed' }) {
                       setSearchQuery('');
                       setSearchParams({}, { replace: true });
                     }}
-                    className="min-h-[44px] px-5 py-2 rounded-full text-xs font-semibold text-[#0f294a] bg-[#0f294a]/8 hover:bg-[#0f294a]/15 transition-colors dn-focus-ring"
+                    className="dn-btn-secondary !rounded-full !px-5 text-xs"
                   >
                     Clear filters
                   </button>
@@ -703,12 +725,12 @@ export default function Home({ mode = 'feed' }) {
               )}
 
               {canLoadMore && (
-                <div className="pt-2 flex justify-center">
+                <div className="py-5 px-4 flex justify-center">
                   <button
                     type="button"
                     onClick={handleLoadMore}
                     disabled={loadingMore}
-                    className="min-h-[44px] px-6 py-2.5 rounded-full border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-[#0f294a] shadow-sm inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
+                    className="dn-btn-secondary !rounded-full !px-6 text-xs"
                   >
                     {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
                     <span>{loadingMore ? 'Loading more...' : 'Load more'}</span>

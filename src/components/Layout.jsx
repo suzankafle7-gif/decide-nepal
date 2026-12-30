@@ -175,7 +175,7 @@ export default function Layout({ children }) {
     !location.pathname.startsWith('/edit/');
 
   return (
-    <div className="min-h-screen bg-[#F2F4F8] dark:bg-[#0A1120] text-[#101F3A] dark:text-[#F1F5FB] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-white dark:bg-[#0A1120] text-[#101F3A] dark:text-[#F1F5FB] flex flex-col overflow-x-clip">
       {/* Dedicated Mobile Top Header */}
       <header className="lg:hidden sticky top-0 z-20 dn-midnight-surface border-b border-white/10 px-3 h-14 flex items-center justify-between gap-2">
         <Link
@@ -243,10 +243,10 @@ export default function Layout({ children }) {
         </div>
       )}
 
-      {/* Three-Column Global Shell — mounts {children} ONCE */}
-      <div className="flex-1 flex flex-col lg:flex-row max-w-[1260px] mx-auto w-full">
+      {/* Three-Column X-Style Shell — mounts {children} ONCE */}
+      <div className="flex-1 flex flex-col lg:flex-row lg:justify-center max-w-[1220px] mx-auto w-full">
         {/* LEFT SIDEBAR */}
-        <aside className="hidden lg:flex w-64 flex-shrink-0 sticky top-0 h-screen px-4 py-5 border-r border-slate-200/80 dark:border-slate-800/90 flex-col bg-white dark:bg-[#0E172A]">
+        <aside className="hidden lg:flex w-64 flex-shrink-0 sticky top-0 h-screen px-4 py-5 flex-col bg-white dark:bg-[#0A1120]">
           <div className="px-2 mb-5 flex items-start justify-between gap-2">
             <Link
               to="/"
@@ -330,16 +330,16 @@ export default function Layout({ children }) {
           </div>
         </aside>
 
-        {/* CENTER FEED COLUMN */}
+        {/* CENTER FEED COLUMN — Flat X-Style Surface Framed by 1px Hairlines */}
         <main
           key={location.pathname}
-          className="dn-page-enter flex-1 min-w-0 lg:border-r border-slate-200/80 dark:border-slate-800/90 pb-28 lg:pb-24 bg-[#F2F4F8] dark:bg-[#0A1120]"
+          className="dn-page-enter flex-1 min-w-0 lg:max-w-[640px] lg:border-x border-slate-200/85 dark:border-slate-800/90 pb-28 lg:pb-24 bg-white dark:bg-[#0A1120]"
         >
           {children}
         </main>
 
         {/* RIGHT SIDEBAR */}
-        <aside className="hidden xl:block w-80 flex-shrink-0 sticky top-0 h-screen px-4 py-5 overflow-y-auto space-y-4 bg-white dark:bg-[#0E172A]">
+        <aside className="hidden xl:block w-80 flex-shrink-0 sticky top-0 h-screen px-4 py-5 overflow-y-auto space-y-4 bg-white dark:bg-[#0A1120]">
           {/* Popular Polls */}
           <section className="dn-rail-card">
             <div className="flex items-center justify-between gap-2 mb-3">

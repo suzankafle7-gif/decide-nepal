@@ -9,6 +9,7 @@ import {
   Trash2,
   MapPin,
   Check,
+  MoreHorizontal,
   AlertCircle,
 } from 'lucide-react';
 import { supabase } from '../lib/supabaseClient';
@@ -33,10 +34,12 @@ export default function PostCard({
   post,
   onDelete,
   defaultShowComments = false,
+  variant = 'feed',
 }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const copyTimerRef = useRef(null);
+  const menuRef = useRef(null);
 
   const [author, setAuthor] = useState(post.author || null);
   const [liked, setLiked] = useState(false);
@@ -48,6 +51,7 @@ export default function PostCard({
   const [showComments, setShowComments] = useState(defaultShowComments);
   const [copied, setCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
@@ -55,6 +59,24 @@ export default function PostCard({
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const handleOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, [menuOpen]);
 
   useEffect(() => {
     let cancelled = false;
@@ -256,93 +278,115 @@ export default function PostCard({
     ? encodeURIComponent(author.username)
     : post.user_id;
 
+  const containerClass =
+    variant === 'card'
+      ? 'group/card relative dn-card p-4 sm:p-5'
+      : 'group/card relative px-4 py-4 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/90 bg-white dark:bg-[#0A1120] hover:bg-slate-50/70 dark:hover:bg-white/[0.02] transition-colors';
+
   return (
-    <article className="group/card relative dn-card dn-card-interactive p-4 sm:p-5">
-      {/* Meta row */}
-      <div className="flex items-center justify-between gap-2 text-[12px] text-zinc-500 mb-2.5">
-        <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+    <article className={containerClass}>
+      {/* Uncluttered single top row: Author · Topic · City · Time + ••• overflow menu */}
+      <div className="flex items-start justify-between gap-2 mb-2.5">
+        <div className="flex items-center gap-2 min-w-0 flex-wrap text-[12.5px] text-slate-500 dark:text-slate-400">
+          <Link
+            to={`/profile/${profileSlug}`}
+            className="inline-flex items-center gap-2 group/author rounded-full dn-focus-ring max-w-full"
+          >
+            <UserAvatar
+              src={author?.avatar_url}
+              name={author?.full_name}
+              username={author?.username}
+              size="xs"
+            />
+            <span className="font-bold text-[#101F3A] dark:text-slate-100 group-hover/author:underline truncate">
+              {author?.full_name || author?.username || 'Community Member'}
+            </span>
+            {author?.username && (
+              <span className="text-slate-500 dark:text-slate-400 truncate hidden sm:inline">
+                @{author.username}
+              </span>
+            )}
+          </Link>
           {post.topic && (
-            <Link
-              to={`/?category=${encodeURIComponent(post.topic)}`}
-              className="px-2.5 py-0.5 rounded-full bg-[#101F3A]/[0.07] dark:bg-[#526FF0]/20 text-[#101F3A] dark:text-[#B5C4FF] font-semibold hover:bg-[#101F3A]/15 dark:hover:bg-[#526FF0]/30 transition-colors truncate dn-focus-ring"
-            >
-              {post.topic}
-            </Link>
+            <>
+              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <Link
+                to={`/?category=${encodeURIComponent(post.topic)}`}
+                className="font-semibold text-[#526FF0] dark:text-[#8EA2FF] hover:underline truncate dn-focus-ring rounded"
+              >
+                {post.topic}
+              </Link>
+            </>
           )}
           {post.city && (
-            <Link
-              to={`/?city=${encodeURIComponent(post.city)}`}
-              className="inline-flex items-center gap-0.5 text-zinc-500 hover:text-[#101F3A] dark:hover:text-white hover:underline dn-focus-ring rounded"
-            >
-              <MapPin className="h-3 w-3 text-[#E33B55]" />
-              {post.city}
-            </Link>
+            <>
+              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <Link
+                to={`/?city=${encodeURIComponent(post.city)}`}
+                className="inline-flex items-center gap-0.5 hover:text-[#101F3A] dark:hover:text-white hover:underline dn-focus-ring rounded"
+              >
+                <MapPin className="h-3 w-3 text-[#E33B55] shrink-0" />
+                <span>{post.city}</span>
+              </Link>
+            </>
           )}
           {post.created_at && (
             <>
-              <span className="text-zinc-300">·</span>
-              <span className="tabular-nums">{formatRelativeDate(post.created_at)}</span>
+              <span className="text-slate-300 dark:text-slate-600">·</span>
+              <span className="dn-tabular">{formatRelativeDate(post.created_at)}</span>
             </>
           )}
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
-          <div className="hidden sm:flex items-center gap-0.5 opacity-0 group-hover/card:opacity-100 group-focus-within/card:opacity-100 transition-opacity duration-150">
-            <button
-              type="button"
-              onClick={handleCopyLink}
-              title={copied ? 'Link copied' : 'Copy link'}
-              aria-label="Copy post link"
-              className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors dn-focus-ring ${
-                copied
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-200/60'
-              }`}
-            >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={handleToggleSave}
-              title={saved ? 'Remove from saved' : 'Save post'}
-              aria-label="Quick save post"
-              className={`h-8 w-8 inline-flex items-center justify-center rounded-full transition-colors dn-focus-ring ${
-                saved
-                  ? 'text-[#0f294a] bg-[#0f294a]/10'
-                  : 'text-zinc-400 hover:text-zinc-800 hover:bg-zinc-200/60'
-              }`}
-            >
-              <Bookmark className="h-3.5 w-3.5" fill={saved ? 'currentColor' : 'none'} />
-            </button>
-          </div>
+        {/* ••• Overflow Menu (Copy link, Delete) */}
+        <div ref={menuRef} className="relative shrink-0 -mr-2 -mt-2">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="More post options"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full text-slate-400 hover:text-[#101F3A] dark:hover:text-white hover:bg-slate-200/60 dark:hover:bg-white/10 transition-colors dn-focus-ring"
+          >
+            <MoreHorizontal className="h-4 w-4" />
+          </button>
 
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-600">
-            Post
-          </span>
+          {menuOpen && (
+            <div
+              role="menu"
+              aria-label="Post actions"
+              className="absolute right-0 top-11 z-30 w-44 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#121D33] py-1 shadow-lg"
+            >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  handleCopyLink();
+                }}
+                className="w-full min-h-[44px] px-3.5 py-2 text-left text-xs font-semibold text-[#101F3A] dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-[#192845] inline-flex items-center gap-2.5 transition-colors dn-focus-ring"
+              >
+                {copied ? <Check className="h-4 w-4 text-emerald-500" /> : <Link2 className="h-4 w-4 text-slate-400" />}
+                <span>{copied ? 'Link copied' : 'Copy link'}</span>
+              </button>
+
+              {user && user.id === post.user_id && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    handleDelete();
+                  }}
+                  className="w-full min-h-[44px] px-3.5 py-2 text-left text-xs font-semibold text-[#E33B55] hover:bg-rose-50 dark:hover:bg-rose-500/15 inline-flex items-center gap-2.5 transition-colors dn-focus-ring"
+                >
+                  <Trash2 className="h-4 w-4 shrink-0" />
+                  <span>Delete post</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
-      </div>
-
-      {/* Author row */}
-      <div className="mb-2.5">
-        <Link
-          to={`/profile/${profileSlug}`}
-          className="min-h-[40px] inline-flex items-center gap-2.5 py-0.5 group/author rounded-full dn-focus-ring"
-        >
-          <UserAvatar
-            src={author?.avatar_url}
-            name={author?.full_name}
-            username={author?.username}
-            size="sm"
-          />
-          <div className="min-w-0 leading-tight">
-            <p className="text-sm font-bold text-zinc-900 group-hover/author:text-[#0f294a] group-hover/author:underline truncate">
-              {author?.full_name || author?.username || 'Community Member'}
-            </p>
-            {author?.username && (
-              <p className="text-xs text-zinc-500 truncate">@{author.username}</p>
-            )}
-          </div>
-        </Link>
       </div>
 
       {/* Body text */}
@@ -399,79 +443,64 @@ export default function PostCard({
         </div>
       )}
 
-      {/* Action bar (minimum 44x44px touch targets) */}
-      <div className="flex flex-wrap items-center justify-between gap-y-1 pt-1 text-[13px] text-slate-500 dark:text-slate-400">
-        <div className="flex items-center gap-1 sm:gap-2">
-          <button
-            type="button"
-            onClick={handleToggleLike}
-            disabled={liking}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 -ml-2 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-[#E33B55] transition-colors disabled:opacity-60 dn-focus-ring ${
-              liked ? 'text-[#E33B55] font-semibold' : ''
-            }`}
-            aria-label="Like post"
-            aria-pressed={liked}
-          >
-            <Heart className="h-4 w-4 shrink-0" fill={liked ? 'currentColor' : 'none'} />
-            <span className="tabular-nums">{likesCount}</span>
-          </button>
+      {/* X-style evenly spaced inline action bar (minimum 44x44px touch targets) */}
+      <div className="flex items-center justify-between -mx-2 pt-1 text-[13px] text-slate-500 dark:text-slate-400">
+        <button
+          type="button"
+          onClick={handleToggleLike}
+          disabled={liking}
+          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-rose-50 dark:hover:bg-rose-500/15 hover:text-[#E33B55] transition-colors disabled:opacity-60 dn-focus-ring ${
+            liked ? 'text-[#E33B55] font-semibold' : ''
+          }`}
+          aria-label="Like post"
+          aria-pressed={liked}
+        >
+          <Heart className="h-[18px] w-[18px] shrink-0" fill={liked ? 'currentColor' : 'none'} />
+          <span className="dn-tabular text-xs">{likesCount}</span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setShowComments((v) => !v)}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-blue-50 dark:hover:bg-[#526FF0]/15 hover:text-[#526FF0] dark:hover:text-[#8197FF] transition-colors dn-focus-ring ${
-              showComments ? 'text-[#526FF0] dark:text-[#8197FF] bg-[#526FF0]/10 font-semibold' : ''
-            }`}
-            aria-label="Toggle comments"
-            aria-expanded={showComments}
-          >
-            <MessageCircle className="h-4 w-4 shrink-0" />
-            <span className="tabular-nums">{commentsCount}</span>
-          </button>
+        <button
+          type="button"
+          onClick={() => setShowComments((v) => !v)}
+          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-[#526FF0]/10 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring ${
+            showComments ? 'text-[#526FF0] dark:text-[#8EA2FF] bg-[#526FF0]/10 font-semibold' : ''
+          }`}
+          aria-label="Toggle comments"
+          aria-expanded={showComments}
+        >
+          <MessageCircle className="h-[18px] w-[18px] shrink-0" />
+          <span className="dn-tabular text-xs">{commentsCount}</span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setShareOpen(true)}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
-              shareOpen
-                ? 'text-[#526FF0] dark:text-[#8197FF] bg-[#526FF0]/10 font-semibold'
-                : 'hover:bg-zinc-100 dark:hover:bg-slate-800 hover:text-zinc-900 dark:hover:text-white'
-            }`}
-            aria-label="Share post"
-            aria-haspopup="dialog"
-            aria-expanded={shareOpen}
-            title="Share post"
-          >
-            <Share2 className="h-4 w-4 shrink-0" />
-            <span>Share</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setShareOpen(true)}
+          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full transition-colors dn-focus-ring ${
+            shareOpen
+              ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 font-semibold'
+              : 'hover:bg-emerald-50 dark:hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400'
+          }`}
+          aria-label="Share post"
+          aria-haspopup="dialog"
+          aria-expanded={shareOpen}
+          title="Share post"
+        >
+          <Share2 className="h-[18px] w-[18px] shrink-0" />
+          <span className="text-xs">Share</span>
+        </button>
 
-        <div className="flex items-center gap-0.5 -mr-1.5">
-          <button
-            type="button"
-            onClick={handleToggleSave}
-            disabled={saving}
-            className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-blue-50 dark:hover:bg-[#526FF0]/15 hover:text-[#526FF0] dark:hover:text-[#8197FF] transition-colors disabled:opacity-60 dn-focus-ring ${
-              saved ? 'text-[#526FF0] dark:text-[#8197FF]' : ''
-            }`}
-            aria-label="Save post"
-            aria-pressed={saved}
-          >
-            <Bookmark className="h-4 w-4 shrink-0" fill={saved ? 'currentColor' : 'none'} />
-          </button>
-
-          {user && user.id === post.user_id && (
-            <button
-              type="button"
-              onClick={handleDelete}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-red-50 dark:hover:bg-rose-500/15 hover:text-red-600 dark:hover:text-rose-400 transition-colors dn-focus-ring"
-              aria-label="Delete post"
-            >
-              <Trash2 className="h-4 w-4 shrink-0" />
-            </button>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={handleToggleSave}
+          disabled={saving}
+          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-full hover:bg-[#526FF0]/10 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors disabled:opacity-60 dn-focus-ring ${
+            saved ? 'text-[#526FF0] dark:text-[#8EA2FF]' : ''
+          }`}
+          aria-label="Save post"
+          aria-pressed={saved}
+        >
+          <Bookmark className="h-[18px] w-[18px] shrink-0" fill={saved ? 'currentColor' : 'none'} />
+        </button>
       </div>
 
       {/* Expandable nested comments & replies */}

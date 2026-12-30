@@ -134,7 +134,7 @@ export default function PollOptionList({
     );
   }
 
-  // Compact text-only layout (never renders empty image containers)
+  // Signature X-style text-only poll bars (borderless filled horizontal bars once voted/closed; clean tappable pills before voting)
   return (
     <div className="space-y-2">
       {options.map((opt, idx) => {
@@ -153,54 +153,54 @@ export default function PollOptionList({
             onClick={() => onVote(idx)}
             disabled={isClosed || voting}
             aria-pressed={isSelected}
-            className={`dn-poll-option dn-focus-ring w-full min-h-[48px] text-left px-4 py-3 rounded-xl border text-[14px] overflow-hidden ${
-              isSelected
-                ? 'border-[#526FF0] ring-2 ring-[#526FF0]/25 text-[#101F3A] dark:text-white font-semibold'
-                : isLeader
-                ? 'border-[#101F3A]/30 dark:border-[#526FF0]/45 text-[#101F3A] dark:text-white font-semibold'
-                : 'border-slate-200/90 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 hover:bg-[#F2F4F8]/60 dark:hover:bg-white/[0.04]'
+            className={`dn-poll-option dn-focus-ring w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl text-[14px] overflow-hidden ${
+              showResults
+                ? 'border border-transparent bg-slate-100/70 dark:bg-white/[0.04]'
+                : 'border border-[#526FF0]/35 dark:border-[#526FF0]/45 bg-transparent hover:bg-[#526FF0]/[0.07] dark:hover:bg-[#526FF0]/15 text-[#101F3A] dark:text-slate-100 font-semibold'
+            } ${
+              showResults && (isSelected || isLeader)
+                ? 'text-[#101F3A] dark:text-white font-bold'
+                : showResults
+                ? 'text-slate-700 dark:text-slate-200 font-medium'
+                : ''
             } ${isClosed ? 'cursor-default opacity-95' : 'cursor-pointer'}`}
           >
+            {/* Filled horizontal result bar */}
             <span
               aria-hidden="true"
-              className={`dn-vote-bar pointer-events-none absolute inset-0 w-full ${
+              className={`dn-vote-bar pointer-events-none absolute inset-0 w-full rounded-xl ${
                 isSelected
-                  ? 'bg-[#526FF0]/[0.16] dark:bg-[#526FF0]/[0.28]'
+                  ? 'bg-[#526FF0]/[0.20] dark:bg-[#526FF0]/[0.34]'
                   : isLeader
-                  ? 'bg-[#101F3A]/[0.09] dark:bg-[#526FF0]/[0.14]'
-                  : 'bg-[#F2F4F8] dark:bg-white/[0.04]'
+                  ? 'bg-[#526FF0]/[0.14] dark:bg-[#526FF0]/[0.24]'
+                  : 'bg-slate-200/80 dark:bg-slate-700/55'
               }`}
               style={{
-                transform: `scaleX(${showResults ? pct / 100 : 0})`,
+                transform: `scaleX(${showResults ? Math.max(pct, 2) / 100 : 0})`,
                 opacity: showResults ? 1 : 0,
               }}
             />
-            {showResults && (isSelected || isLeader) && (
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute left-0 top-2 bottom-2 w-[3.5px] rounded-r-full ${
-                  isSelected ? 'bg-[#526FF0]' : 'bg-[#101F3A]/65 dark:bg-[#8EA2FF]'
-                }`}
-              />
-            )}
             <span className="relative flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2.5 min-w-0">
+              <span className="inline-flex items-center gap-2 min-w-0">
+                <span className="leading-snug break-words">{opt.text}</span>
                 {isSelected && (
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#526FF0] text-white ring-2 ring-[#526FF0]/25 shadow-xs">
-                    <Check className="h-3 w-3" strokeWidth={3} />
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#526FF0] text-white"
+                  >
+                    <Check className="h-2.5 w-2.5" strokeWidth={3} />
                   </span>
                 )}
-                <span className="leading-snug">{opt.text}</span>
               </span>
               <span
-                className={`shrink-0 rounded-full px-2.5 py-0.5 text-[12px] font-bold dn-tabular transition-opacity duration-200 ${
+                className={`shrink-0 text-right text-[13px] dn-tabular transition-opacity duration-200 ${
                   showResults ? 'opacity-100' : 'opacity-0'
                 } ${
                   isSelected
-                    ? 'bg-[#526FF0]/15 text-[#526FF0] dark:bg-[#526FF0]/30 dark:text-[#C5D1FF]'
+                    ? 'font-extrabold text-[#526FF0] dark:text-[#9CB0FF]'
                     : isLeader
-                    ? 'bg-[#101F3A]/10 text-[#101F3A] dark:bg-white/12 dark:text-white'
-                    : 'text-slate-600 dark:text-slate-400'
+                    ? 'font-extrabold text-[#101F3A] dark:text-white'
+                    : 'font-semibold text-slate-600 dark:text-slate-400'
                 }`}
               >
                 {showResults ? (showVoteCount ? `${pct}% (${count})` : `${pct}%`) : ''}

@@ -43,41 +43,45 @@ export default function PostDetail() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-zinc-50/70">
-        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-2.5 flex items-center gap-2">
+      <div className="min-h-screen bg-white dark:bg-[#0A1120]">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/85 dark:border-slate-800/90 px-4 py-2.5 flex items-center gap-2">
           <Link
             to="/"
-            className="h-11 w-11 -ml-2 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
+            className="h-11 w-11 -ml-2 rounded-full inline-flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-[#101F3A] dark:hover:text-white transition-colors dn-focus-ring"
             aria-label="Back to feed"
           >
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <h1 className="text-[17px] font-bold text-zinc-900">Post</h1>
+          <h1 className="font-display text-[17px] font-extrabold text-[#101F3A] dark:text-white">
+            Post
+          </h1>
         </div>
 
         <div className="p-4">
           {loading ? (
             <div className="dn-card p-5 space-y-3 animate-pulse" aria-label="Loading post">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-full bg-zinc-200" />
+                <div className="h-10 w-10 rounded-full dn-skeleton" />
                 <div className="space-y-1.5">
-                  <div className="h-3.5 w-32 rounded bg-zinc-200" />
-                  <div className="h-2.5 w-20 rounded bg-zinc-100" />
+                  <div className="h-3.5 w-32 dn-skeleton" />
+                  <div className="h-2.5 w-20 dn-skeleton" />
                 </div>
               </div>
-              <div className="h-4 w-full rounded bg-zinc-200" />
-              <div className="h-4 w-3/4 rounded bg-zinc-100" />
+              <div className="h-4 w-full dn-skeleton" />
+              <div className="h-4 w-3/4 dn-skeleton" />
             </div>
           ) : error || !post ? (
             <div
               role="alert"
               className="dn-card p-8 text-center space-y-3"
             >
-              <AlertCircle className="h-6 w-6 text-red-500 mx-auto" />
-              <p className="text-sm font-medium text-zinc-800">{error || 'Post not found.'}</p>
+              <AlertCircle className="h-6 w-6 text-[#E33B55] mx-auto" />
+              <p className="text-sm font-medium text-[#101F3A] dark:text-slate-100">
+                {error || 'Post not found.'}
+              </p>
               <Link
                 to="/"
-                className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#0f294a] text-white text-xs font-semibold inline-flex items-center dn-focus-ring"
+                className="dn-btn-primary !rounded-full !px-5 text-xs"
               >
                 Back to Feed
               </Link>
@@ -85,6 +89,7 @@ export default function PostDetail() {
           ) : (
             <PostCard
               post={post}
+              variant="card"
               defaultShowComments
               onDelete={() => navigate('/')}
             />
