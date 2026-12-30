@@ -13,14 +13,90 @@ export function normalizePollOptions(rawOptions) {
         id: `option-${idx}`,
         text: opt,
         image_url: null,
+        votes: null,
       };
     }
+    const rawVotes = opt?.votes;
+    const parsedVotes =
+      typeof rawVotes === 'number' && Number.isFinite(rawVotes)
+        ? Math.max(0, rawVotes)
+        : typeof rawVotes === 'string' && rawVotes.trim() !== '' && Number.isFinite(Number(rawVotes))
+        ? Math.max(0, Number(rawVotes))
+        : null;
     return {
       id: opt?.id || `option-${idx}`,
       text: opt?.text || `Option ${idx + 1}`,
       image_url: opt?.image_url || null,
+      votes: parsedVotes,
     };
   });
+}
+
+/**
+ * Resolves a stored poll_votes.option_id (either "0" or "option-0" or custom opt.id)
+ * to its canonical 0-based string index ("0", "1", ...).
+ */
+export function resolveOptionIndex(rawOptions, optionId) {
+  if (optionId === null || optionId === undefined) return null;
+  const key = String(optionId);
+  const normalized = normalizePollOptions(rawOptions);
+
+  const exactIdx = normalized.findIndex((opt) => opt.id && String(opt.id) === key);
+  if (exactIdx !== -1) return String(exactIdx);
+
+  const prefixedIdx = normalized.findIndex((opt) => opt.id === `option-${key}`);
+  if (prefixedIdx !== -1) return String(prefixedIdx);
+
+  const asNum = Number(key);
+  if (Number.isInteger(asNum) && asNum >= 0 && asNum < normalized.length) {
+    return String(asNum);
+  }
+
+  return key;
+}
+
+/**
+ * Reconciles per-option counts and total vote count from polls.options JSONB
+ * (maintained by enforce_poll_vote_rules, including baseline seeded counts)
+ * with fallback to poll_votes rows when option JSONB counts aren't populated.
+ */
+export function buildPollVoteTallies(rawOptions, voteRows = [], fallbackTotal = 0) {
+  const normalized = normalizePollOptions(rawOptions);
+  const rowCounts = {};
+  let rowTotal = 0;
+
+  if (Array.isArray(voteRows)) {
+    voteRows.forEach((row) => {
+      const idxKey = resolveOptionIndex(normalized, row?.option_id);
+      if (idxKey !== null) {
+        rowCounts[idxKey] = (rowCounts[idxKey] || 0) + 1;
+        rowTotal += 1;
+      }
+    });
+  }
+
+  const hasJsonVotes = normalized.some((opt) => typeof opt.votes === 'number');
+  if (hasJsonVotes) {
+    const jsonCounts = {};
+    let jsonTotal = 0;
+    normalized.forEach((opt, idx) => {
+      const v = typeof opt.votes === 'number' ? opt.votes : 0;
+      jsonCounts[String(idx)] = v;
+      jsonTotal += v;
+    });
+
+    if (jsonTotal >= rowTotal) {
+      return {
+        counts: jsonCounts,
+        total: Math.max(jsonTotal, typeof fallbackTotal === 'number' ? fallbackTotal : 0),
+      };
+    }
+  }
+
+  return {
+    counts: rowCounts,
+    total: Math.max(rowTotal, typeof fallbackTotal === 'number' ? fallbackTotal : 0),
+  };
 }
 
 export function hasOptionImages(options) {

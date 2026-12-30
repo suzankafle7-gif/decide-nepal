@@ -19,7 +19,11 @@ import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
 import PollOptionList from './PollOptionList';
 import ShareModal from './ShareModal';
-import { getPollStatus } from '../lib/pollHelpers';
+import {
+  getPollStatus,
+  buildPollVoteTallies,
+  resolveOptionIndex,
+} from '../lib/pollHelpers';
 
 export default function PollCard({ poll, onDelete, variant = 'feed' }) {
   const { user } = useAuth();
@@ -44,9 +48,10 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
   const [copied, setCopied] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shareCount, setShareCount] = useState(poll.share_count || 0);
+  const initialTallies = buildPollVoteTallies(options, [], poll.vote_count || 0);
   const [selectedOption, setSelectedOption] = useState(null);
-  const [voteCount, setVoteCount] = useState(poll.vote_count || 0);
-  const [voteCountsByOption, setVoteCountsByOption] = useState({});
+  const [voteCount, setVoteCount] = useState(initialTallies.total);
+  const [voteCountsByOption, setVoteCountsByOption] = useState(initialTallies.counts);
   const [voting, setVoting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [reported, setReported] = useState(false);
@@ -99,16 +104,16 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
       ]);
 
       if (!cancelled && tallyRes.data) {
-        const counts = {};
-        tallyRes.data.forEach((v) => {
-          const key = String(v.option_id);
-          counts[key] = (counts[key] || 0) + 1;
-        });
+        const { counts, total } = buildPollVoteTallies(
+          poll.options,
+          tallyRes.data,
+          poll.vote_count || 0
+        );
         setVoteCountsByOption(counts);
-        setVoteCount(tallyRes.data.length);
+        setVoteCount(total);
         setSelectedOption(
           myVoteRes.data?.option_id !== undefined && myVoteRes.data?.option_id !== null
-            ? String(myVoteRes.data.option_id)
+            ? resolveOptionIndex(poll.options, myVoteRes.data.option_id)
             : null
         );
       }

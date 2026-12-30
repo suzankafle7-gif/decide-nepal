@@ -26,7 +26,11 @@ import CommentsThread from '../components/CommentsThread';
 import ShareModal from '../components/ShareModal';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
-import { getPollStatus } from '../lib/pollHelpers';
+import {
+  getPollStatus,
+  buildPollVoteTallies,
+  resolveOptionIndex,
+} from '../lib/pollHelpers';
 
 export default function PollDetail() {
   const { id } = useParams();
@@ -106,16 +110,16 @@ export default function PollDetail() {
       ]);
 
       if (!cancelled && tallyRes.data) {
-        const counts = {};
-        tallyRes.data.forEach((v) => {
-          const key = String(v.option_id);
-          counts[key] = (counts[key] || 0) + 1;
-        });
+        const { counts, total } = buildPollVoteTallies(
+          pollData.options,
+          tallyRes.data,
+          pollData.vote_count || 0
+        );
         setVoteCountsByOption(counts);
-        setVoteCount(tallyRes.data.length);
+        setVoteCount(total);
         setSelectedOption(
           myVoteRes.data?.option_id !== undefined && myVoteRes.data?.option_id !== null
-            ? String(myVoteRes.data.option_id)
+            ? resolveOptionIndex(pollData.options, myVoteRes.data.option_id)
             : null
         );
 

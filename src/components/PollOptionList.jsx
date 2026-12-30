@@ -17,24 +17,30 @@ export default function PollOptionList({
 
   if (options.length === 0) return null;
 
+  const getOptionCount = (opt, idx) =>
+    voteCountsByOption[String(idx)] ??
+    voteCountsByOption[idx] ??
+    (opt?.id ? voteCountsByOption[opt.id] : 0) ??
+    0;
+
+  const isOptionSelected = (opt, idx) =>
+    selectedOption !== null &&
+    selectedOption !== undefined &&
+    (String(selectedOption) === String(idx) ||
+      (Boolean(opt?.id) && String(selectedOption) === String(opt.id)));
+
   // Identify winning option(s) when results are displayed so the leader subtly stands out
   const maxVotes = showResults
-    ? options.reduce((max, _, idx) => {
-        const c = voteCountsByOption[idx] || voteCountsByOption[String(idx)] || 0;
-        return Math.max(max, c);
-      }, 0)
+    ? options.reduce((max, opt, idx) => Math.max(max, getOptionCount(opt, idx)), 0)
     : 0;
 
   if (visualMode) {
     return (
       <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
         {options.map((opt, idx) => {
-          const count = voteCountsByOption[idx] || voteCountsByOption[String(idx)] || 0;
+          const count = getOptionCount(opt, idx);
           const pct = voteCount > 0 ? Math.round((count / voteCount) * 100) : 0;
-          const isSelected =
-            selectedOption !== null &&
-            selectedOption !== undefined &&
-            String(selectedOption) === String(idx);
+          const isSelected = isOptionSelected(opt, idx);
           const isLeader = showResults && maxVotes > 0 && count === maxVotes;
 
           return (
@@ -138,12 +144,9 @@ export default function PollOptionList({
   return (
     <div className="space-y-2">
       {options.map((opt, idx) => {
-        const count = voteCountsByOption[idx] || voteCountsByOption[String(idx)] || 0;
+        const count = getOptionCount(opt, idx);
         const pct = voteCount > 0 ? Math.round((count / voteCount) * 100) : 0;
-        const isSelected =
-          selectedOption !== null &&
-          selectedOption !== undefined &&
-          String(selectedOption) === String(idx);
+        const isSelected = isOptionSelected(opt, idx);
         const isLeader = showResults && maxVotes > 0 && count === maxVotes;
 
         return (
