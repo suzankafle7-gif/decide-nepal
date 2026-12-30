@@ -15,6 +15,7 @@ import {
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
+import { removeStorageUrls } from '../lib/storageHelpers';
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_INPUT_BYTES = 5 * 1024 * 1024; // 5 MB raw input before client crop/compress
@@ -331,6 +332,7 @@ export default function AvatarUploader({
       if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
       undoTimerRef.current = setTimeout(() => {
         setUndoAvatarUrl('');
+        removeStorageUrls(supabase, [previousUrl]);
       }, 8000);
     } catch (err) {
       console.error('Avatar remove failed:', err);

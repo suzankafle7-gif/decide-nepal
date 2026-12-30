@@ -29,6 +29,7 @@ import { supabase } from '../lib/supabaseClient';
 import { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import FollowersModal from '../components/FollowersModal';
 import { getPollStatus, normalizePollOptions, validatePollImage, compressPollImage, MAX_COVER_IMAGE_BYTES } from '../lib/pollHelpers';
+import { removeStorageUrls } from '../lib/storageHelpers';
 
 export default function Profile() {
   const { user, profile, loading, refreshProfile, signOut } = useAuth();
@@ -319,6 +320,7 @@ export default function Profile() {
 
   const handleRemoveCover = async () => {
     if (!user?.id || !coverUrl) return;
+    const previousCoverUrl = coverUrl;
     setCoverUploading(true);
     setError(null);
     const { error: updateErr } = await supabase
@@ -328,6 +330,7 @@ export default function Profile() {
     if (updateErr) {
       setError(updateErr.message || 'Could not remove cover image.');
     } else {
+      await removeStorageUrls(supabase, [previousCoverUrl]);
       setCoverUrl('');
       await refreshProfile();
     }

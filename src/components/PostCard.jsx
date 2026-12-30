@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
 import CommentsThread from './CommentsThread';
 import ShareModal from './ShareModal';
+import { removeStorageUrls } from '../lib/storageHelpers';
 
 function formatRelativeDate(dateStr) {
   if (!dateStr) return '';
@@ -261,6 +262,7 @@ export default function PostCard({
     if (!window.confirm('Delete this post?')) return;
 
     setErrorMsg('');
+    const mediaUrls = post.media_url ? [post.media_url] : [];
     const { error } = await supabase
       .from('posts')
       .delete()
@@ -270,6 +272,7 @@ export default function PostCard({
     if (error) {
       setErrorMsg(error.message || 'Could not delete post.');
     } else {
+      await removeStorageUrls(supabase, mediaUrls);
       onDelete?.(post.id);
     }
   };

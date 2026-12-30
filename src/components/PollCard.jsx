@@ -24,6 +24,7 @@ import {
   buildPollVoteTallies,
   resolveOptionIndex,
 } from '../lib/pollHelpers';
+import { collectPollMediaUrls, removeStorageUrls } from '../lib/storageHelpers';
 
 export default function PollCard({ poll, onDelete, variant = 'feed' }) {
   const { user } = useAuth();
@@ -376,11 +377,13 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
     if (!confirmed) return;
 
     setErrorMsg('');
+    const mediaUrls = collectPollMediaUrls(poll);
     const { error } = await supabase.from('polls').delete().eq('id', poll.id);
     if (error) {
       setErrorMsg(error.message || 'Could not delete poll. Please try again.');
-    } else if (onDelete) {
-      onDelete(poll.id);
+    } else {
+      await removeStorageUrls(supabase, mediaUrls);
+      if (onDelete) onDelete(poll.id);
     }
   };
 

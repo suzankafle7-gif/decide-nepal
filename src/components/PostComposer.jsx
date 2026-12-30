@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ImagePlus,
-  Video,
   BarChart3,
   MessageSquarePlus,
   Plus,
@@ -24,9 +23,7 @@ import {
   MAX_COVER_IMAGE_BYTES,
 } from '../lib/pollHelpers';
 
-const ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
-const MAX_POST_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
-const MAX_POST_VIDEO_BYTES = 20 * 1024 * 1024; // 20 MB
+const MAX_POST_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB (video uploads temporarily paused for soft launch)
 
 function makeOptionRow(index) {
   return {
@@ -50,9 +47,8 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
   const [postContent, setPostContent] = useState('');
   const [postMediaFile, setPostMediaFile] = useState(null);
   const [postMediaPreview, setPostMediaPreview] = useState('');
-  const [postMediaType, setPostMediaType] = useState(null); // 'image' | 'video' | null
+  const [postMediaType, setPostMediaType] = useState(null); // 'image' | null
   const postImageInputRef = useRef(null);
-  const postVideoInputRef = useRef(null);
 
   // Poll state
   const [question, setQuestion] = useState('');
@@ -102,7 +98,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
         <div>
           <p className="text-sm font-bold text-[#0b1f3a]">Join the conversation across Nepal</p>
           <p className="text-xs text-slate-500 mt-0.5">
-            Sign in to share posts, photos, short videos, or create community polls.
+            Sign in to share posts, photos, or create community polls.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -123,44 +119,29 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
     setPostMediaPreview('');
     setPostMediaType(null);
     if (postImageInputRef.current) postImageInputRef.current.value = '';
-    if (postVideoInputRef.current) postVideoInputRef.current.value = '';
   };
 
-  const handleSelectPostMedia = (type, e) => {
+  const handleSelectPostImage = (e) => {
     setError('');
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (type === 'image') {
-      if (!ALLOWED_IMAGE_MIME_TYPES.includes(file.type)) {
-        setError('Please select a JPEG, PNG, or WebP image.');
-        e.target.value = '';
-        return;
-      }
-      if (file.size > MAX_POST_IMAGE_BYTES) {
-        const mb = (file.size / (1024 * 1024)).toFixed(1);
-        setError(`Photo is too large (${mb} MB). Maximum size is 5 MB.`);
-        e.target.value = '';
-        return;
-      }
-    } else {
-      if (!ALLOWED_VIDEO_TYPES.includes(file.type)) {
-        setError('Unsupported video format. Please upload MP4, WebM, or MOV.');
-        e.target.value = '';
-        return;
-      }
-      if (file.size > MAX_POST_VIDEO_BYTES) {
-        const mb = (file.size / (1024 * 1024)).toFixed(1);
-        setError(`Video is too large (${mb} MB). Maximum size is 20 MB.`);
-        e.target.value = '';
-        return;
-      }
+    if (!ALLOWED_IMAGE_MIME_TYPES.includes(file.type)) {
+      setError('Please select a JPEG, PNG, or WebP photo. Video uploads are paused for soft launch.');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_POST_IMAGE_BYTES) {
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      setError(`Photo is too large (${mb} MB). Maximum size is 5 MB.`);
+      e.target.value = '';
+      return;
     }
 
     if (postMediaPreview) URL.revokeObjectURL(postMediaPreview);
     setPostMediaFile(file);
     setPostMediaPreview(URL.createObjectURL(file));
-    setPostMediaType(type);
+    setPostMediaType('image');
   };
 
   const handleSelectCover = (e) => {
@@ -222,49 +203,30 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
 
     const trimmed = postContent.trim();
     if (!trimmed && !postMediaFile) {
-      setError('Write something or attach a photo/video before posting.');
+      setError('Write something or attach a photo before posting.');
       return;
     }
 
     setSubmitting(true);
     try {
       let mediaUrl = null;
-      let finalMediaType = postMediaType;
+      let finalMediaType = postMediaFile ? 'image' : null;
 
       if (postMediaFile) {
-        if (postMediaType === 'image') {
-          const { blob, mimeType, ext } = await compressPollImage(postMediaFile, 1440);
-          const filePath = `${user.id}/post-${Date.now()}.${ext}`;
-          const { error: uploadErr } = await supabase.storage
-            .from('post-media')
-            .upload(filePath, blob, {
-              contentType: mimeType,
-              cacheControl: '3600',
-              upsert: false,
-            });
-          if (uploadErr) throw uploadErr;
-          const { data: urlData } = supabase.storage
-            .from('post-media')
-            .getPublicUrl(filePath);
-          mediaUrl = urlData?.publicUrl || null;
-        } else {
-          const ext = postMediaFile.name.split('.').pop()?.toLowerCase() || 'mp4';
-          const filePath = `${user.id}/video-${Date.now()}.${ext}`;
-          const { error: uploadErr } = await supabase.storage
-            .from('post-media')
-            .upload(filePath, postMediaFile, {
-              contentType: postMediaFile.type || 'video/mp4',
-              cacheControl: '3600',
-              upsert: false,
-            });
-          if (uploadErr) throw uploadErr;
-          const { data: urlData } = supabase.storage
-            .from('post-media')
-            .getPublicUrl(filePath);
-          mediaUrl = urlData?.publicUrl || null;
-        }
-      } else {
-        finalMediaType = null;
+        const { blob, mimeType, ext } = await compressPollImage(postMediaFile, 1440);
+        const filePath = `${user.id}/post-${Date.now()}.${ext}`;
+        const { error: uploadErr } = await supabase.storage
+          .from('post-media')
+          .upload(filePath, blob, {
+            contentType: mimeType,
+            cacheControl: '3600',
+            upsert: false,
+          });
+        if (uploadErr) throw uploadErr;
+        const { data: urlData } = supabase.storage
+          .from('post-media')
+          .getPublicUrl(filePath);
+        mediaUrl = urlData?.publicUrl || null;
       }
 
       const { data: created, error: insertError } = await supabase
@@ -469,31 +431,22 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             rows={2}
             value={postContent}
             onChange={(e) => setPostContent(e.target.value)}
-            placeholder="Share an update, civic observation, or photo/video with Nepal..."
+            placeholder="Share an update, civic observation, or photo with Nepal..."
             aria-label="Write a post"
             className="w-full text-sm bg-zinc-50/70 border border-zinc-200/90 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-[#0f294a] focus:ring-2 focus:ring-[#0f294a]/15 focus:outline-none resize-none transition-all"
           />
 
           {postMediaPreview && (
             <div className="relative rounded-xl overflow-hidden border border-zinc-200 bg-zinc-950/5">
-              {postMediaType === 'video' ? (
-                <video
-                  src={postMediaPreview}
-                  controls
-                  playsInline
-                  className="w-full max-h-72 bg-black"
-                />
-              ) : (
-                <img
-                  src={postMediaPreview}
-                  alt="Post upload preview"
-                  className="w-full max-h-72 object-cover"
-                />
-              )}
+              <img
+                src={postMediaPreview}
+                alt="Post upload preview"
+                className="w-full max-h-72 object-cover"
+              />
               <button
                 type="button"
                 onClick={clearPostMedia}
-                aria-label="Remove attached media"
+                aria-label="Remove attached photo"
                 className="absolute top-2 right-2 h-11 w-11 rounded-full bg-zinc-900/75 text-white hover:bg-zinc-900 inline-flex items-center justify-center transition-colors dn-focus-ring"
               >
                 <X className="h-4 w-4" />
@@ -501,22 +454,14 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             </div>
           )}
 
-          {/* Hidden media inputs */}
+          {/* Hidden photo input (images only during soft launch) */}
           <input
             ref={postImageInputRef}
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => handleSelectPostMedia('image', e)}
+            onChange={handleSelectPostImage}
             className="sr-only"
             aria-label="Attach photo to post"
-          />
-          <input
-            ref={postVideoInputRef}
-            type="file"
-            accept="video/mp4,video/webm,video/quicktime"
-            onChange={(e) => handleSelectPostMedia('video', e)}
-            className="sr-only"
-            aria-label="Attach video to post"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-100">
@@ -529,15 +474,6 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               >
                 <ImagePlus className="h-4 w-4" />
                 <span>Photo</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => postVideoInputRef.current?.click()}
-                disabled={submitting}
-                className="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 hover:text-[#0f294a] inline-flex items-center gap-1.5 transition-colors dn-focus-ring"
-              >
-                <Video className="h-4 w-4" />
-                <span>Video</span>
               </button>
 
               <select
