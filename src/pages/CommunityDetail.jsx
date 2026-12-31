@@ -12,11 +12,18 @@ import {
   ShieldCheck,
   AlertCircle,
 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import Layout from '../components/Layout';
 import PollCard from '../components/PollCard';
 import PostCard from '../components/PostCard';
 import UserAvatar from '../components/UserAvatar';
 import FollowButton from '../components/FollowButton';
+import HairlineEmptyState from '../components/HairlineEmptyState';
+
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { findCommunityBySlug } from '../lib/communities';
@@ -185,13 +192,16 @@ export default function CommunityDetail() {
           </nav>
 
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-lg font-extrabold tracking-tight text-[#1E293B] dark:text-white truncate">
+            <h1 className="font-display text-lg font-bold tracking-tight text-[#1E293B] dark:text-[#F8FAFC] truncate">
               {community.name}
             </h1>
-            <Link to={createHref} className="dn-btn-coral !px-3.5 text-xs shrink-0">
-              <Plus className="h-4 w-4" />
-              <span>Ask Community</span>
-            </Link>
+            <Button
+              as={RouterLink}
+              href={createHref}
+              label="Ask community"
+              variant="primary"
+              icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+            />
           </div>
         </div>
 
@@ -263,7 +273,7 @@ export default function CommunityDetail() {
           <div
             role="tablist"
             aria-label="Community sections"
-            className="flex gap-1 bg-[#E9EEF5] dark:bg-[#111827] p-1 rounded-xl overflow-x-auto max-w-full sm:w-fit"
+            className="flex gap-1 bg-[#F8FAFC] dark:bg-[#111827] p-1 rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] overflow-x-auto max-w-full sm:w-fit"
           >
             {[
               { id: 'polls', label: 'Polls', count: polls.length },
@@ -278,16 +288,16 @@ export default function CommunityDetail() {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveTab(t.id)}
-                  className={`min-h-[44px] shrink-0 px-4 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
+                  className={`min-h-[44px] shrink-0 px-4 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors dn-focus-ring ${
                     active
-                      ? 'bg-[#526FF0] dark:bg-[#526FF0] text-white shadow-xs'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-white'
+                      ? 'bg-[#526FF0] text-white'
+                      : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   <span>{t.label}</span>
                   <span
                     className={`dn-tabular text-[11px] ${
-                      active ? 'text-white/80' : 'text-slate-400'
+                      active ? 'text-white/85' : 'text-[#64748B] dark:text-[#94A3B8]'
                     }`}
                   >
                     {t.count}
@@ -298,9 +308,8 @@ export default function CommunityDetail() {
           </div>
 
           {error && (
-            <div role="alert" className="dn-alert-error">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+            <div role="alert">
+              <Banner status="error" title={error} />
             </div>
           )}
 
@@ -316,21 +325,22 @@ export default function CommunityDetail() {
             </div>
           ) : activeTab === 'polls' ? (
             polls.length === 0 ? (
-              <div className="dn-empty-state">
-                <BarChart3 className="h-7 w-7 text-slate-400 mb-2.5" />
-                <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
-                  No polls in {community.name} yet
-                </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Start the first community poll and see where people stand.
-                </p>
-                <Link to={createHref} className="mt-4 dn-btn-coral text-xs">
-                  <Plus className="h-4 w-4" />
-                  <span>Create a Poll</span>
-                </Link>
-              </div>
+              <HairlineEmptyState
+                bordered
+                title={`No polls in ${community.name} yet`}
+                description="Start the first community poll and see where people stand"
+                action={
+                  <Button
+                    as={RouterLink}
+                    href={createHref}
+                    label="Create a poll"
+                    variant="primary"
+                    icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+                  />
+                }
+              />
             ) : (
-              <div className="-mx-4 border-t border-slate-200/80 dark:border-slate-800/90">
+              <div className="-mx-4 border-t border-[#E2E8F0] dark:border-[#1E293B]">
                 {polls.map((poll) => (
                   <PollCard
                     key={poll.id}
@@ -344,20 +354,21 @@ export default function CommunityDetail() {
             )
           ) : activeTab === 'discussions' ? (
             posts.length === 0 ? (
-              <div className="dn-empty-state">
-                <MessageSquare className="h-7 w-7 text-slate-400 mb-2.5" />
-                <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
-                  No discussions in {community.name} yet
-                </p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Share an update or question from the Feed composer to kick off discussion.
-                </p>
-                <Link to="/" className="mt-4 dn-btn-primary !rounded-full text-xs">
-                  Open Feed Composer
-                </Link>
-              </div>
+              <HairlineEmptyState
+                bordered
+                title={`No discussions in ${community.name} yet`}
+                description="Share an update or question from the feed composer to start a thread"
+                action={
+                  <Button
+                    as={RouterLink}
+                    href="/"
+                    label="Open feed composer"
+                    variant="primary"
+                  />
+                }
+              />
             ) : (
-              <div className="-mx-4 border-t border-slate-200/80 dark:border-slate-800/90">
+              <div className="-mx-4 border-t border-[#E2E8F0] dark:border-[#1E293B]">
                 {posts.map((post) => (
                   <PostCard
                     key={post.id}
@@ -370,15 +381,11 @@ export default function CommunityDetail() {
               </div>
             )
           ) : members.length === 0 ? (
-            <div className="dn-empty-state">
-              <Users className="h-7 w-7 text-slate-400 mb-2.5" />
-              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
-                No active members listed yet
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Publish a poll or discussion in {community.name} to appear here.
-              </p>
-            </div>
+            <HairlineEmptyState
+              bordered
+              title="No active members listed yet"
+              description={`Publish a poll or discussion in ${community.name} to appear here`}
+            />
           ) : (
             <div className="space-y-2.5">
               {members.map((member) => {

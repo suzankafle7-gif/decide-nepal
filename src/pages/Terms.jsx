@@ -28,12 +28,12 @@ export default function Terms() {
         <div className="p-4 space-y-4 max-w-2xl mx-auto">
           {/* Hero summary */}
           <section className="rounded-2xl dn-midnight-surface p-5 space-y-2 border border-slate-700/60">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8EA2FF]">
-              <FileText className="h-4 w-4 text-[#526FF0]" />
-              <span>Terms of Service</span>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8FA2F6]">
+              <FileText className="h-4 w-4 text-[#8FA2F6]" />
+              <span>Terms of service</span>
             </div>
-            <h2 className="text-lg font-extrabold text-white">
-              Fair participation for every voice on Decide Nepal.
+            <h2 className="text-lg font-bold text-white">
+              Fair participation for every voice on Decide Nepal
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
               By accessing or using Decide Nepal, you agree to these Terms of Use and our{' '}

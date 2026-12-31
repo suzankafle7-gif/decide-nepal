@@ -1,0 +1,3 @@
+/* Cascade-layer order. Must be imported first (see main.jsx).
+   Unlayered CSS (Tailwind utilities/components, src/index.css) beats every layer below. */
+@layer reset, tw-preflight, astryx-base, astryx-theme;

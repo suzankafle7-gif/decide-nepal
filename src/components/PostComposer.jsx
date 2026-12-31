@@ -6,11 +6,11 @@ import {
   MessageSquarePlus,
   Plus,
   X,
-  AlertCircle,
-  Loader2,
   Clock,
   UploadCloud,
 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import UserAvatar from './UserAvatar';
@@ -22,6 +22,10 @@ import {
   MAX_OPTION_IMAGE_BYTES,
   MAX_COVER_IMAGE_BYTES,
 } from '../lib/pollHelpers';
+
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
 
 const MAX_POST_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB (video uploads temporarily paused for soft launch)
 
@@ -94,20 +98,18 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
 
   if (!user) {
     return (
-      <div className="dn-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-[#526FF0]/15">
-        <div>
-          <p className="text-sm font-bold text-[#1E293B]">Join the conversation across Nepal</p>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Sign in to share posts, photos, or create community polls.
+      <div className="px-4 py-4 sm:px-5 border-b border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#111827] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
+            Join the conversation across Nepal
+          </p>
+          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+            Sign in to share posts, photos, or create community polls
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Link to="/login" className="dn-btn-primary !rounded-full text-xs">
-            Sign in
-          </Link>
-          <Link to="/signup" className="dn-btn-secondary !rounded-full text-xs">
-            Sign up
-          </Link>
+          <Button as={RouterLink} href="/login" label="Sign in" variant="primary" />
+          <Button as={RouterLink} href="/signup" label="Sign up" variant="secondary" />
         </div>
       </div>
     );
@@ -379,7 +381,7 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
         <div
           role="tablist"
           aria-label="Composer mode"
-          className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-full border border-slate-200/70"
+          className="inline-flex items-center gap-1 bg-[#F8FAFC] dark:bg-[#111827] p-1 rounded-xl border border-[#E2E8F0] dark:border-[#1E293B]"
         >
           <button
             type="button"
@@ -389,10 +391,10 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               setMode('post');
               setError('');
             }}
-            className={`min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
+            className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors dn-focus-ring ${
               mode === 'post'
-                ? 'bg-[#526FF0] text-white shadow-sm'
-                : 'text-slate-600 hover:text-[#1E293B]'
+                ? 'bg-[#526FF0] text-white'
+                : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
             }`}
           >
             <MessageSquarePlus className="h-3.5 w-3.5" />
@@ -406,10 +408,10 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               setMode('poll');
               setError('');
             }}
-            className={`min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-all dn-focus-ring ${
+            className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors dn-focus-ring ${
               mode === 'poll'
-                ? 'bg-[#526FF0] text-white shadow-sm'
-                : 'text-slate-600 hover:text-[#1E293B]'
+                ? 'bg-[#526FF0] text-white'
+                : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
             }`}
           >
             <BarChart3 className="h-3.5 w-3.5" />
@@ -431,9 +433,9 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
             rows={2}
             value={postContent}
             onChange={(e) => setPostContent(e.target.value)}
-            placeholder="Share an update, civic observation, or photo with Nepal..."
+            placeholder="Share an update, observation, or photo"
             aria-label="Write a post"
-            className="w-full text-sm bg-zinc-50/70 border border-zinc-200/90 rounded-xl px-3.5 py-2.5 focus:bg-white focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none resize-none transition-all"
+            className="w-full text-sm bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl px-3.5 py-2.5 text-[#1E293B] dark:text-[#F8FAFC] focus:bg-white dark:focus:bg-[#0B1120] focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none resize-none transition-colors"
           />
 
           {postMediaPreview && (
@@ -503,14 +505,13 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               </select>
             </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={submitting || (!postContent.trim() && !postMediaFile)}
-              className="dn-btn-primary !rounded-full !px-5 text-xs"
-            >
-              {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>{submitting ? 'Posting...' : 'Post'}</span>
-            </button>
+              variant="primary"
+              isLoading={submitting}
+              isDisabled={!postContent.trim() && !postMediaFile}
+              label={submitting ? 'Posting' : 'Post'}
+            />
           </div>
         </form>
       ) : (
@@ -713,14 +714,13 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               </select>
             </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={submitting || !question.trim()}
-              className="dn-btn-coral !px-5 text-xs"
-            >
-              {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>{submitting ? 'Publishing...' : 'Publish poll'}</span>
-            </button>
+              variant="primary"
+              isLoading={submitting}
+              isDisabled={!question.trim()}
+              label={submitting ? 'Publishing' : 'Publish poll'}
+            />
           </div>
 
           {pollKind === 'research' && (
@@ -729,18 +729,17 @@ export default function PostComposer({ onPostCreated, onPollCreated }) {
               maxLength={400}
               value={methodologyNote}
               onChange={(e) => setMethodologyNote(e.target.value)}
-              placeholder="Optional methodology note (audience, framing, limitations)..."
+              placeholder="Optional methodology note (audience, framing, limitations)"
               aria-label="Methodology note"
-              className="w-full min-h-[44px] text-xs bg-zinc-50/70 border border-zinc-200 rounded-xl px-3.5 py-2 focus:bg-white focus:border-[#526FF0] focus:outline-none"
+              className="w-full min-h-[44px] text-xs bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl px-3.5 py-2 focus:bg-white dark:focus:bg-[#0B1120] focus:border-[#526FF0] focus:outline-none"
             />
           )}
         </form>
       )}
 
       {error && (
-        <div role="alert" className="dn-alert-error">
-          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-          <span>{error}</span>
+        <div role="alert">
+          <Banner status="error" title={error} />
         </div>
       )}
     </section>

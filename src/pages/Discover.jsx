@@ -2,15 +2,16 @@ import { useEffect, useState, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Search,
-  Users,
   MapPin,
   ChevronRight,
   Home as HomeIcon,
-  AlertCircle,
 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import Layout from '../components/Layout';
 import UserAvatar from '../components/UserAvatar';
 import FollowButton, { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
+import HairlineEmptyState from '../components/HairlineEmptyState';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { CITIES } from '../data/constants';
@@ -128,41 +129,41 @@ export default function Discover() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-zinc-50/70">
+      <div className="min-h-screen bg-white dark:bg-[#0B1120]">
         {/* Sticky Editorial Breadcrumb Header */}
-        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3 space-y-3">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-[#E2E8F0] dark:border-[#1E293B] px-4 py-3 space-y-3">
           <div>
             <nav
               aria-label="Breadcrumb"
-              className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 mb-1"
+              className="flex items-center gap-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1"
             >
               <Link
                 to="/"
-                className="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+                className="inline-flex items-center gap-1 min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] transition-colors dn-focus-ring"
               >
                 <HomeIcon className="h-3.5 w-3.5" />
                 <span>Feed</span>
               </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
-              <span className="text-zinc-900 font-semibold px-1">Discover People</span>
+              <ChevronRight className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
+              <span className="text-[#1E293B] dark:text-[#F8FAFC] font-semibold px-1">Discover people</span>
             </nav>
-            <h1 className="text-lg font-extrabold tracking-tight text-[#1E293B]">
-              Discover People
+            <h1 className="font-display text-lg font-bold tracking-tight text-[#1E293B] dark:text-[#F8FAFC]">
+              Discover people
             </h1>
-            <p className="text-xs text-slate-500">
-              Find new community voices across Nepal to follow.
+            <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+              Community voices across Nepal to follow
             </p>
           </div>
 
           <div className="relative">
-            <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name, @username, city, or bio..."
+              placeholder="Search by name, @username, or city"
               aria-label="Search people"
-              className="w-full min-h-[44px] text-sm bg-white border border-slate-200/90 rounded-full pl-10 pr-4 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/20 focus:outline-none"
+              className="w-full min-h-[44px] text-sm bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl pl-10 pr-4 py-2 text-[#1E293B] dark:text-[#F8FAFC] focus:bg-white dark:focus:bg-[#0B1120] focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/20 focus:outline-none transition-colors"
             />
           </div>
 
@@ -174,10 +175,10 @@ export default function Discover() {
                   key={c}
                   type="button"
                   onClick={() => setSelectedCity(c)}
-                  className={`min-h-[44px] px-3.5 py-1.5 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
+                  className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs font-medium border shrink-0 transition-colors dn-focus-ring ${
                     active
-                      ? 'bg-[#526FF0] text-white border-[#526FF0] shadow-xs'
-                      : 'bg-white text-slate-700 border-slate-200 hover:border-[#526FF0]/40 hover:text-[#526FF0]'
+                      ? 'bg-[#526FF0] text-white border-[#526FF0]'
+                      : 'bg-white dark:bg-[#111827] text-[#1E293B] dark:text-[#E2E8F0] border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#526FF0]/45 hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6]'
                   }`}
                 >
                   {c}
@@ -202,38 +203,35 @@ export default function Discover() {
               ))}
             </div>
           ) : error ? (
-            <div role="alert" className="dn-alert-error">
-              <AlertCircle className="h-5 w-5 shrink-0" />
-              <span>{error}</span>
+            <div role="alert">
+              <Banner status="error" title={error} />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="dn-empty-state">
-              <div className="h-12 w-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                <Users className="h-5 w-5" />
-              </div>
-              <p className="text-sm font-semibold text-zinc-900">
-                {query || selectedCity !== 'All'
+            <HairlineEmptyState
+              bordered
+              title={
+                query || selectedCity !== 'All'
                   ? 'No matching people found'
-                  : "You're following everyone suggested so far"}
-              </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                {query || selectedCity !== 'All'
-                  ? 'Try clearing your search or switching cities.'
-                  : 'Check back as more members join Decide Nepal.'}
-              </p>
-              {(query || selectedCity !== 'All') && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQuery('');
-                    setSelectedCity('All');
-                  }}
-                  className="mt-4 min-h-[44px] px-4 py-2 rounded-full bg-[#526FF0]/10 text-[#526FF0] text-xs font-semibold hover:bg-[#526FF0]/15 dn-focus-ring"
-                >
-                  Reset filters
-                </button>
-              )}
-            </div>
+                  : 'You follow everyone suggested so far'
+              }
+              description={
+                query || selectedCity !== 'All'
+                  ? 'Clear your search or switch cities to see more members'
+                  : 'Check back as more members join Decide Nepal'
+              }
+              action={
+                (query || selectedCity !== 'All') && (
+                  <Button
+                    label="Reset filters"
+                    variant="secondary"
+                    onClick={() => {
+                      setQuery('');
+                      setSelectedCity('All');
+                    }}
+                  />
+                )
+              }
+            />
           ) : (
             filtered.map((person) => {
               const slug = person.username

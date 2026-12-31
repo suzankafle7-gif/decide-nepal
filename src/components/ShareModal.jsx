@@ -307,7 +307,7 @@ export default function ShareModal({
       id: 'instagram',
       label: 'Instagram',
       icon: InstagramIcon,
-      iconBg: 'bg-[#526FF0]/12 text-[#526FF0] dark:bg-[#526FF0]/20 dark:text-[#FF7A90]',
+      iconBg: 'bg-[#EEF2FF] text-[#3F5CE0] dark:bg-[#526FF0]/20 dark:text-[#8FA2F6]',
       onClick: handleInstagramShare,
     },
   ];

@@ -28,12 +28,12 @@ export default function Privacy() {
         <div className="p-4 space-y-4 max-w-2xl mx-auto">
           {/* Hero summary */}
           <section className="rounded-2xl dn-midnight-surface p-5 space-y-2 border border-slate-700/60">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8EA2FF]">
-              <Shield className="h-4 w-4 text-[#526FF0]" />
-              <span>Privacy &amp; Data Protection</span>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8FA2F6]">
+              <Shield className="h-4 w-4 text-[#8FA2F6]" />
+              <span>Privacy and data protection</span>
             </div>
-            <h2 className="text-lg font-extrabold text-white">
-              Built for open civic dialogue, without selling your data.
+            <h2 className="text-lg font-bold text-white">
+              Open civic dialogue without selling your data
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
               Anyone can browse public polls, discussions, and communities on Decide Nepal without

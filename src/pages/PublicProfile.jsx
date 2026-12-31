@@ -16,6 +16,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import Layout from '../components/Layout';
+import HairlineEmptyState from '../components/HairlineEmptyState';
 import UserAvatar from '../components/UserAvatar';
 import PostCard from '../components/PostCard';
 import { useAuth } from '../context/AuthContext';
@@ -564,7 +565,7 @@ export default function PublicProfile() {
             <div
               role="tablist"
               aria-label="User content tabs"
-              className="flex gap-1 bg-zinc-200/65 p-1 rounded-xl overflow-x-auto max-w-full sm:w-fit"
+              className="flex gap-1 bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] p-1 rounded-xl overflow-x-auto max-w-full sm:w-fit"
             >
               {tabs.map((tab) => {
                 const isSelected = activeTab === tab.id;
@@ -575,16 +576,16 @@ export default function PublicProfile() {
                     type="button"
                     aria-selected={isSelected}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`min-h-[44px] shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
+                    className={`min-h-[44px] shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
                       isSelected
-                        ? 'bg-[#526FF0] text-white shadow-sm'
-                        : 'text-slate-600 hover:text-[#1E293B]'
+                        ? 'bg-[#526FF0] text-white'
+                        : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`tabular-nums text-[11px] ${
-                        isSelected ? 'text-[#93c5fd]' : 'text-slate-400'
+                      className={`dn-tabular text-[11px] ${
+                        isSelected ? 'text-white/85' : 'text-[#64748B] dark:text-[#94A3B8]'
                       }`}
                     >
                       {tab.count}
@@ -595,25 +596,21 @@ export default function PublicProfile() {
             </div>
 
             {isPrivateView && (
-              <div className="rounded-xl border border-zinc-200/80 bg-white px-4 py-3 text-xs text-zinc-600 flex items-center gap-2">
-                <Lock className="h-3.5 w-3.5 text-zinc-400 shrink-0" />
+              <div className="rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] px-4 py-3 text-xs text-[#64748B] dark:text-[#94A3B8] flex items-center gap-2">
+                <Lock className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8] shrink-0" />
                 <span>
-                  This profile is private — replies and media tabs are hidden.
+                  This profile is private — replies and media tabs are hidden
                 </span>
               </div>
             )}
 
             {activeTab === 'posts' ? (
               userPosts.length === 0 ? (
-                <div className="dn-card p-10 text-center flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-zinc-900">No posts yet</p>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    This user hasn&apos;t shared any posts yet.
-                  </p>
-                </div>
+                <HairlineEmptyState
+                  bordered
+                  title="No posts yet"
+                  description="This member hasn't shared any posts yet"
+                />
               ) : (
                 <div className="space-y-3">
                   {userPosts.map((post) => (
@@ -637,15 +634,11 @@ export default function PublicProfile() {
               )
             ) : activeTab === 'polls' ? (
               userPolls.length === 0 ? (
-                <div className="dn-card p-10 text-center flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                    <BarChart3 className="h-5 w-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-zinc-900">No polls yet</p>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    This user hasn&apos;t created any polls yet.
-                  </p>
-                </div>
+                <HairlineEmptyState
+                  bordered
+                  title="No polls yet"
+                  description="This member hasn't created any polls yet"
+                />
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {userPolls.map((poll) => {
@@ -658,13 +651,13 @@ export default function PublicProfile() {
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#526FF0]/10 text-[#526FF0] truncate">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[#EEF2FF] dark:bg-[#526FF0]/15 text-[#3F5CE0] dark:text-[#8FA2F6] truncate">
                               {poll.category || 'General'}
                             </span>
                             <span
-                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-lg dn-tabular shrink-0 ${
                                 status.tone === 'closed'
-                                  ? 'bg-zinc-100 text-zinc-500'
+                                  ? 'bg-[#F1F5F9] dark:bg-[#1E293B] text-[#64748B] dark:text-[#94A3B8]'
                                   : status.tone === 'urgent'
                                   ? 'bg-amber-50 text-amber-800'
                                   : 'bg-emerald-50 text-emerald-700'
@@ -673,13 +666,13 @@ export default function PublicProfile() {
                               {status.label}
                             </span>
                           </div>
-                          <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
+                          <h3 className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC] line-clamp-2 leading-snug">
                             {poll.question}
                           </h3>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
+                        <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8] pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
                           <span>{poll.city || 'Nepal'}</span>
-                          <span className="font-semibold text-zinc-700 tabular-nums">
+                          <span className="font-semibold text-[#1E293B] dark:text-[#E2E8F0] dn-tabular">
                             {poll.vote_count || 0} votes
                           </span>
                         </div>
@@ -690,15 +683,11 @@ export default function PublicProfile() {
               )
             ) : activeTab === 'replies' ? (
               userReplies.length === 0 ? (
-                <div className="dn-card p-10 text-center flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                    <MessageSquare className="h-5 w-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-zinc-900">No replies yet</p>
-                  <p className="mt-1 text-xs text-zinc-500">
-                    This user hasn&apos;t replied to any posts or polls yet.
-                  </p>
-                </div>
+                <HairlineEmptyState
+                  bordered
+                  title="No replies yet"
+                  description="This member hasn't replied to any posts or polls yet"
+                />
               ) : (
                 <div className="space-y-2.5">
                   {userReplies.map((reply) => {
@@ -713,11 +702,11 @@ export default function PublicProfile() {
                         to={targetLink}
                         className="block dn-card dn-card-interactive p-4 space-y-1.5 dn-focus-ring"
                       >
-                        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
-                          <span className="font-semibold text-[#526FF0]">
-                            {reply.poll_id ? 'Reply on Poll' : 'Reply on Post'}
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="font-semibold text-[#3F5CE0] dark:text-[#8FA2F6]">
+                            {reply.poll_id ? 'Reply on poll' : 'Reply on post'}
                           </span>
-                          <span className="tabular-nums">
+                          <span className="dn-tabular">
                             {reply.created_at
                               ? new Date(reply.created_at).toLocaleDateString('en-US', {
                                   month: 'short',
@@ -726,7 +715,7 @@ export default function PublicProfile() {
                               : ''}
                           </span>
                         </div>
-                        <p className="text-sm text-zinc-800 leading-relaxed whitespace-pre-wrap break-words">
+                        <p className="text-sm text-[#1E293B] dark:text-[#E2E8F0] leading-relaxed whitespace-pre-wrap break-words">
                           {reply.content}
                         </p>
                       </Link>
@@ -735,22 +724,18 @@ export default function PublicProfile() {
                 </div>
               )
             ) : mediaItems.length === 0 ? (
-              <div className="dn-card p-10 text-center flex flex-col items-center">
-                <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                  <ImageIcon className="h-5 w-5" />
-                </div>
-                <p className="text-sm font-semibold text-zinc-900">No media yet</p>
-                <p className="mt-1 text-xs text-zinc-500">
-                  Photos and videos shared by this user will appear here.
-                </p>
-              </div>
+              <HairlineEmptyState
+                bordered
+                title="No media yet"
+                description="Photos shared by this member will appear here"
+              />
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {mediaItems.map((media) => (
                   <Link
                     key={media.key}
                     to={media.to}
-                    className="group relative aspect-square rounded-xl overflow-hidden border border-zinc-200/90 bg-zinc-100 dn-focus-ring"
+                    className="group relative aspect-square rounded-xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#111827] dn-focus-ring"
                   >
                     {media.type === 'video' ? (
                       <>
@@ -770,7 +755,7 @@ export default function PublicProfile() {
                         src={media.url}
                         alt={media.caption}
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover"
                       />
                     )}
                   </Link>

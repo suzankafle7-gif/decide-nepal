@@ -2,6 +2,8 @@ import AdminModeration from './pages/AdminModeration';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import SupabaseConfigFallback from './components/SupabaseConfigFallback';
+import { isSupabaseConfigured } from './lib/supabaseClient';
 import Home from './pages/Home';
 import CreatePoll from './pages/CreatePoll';
 import EditPoll from './pages/EditPoll';
@@ -22,6 +24,10 @@ import Guidelines from './pages/Guidelines';
 import NotFound from './pages/NotFound';
 
 export default function App() {
+  if (!isSupabaseConfigured) {
+    return <SupabaseConfigFallback />;
+  }
+
   return (
     <AuthProvider>
       <BrowserRouter>

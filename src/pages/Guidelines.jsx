@@ -35,12 +35,12 @@ export default function Guidelines() {
         <div className="p-4 space-y-4 max-w-2xl mx-auto">
           {/* Hero summary */}
           <section className="rounded-2xl dn-midnight-surface p-5 space-y-2 border border-slate-700/60">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#8EA2FF]">
-              <MessageSquareHeart className="h-4 w-4 text-[#526FF0]" />
-              <span>Discover · Vote · Discuss · Decide</span>
+            <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8FA2F6]">
+              <MessageSquareHeart className="h-4 w-4 text-[#8FA2F6]" />
+              <span>Community guidelines</span>
             </div>
-            <h2 className="text-lg font-extrabold text-white">
-              Every opinion matters — keep conversations constructive.
+            <h2 className="text-lg font-bold text-white">
+              Keep conversations constructive
             </h2>
             <p className="text-sm text-slate-300 leading-relaxed">
               Decide Nepal brings people together across cities and topics to weigh everyday

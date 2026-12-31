@@ -20,7 +20,13 @@ import {
   Users,
   AlertCircle,
 } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
 import Layout from '../components/Layout';
+import HairlineEmptyState from '../components/HairlineEmptyState';
+
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
 import AvatarUploader from '../components/AvatarUploader';
 import UserAvatar from '../components/UserAvatar';
 import PostCard from '../components/PostCard';
@@ -662,21 +668,20 @@ export default function Profile() {
                     />
                   </div>
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <button
+                    <Button
                       type="submit"
-                      disabled={saving}
-                      className="min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 bg-[#526FF0] hover:bg-[#3F5CE0] text-white rounded-xl text-sm font-semibold transition-colors disabled:opacity-70 dn-tactile-btn dn-focus-ring"
-                    >
-                      <Save className="h-4 w-4" />
-                      {saving ? 'Saving...' : 'Save Changes'}
-                    </button>
-                    <Link
-                      to="/settings"
-                      className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-700 hover:bg-zinc-50 dn-focus-ring"
-                    >
-                      <SettingsIcon className="h-3.5 w-3.5" />
-                      More Settings
-                    </Link>
+                      variant="primary"
+                      isLoading={saving}
+                      icon={<Save className="h-4 w-4" aria-hidden="true" />}
+                      label={saving ? 'Saving' : 'Save changes'}
+                    />
+                    <Button
+                      as={RouterLink}
+                      href="/settings"
+                      variant="secondary"
+                      icon={<SettingsIcon className="h-3.5 w-3.5" aria-hidden="true" />}
+                      label="More settings"
+                    />
                   </div>
                 </form>
               )}
@@ -729,7 +734,7 @@ export default function Profile() {
             <div
               role="tablist"
               aria-label="Profile content tabs"
-              className="flex gap-1 bg-zinc-200/65 p-1 rounded-xl overflow-x-auto max-w-full sm:w-fit"
+              className="flex gap-1 bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] p-1 rounded-xl overflow-x-auto max-w-full sm:w-fit"
             >
               {tabs.map((tab) => {
                 const isSelected = activeTab === tab.id;
@@ -740,16 +745,16 @@ export default function Profile() {
                     type="button"
                     aria-selected={isSelected}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`min-h-[44px] shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
+                    className={`min-h-[44px] shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 dn-focus-ring ${
                       isSelected
-                        ? 'bg-[#526FF0] text-white shadow-sm'
-                        : 'text-slate-600 hover:text-[#1E293B]'
+                        ? 'bg-[#526FF0] text-white'
+                        : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`tabular-nums text-[11px] ${
-                        isSelected ? 'text-[#93c5fd]' : 'text-slate-400'
+                      className={`dn-tabular text-[11px] ${
+                        isSelected ? 'text-white/85' : 'text-[#64748B] dark:text-[#94A3B8]'
                       }`}
                     >
                       {tab.count}
@@ -762,36 +767,34 @@ export default function Profile() {
             {dataLoading ? (
               <div aria-label="Loading profile content" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[0, 1, 2, 3].map((idx) => (
-                  <div key={idx} className="dn-card p-4 space-y-3 animate-pulse">
+                  <div key={idx} className="dn-card p-4 space-y-3">
                     <div className="flex items-center justify-between">
-                      <div className="h-4 w-16 rounded-full bg-zinc-200" />
-                      <div className="h-4 w-12 rounded-full bg-zinc-100" />
+                      <div className="h-4 w-16 rounded-full dn-skeleton" />
+                      <div className="h-4 w-12 rounded-full dn-skeleton" />
                     </div>
                     <div className="space-y-1.5">
-                      <div className="h-4 w-full rounded bg-zinc-200" />
-                      <div className="h-4 w-2/3 rounded bg-zinc-100" />
+                      <div className="h-4 w-full dn-skeleton" />
+                      <div className="h-4 w-2/3 dn-skeleton" />
                     </div>
                   </div>
                 ))}
               </div>
             ) : activeTab === 'posts' ? (
               myPosts.length === 0 ? (
-                <div className="dn-card p-10 text-center flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-zinc-900">No posts yet</p>
-                  <p className="mt-1 text-xs text-zinc-500 max-w-xs">
-                    Share an update, photo, or short video from the Feed composer.
-                  </p>
-                  <Link
-                    to="/"
-                    className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-xs font-semibold transition-colors dn-focus-ring"
-                  >
-                    <HomeIcon className="h-4 w-4" />
-                    Go to Feed
-                  </Link>
-                </div>
+                <HairlineEmptyState
+                  bordered
+                  title="No posts yet"
+                  description="Share an update or photo from the feed composer"
+                  action={
+                    <Button
+                      as={RouterLink}
+                      href="/"
+                      variant="primary"
+                      icon={<HomeIcon className="h-4 w-4" aria-hidden="true" />}
+                      label="Go to feed"
+                    />
+                  }
+                />
               ) : (
                 <div className="space-y-3">
                   {myPosts.map((post) => (
@@ -815,22 +818,20 @@ export default function Profile() {
               )
             ) : activeTab === 'polls' ? (
               myPolls.length === 0 ? (
-                <div className="dn-card p-10 text-center flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                    <BarChart3 className="h-5 w-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-zinc-900">No polls created yet</p>
-                  <p className="mt-1 text-xs text-zinc-500 max-w-xs">
-                    Ask the community a question and see how Nepal votes.
-                  </p>
-                  <Link
-                    to="/create"
-                    className="mt-4 min-h-[44px] inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-xs font-semibold transition-colors dn-focus-ring"
-                  >
-                    <Plus className="h-4 w-4" />
-                    Create your first poll
-                  </Link>
-                </div>
+                <HairlineEmptyState
+                  bordered
+                  title="No polls created yet"
+                  description="Ask the community a question and see how Nepal votes"
+                  action={
+                    <Button
+                      as={RouterLink}
+                      href="/create"
+                      variant="primary"
+                      icon={<Plus className="h-4 w-4" aria-hidden="true" />}
+                      label="Create a poll"
+                    />
+                  }
+                />
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {myPolls.map((poll) => {
@@ -843,13 +844,13 @@ export default function Profile() {
                       >
                         <div className="space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#526FF0]/10 text-[#526FF0] truncate">
+                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-[#EEF2FF] dark:bg-[#526FF0]/15 text-[#3F5CE0] dark:text-[#8FA2F6] truncate">
                               {poll.category || 'General'}
                             </span>
                             <span
-                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-full tabular-nums shrink-0 ${
+                              className={`text-[11px] font-semibold px-2 py-0.5 rounded-lg dn-tabular shrink-0 ${
                                 status.tone === 'closed'
-                                  ? 'bg-zinc-100 text-zinc-500'
+                                  ? 'bg-[#F1F5F9] dark:bg-[#1E293B] text-[#64748B] dark:text-[#94A3B8]'
                                   : status.tone === 'urgent'
                                   ? 'bg-amber-50 text-amber-800'
                                   : 'bg-emerald-50 text-emerald-700'
@@ -858,13 +859,13 @@ export default function Profile() {
                               {status.label}
                             </span>
                           </div>
-                          <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 leading-snug">
+                          <h3 className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC] line-clamp-2 leading-snug">
                             {poll.question}
                           </h3>
                         </div>
-                        <div className="flex items-center justify-between text-xs text-zinc-500 pt-2 border-t border-zinc-100">
+                        <div className="flex items-center justify-between text-xs text-[#64748B] dark:text-[#94A3B8] pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
                           <span>{poll.city || 'Nepal'}</span>
-                          <span className="font-semibold text-zinc-700 tabular-nums">
+                          <span className="font-semibold text-[#1E293B] dark:text-[#E2E8F0] dn-tabular">
                             {poll.vote_count || 0} votes
                           </span>
                         </div>
@@ -875,15 +876,11 @@ export default function Profile() {
               )
             ) : activeTab === 'replies' ? (
               myReplies.length === 0 ? (
-                <div className="dn-card p-10 text-center flex flex-col items-center">
-                  <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                    <MessageSquare className="h-5 w-5" />
-                  </div>
-                  <p className="text-sm font-semibold text-zinc-900">No replies yet</p>
-                  <p className="mt-1 text-xs text-zinc-500 max-w-xs">
-                    Your comments and nested replies across posts and polls will appear here.
-                  </p>
-                </div>
+                <HairlineEmptyState
+                  bordered
+                  title="No replies yet"
+                  description="Your comments and replies across posts and polls will appear here"
+                />
               ) : (
                 <div className="space-y-2.5">
                   {myReplies.map((reply) => {
@@ -898,11 +895,11 @@ export default function Profile() {
                         to={targetLink}
                         className="block dn-card dn-card-interactive p-4 space-y-1.5 dn-focus-ring"
                       >
-                        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
-                          <span className="font-semibold text-[#526FF0]">
-                            {reply.poll_id ? 'Reply on Poll' : 'Reply on Post'}
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                          <span className="font-semibold text-[#3F5CE0] dark:text-[#8FA2F6]">
+                            {reply.poll_id ? 'Reply on poll' : 'Reply on post'}
                           </span>
-                          <span className="tabular-nums">
+                          <span className="dn-tabular">
                             {reply.created_at
                               ? new Date(reply.created_at).toLocaleDateString('en-US', {
                                   month: 'short',
@@ -911,7 +908,7 @@ export default function Profile() {
                               : ''}
                           </span>
                         </div>
-                        <p className="text-sm text-zinc-800 leading-relaxed whitespace-pre-wrap break-words">
+                        <p className="text-sm text-[#1E293B] dark:text-[#E2E8F0] leading-relaxed whitespace-pre-wrap break-words">
                           {reply.content}
                         </p>
                       </Link>
@@ -920,22 +917,18 @@ export default function Profile() {
                 </div>
               )
             ) : mediaItems.length === 0 ? (
-              <div className="dn-card p-10 text-center flex flex-col items-center">
-                <div className="w-12 h-12 rounded-full bg-zinc-100 text-zinc-400 flex items-center justify-center mb-3">
-                  <ImageIcon className="h-5 w-5" />
-                </div>
-                <p className="text-sm font-semibold text-zinc-900">No media yet</p>
-                <p className="mt-1 text-xs text-zinc-500 max-w-xs">
-                  Photos and videos you attach to posts or poll options will appear here.
-                </p>
-              </div>
+              <HairlineEmptyState
+                bordered
+                title="No media yet"
+                description="Photos you attach to posts or poll options will appear here"
+              />
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {mediaItems.map((media) => (
                   <Link
                     key={media.key}
                     to={media.to}
-                    className="group relative aspect-square rounded-xl overflow-hidden border border-zinc-200/90 bg-zinc-100 dn-focus-ring"
+                    className="group relative aspect-square rounded-xl overflow-hidden border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#111827] dn-focus-ring"
                   >
                     {media.type === 'video' ? (
                       <>
@@ -955,7 +948,7 @@ export default function Profile() {
                         src={media.url}
                         alt={media.caption}
                         loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        className="h-full w-full object-cover"
                       />
                     )}
                   </Link>

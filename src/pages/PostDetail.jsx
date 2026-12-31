@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, AlertCircle } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Stack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
 import Layout from '../components/Layout';
 import PostCard from '../components/PostCard';
 import { supabase } from '../lib/supabaseClient';
+
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
 
 export default function PostDetail() {
   const { id } = useParams();
@@ -59,7 +67,7 @@ export default function PostDetail() {
 
         <div className="p-4">
           {loading ? (
-            <div className="dn-card p-5 space-y-3 animate-pulse" aria-label="Loading post">
+            <div className="dn-card p-5 space-y-3" aria-label="Loading post">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full dn-skeleton" />
                 <div className="space-y-1.5">
@@ -71,20 +79,16 @@ export default function PostDetail() {
               <div className="h-4 w-3/4 dn-skeleton" />
             </div>
           ) : error || !post ? (
-            <div
-              role="alert"
-              className="dn-card p-8 text-center space-y-3"
-            >
-              <AlertCircle className="h-6 w-6 text-rose-600 dark:text-rose-400 mx-auto" />
-              <p className="text-sm font-medium text-[#1E293B] dark:text-slate-100">
-                {error || 'Post not found.'}
-              </p>
-              <Link
-                to="/"
-                className="dn-btn-primary !rounded-full !px-5 text-xs"
-              >
-                Back to Feed
-              </Link>
+            <div role="alert">
+              <Card padding={8}>
+                <Stack gap={4} align="center">
+                  <AlertCircle className="h-6 w-6 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                  <Text color="primary" justify="center">
+                    {error || 'Post not found'}
+                  </Text>
+                  <Button as={RouterLink} href="/" label="Back to feed" variant="primary" />
+                </Stack>
+              </Card>
             </div>
           ) : (
             <PostCard

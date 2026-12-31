@@ -12,12 +12,25 @@ import {
   Flag,
   MessageSquare,
   FileText,
-  AlertCircle,
 } from 'lucide-react';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Stack } from '@astryxdesign/core/Stack';
+import { Text } from '@astryxdesign/core/Text';
+import DecideNepalLogo from '../components/DecideNepalLogo';
+import HairlineEmptyState from '../components/HairlineEmptyState';
 import Layout from '../components/Layout';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { collectPollMediaUrls, removeStorageUrls } from '../lib/storageHelpers';
+
+// Astryx Button renders `href` links through a custom component; adapt it to React Router.
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
 
 const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
   .split(',')
@@ -129,18 +142,19 @@ export default function AdminModeration() {
     return (
       <Layout>
         <div className="mx-auto max-w-lg px-4 py-16 text-center">
-          <div className="dn-card p-8">
-            <ShieldAlert className="mx-auto h-10 w-10 text-rose-600 dark:text-rose-400" />
-            <h1 className="mt-4 font-display text-xl font-extrabold text-[#1E293B] dark:text-white">
-              Access Denied
-            </h1>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-              This moderation dashboard is restricted to Decide Nepal administrators.
-            </p>
-            <Link to="/" className="mt-6 dn-btn-primary !rounded-full !px-6 text-sm">
-              Back to Home
-            </Link>
-          </div>
+          <Card padding={8} elevation="low">
+            <Stack gap={4} align="center">
+              <DecideNepalLogo variant="compact" />
+              <ShieldAlert className="h-9 w-9 text-rose-600 dark:text-rose-400" aria-hidden="true" strokeWidth={1.75} />
+              <Heading level={1} type="display-3" justify="center">
+                Access denied
+              </Heading>
+              <Text color="secondary" justify="center">
+                This moderation dashboard is restricted to Decide Nepal administrators
+              </Text>
+              <Button as={RouterLink} href="/" label="Back to home" variant="primary" />
+            </Stack>
+          </Card>
         </div>
       </Layout>
     );
@@ -360,15 +374,13 @@ export default function AdminModeration() {
                 </p>
               </div>
             </div>
-            <button
-              type="button"
+            <Button
+              label="Refresh"
+              variant="secondary"
+              icon={<RefreshCw className="h-4 w-4" aria-hidden="true" />}
+              isLoading={loading}
               onClick={fetchAll}
-              disabled={loading}
-              className="dn-btn-secondary !px-3.5 text-xs shrink-0"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-              <span>Refresh</span>
-            </button>
+            />
           </div>
 
           {/* Primary section underline tabs */}
@@ -438,15 +450,13 @@ export default function AdminModeration() {
           </div>
 
           {error && (
-            <div role="alert" className="dn-alert-error">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{error}</span>
+            <div role="alert">
+              <Banner status="error" title={error} />
             </div>
           )}
           {actionMessage && (
-            <div role="status" aria-live="polite" className="dn-alert-success w-full">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <span>{actionMessage}</span>
+            <div role="status" aria-live="polite">
+              <Banner status="success" title={actionMessage} />
             </div>
           )}
 
@@ -462,11 +472,11 @@ export default function AdminModeration() {
             </div>
           ) : section === 'reports' ? (
             filteredReports.length === 0 ? (
-              <div className="dn-empty-state">
-                <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
-                  No reports in this queue.
-                </p>
-              </div>
+              <HairlineEmptyState
+                bordered
+                title="No reports in this queue"
+                description="Submitted reports on polls and posts will appear here for review"
+              />
             ) : (
               <div className="space-y-3.5">
                 {filteredReports.map((report) => {
@@ -475,272 +485,255 @@ export default function AdminModeration() {
                   const target = poll || post;
                   const isBusy = busyId === report.id;
                   return (
-                    <div key={report.id} className="dn-card p-4 sm:p-5 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-[#526FF0]/12 dark:bg-[#526FF0]/22 px-2.5 py-0.5 text-[11px] font-bold text-[#526FF0] dark:text-[#9CB0FF] uppercase">
-                          {post && !poll ? 'Post' : 'Poll'}
-                        </span>
-                        <span className="rounded-full bg-amber-100 dark:bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
-                          {report.reason}
-                        </span>
-                        {target?.is_hidden ? (
-                          <span className="rounded-full bg-rose-100 dark:bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-200">
-                            Hidden
+                    <Card key={report.id} padding={5}>
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge
+                            variant="blue"
+                            label={post && !poll ? 'Post' : 'Poll'}
+                          />
+                          <Badge variant="warning" label={report.reason} />
+                          <Badge
+                            variant={target?.is_hidden ? 'error' : 'success'}
+                            label={target?.is_hidden ? 'Hidden' : 'Visible'}
+                          />
+                          <span className="text-xs text-[#64748B] dark:text-[#94A3B8] dn-tabular">
+                            {new Date(report.created_at).toLocaleString()}
                           </span>
-                        ) : (
-                          <span className="rounded-full bg-emerald-100 dark:bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-200">
-                            Visible
-                          </span>
-                        )}
-                        <span className="text-xs text-slate-400 dn-tabular">
-                          {new Date(report.created_at).toLocaleString()}
-                        </span>
-                      </div>
+                        </div>
 
-                      <h3 className="text-sm sm:text-base font-bold text-[#1E293B] dark:text-white break-words">
-                        {poll ? (
-                          <Link
-                            to={`/poll/${poll.id}`}
-                            className="inline-flex items-center gap-1 hover:text-[#526FF0] hover:underline dn-focus-ring rounded"
-                          >
-                            <span>{poll.question}</span>
-                            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                          </Link>
-                        ) : post ? (
-                          <Link
-                            to={`/post/${post.id}`}
-                            className="inline-flex items-center gap-1 hover:text-[#526FF0] hover:underline dn-focus-ring rounded"
-                          >
-                            <span>{post.content || '(Media post)'}</span>
-                            <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                          </Link>
-                        ) : (
-                          'Content unavailable'
-                        )}
-                      </h3>
+                        <h3 className="text-sm sm:text-base font-semibold text-[#1E293B] dark:text-[#F8FAFC] break-words">
+                          {poll ? (
+                            <Link
+                              to={`/poll/${poll.id}`}
+                              className="inline-flex items-center gap-1 hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] hover:underline dn-focus-ring rounded"
+                            >
+                              <span>{poll.question}</span>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                            </Link>
+                          ) : post ? (
+                            <Link
+                              to={`/post/${post.id}`}
+                              className="inline-flex items-center gap-1 hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] hover:underline dn-focus-ring rounded"
+                            >
+                              <span>{post.content || '(Media post)'}</span>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                            </Link>
+                          ) : (
+                            'Content unavailable'
+                          )}
+                        </h3>
 
-                      {report.details && (
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
-                          {report.details}
+                        {report.details && (
+                          <p className="text-xs sm:text-sm text-[#475569] dark:text-[#CBD5E1]">
+                            {report.details}
+                          </p>
+                        )}
+                        <p className="text-xs text-[#64748B] dark:text-[#94A3B8] break-all">
+                          Reporter: {report.user_id || 'Anonymous'}
                         </p>
-                      )}
-                      <p className="text-[11px] text-slate-400 break-all">
-                        Reporter: {report.user_id || 'Anonymous'}
-                      </p>
 
-                      <div className="flex flex-wrap gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
-                        {poll && (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                updatePollModeration(
-                                  report.id,
-                                  poll.id,
-                                  { is_hidden: false, moderation_status: 'approved' },
-                                  'Poll approved and visible.'
-                                )
-                              }
-                              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/45 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 disabled:opacity-50 dn-focus-ring"
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              <span>Approve / Restore</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                updatePollModeration(
-                                  report.id,
-                                  poll.id,
-                                  { is_hidden: true, moderation_status: 'flagged' },
-                                  'Poll hidden from public feed.'
-                                )
-                              }
-                              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-amber-200 dark:border-amber-500/35 bg-amber-50 dark:bg-amber-950/45 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50 dn-focus-ring"
-                            >
-                              <EyeOff className="h-3.5 w-3.5" />
-                              <span>Hide Poll</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => deletePoll(report.id, poll)}
-                              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/45 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/50 disabled:opacity-50 dn-focus-ring"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              <span>Delete Poll</span>
-                            </button>
-                          </>
-                        )}
+                        <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0] dark:border-[#1E293B] pt-3">
+                          {poll && (
+                            <>
+                              <Button
+                                label="Approve"
+                                variant="secondary"
+                                size="sm"
+                                isDisabled={isBusy}
+                                icon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                                onClick={() =>
+                                  updatePollModeration(
+                                    report.id,
+                                    poll.id,
+                                    { is_hidden: false, moderation_status: 'approved' },
+                                    'Poll approved and visible.'
+                                  )
+                                }
+                              />
+                              <Button
+                                label="Hide poll"
+                                variant="secondary"
+                                size="sm"
+                                isDisabled={isBusy}
+                                icon={<EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
+                                onClick={() =>
+                                  updatePollModeration(
+                                    report.id,
+                                    poll.id,
+                                    { is_hidden: true, moderation_status: 'flagged' },
+                                    'Poll hidden from public feed.'
+                                  )
+                                }
+                              />
+                              <Button
+                                label="Delete poll"
+                                variant="destructive"
+                                size="sm"
+                                isDisabled={isBusy}
+                                icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                                onClick={() => deletePoll(report.id, poll)}
+                              />
+                            </>
+                          )}
 
-                        {post && !poll && (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                updatePostModeration(
-                                  report.id,
-                                  post.id,
-                                  { is_hidden: false, moderation_status: 'approved' },
-                                  'Post approved and visible.'
-                                )
-                              }
-                              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/45 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 disabled:opacity-50 dn-focus-ring"
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                              <span>Approve / Restore</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() =>
-                                updatePostModeration(
-                                  report.id,
-                                  post.id,
-                                  { is_hidden: true, moderation_status: 'flagged' },
-                                  'Post hidden from public feed.'
-                                )
-                              }
-                              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-amber-200 dark:border-amber-500/35 bg-amber-50 dark:bg-amber-950/45 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/50 disabled:opacity-50 dn-focus-ring"
-                            >
-                              <EyeOff className="h-3.5 w-3.5" />
-                              <span>Hide Post</span>
-                            </button>
-                            <button
-                              type="button"
-                              disabled={isBusy}
-                              onClick={() => deletePost(report.id, post)}
-                              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/45 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/50 disabled:opacity-50 dn-focus-ring"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                              <span>Delete Post</span>
-                            </button>
-                          </>
-                        )}
+                          {post && !poll && (
+                            <>
+                              <Button
+                                label="Approve"
+                                variant="secondary"
+                                size="sm"
+                                isDisabled={isBusy}
+                                icon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                                onClick={() =>
+                                  updatePostModeration(
+                                    report.id,
+                                    post.id,
+                                    { is_hidden: false, moderation_status: 'approved' },
+                                    'Post approved and visible.'
+                                  )
+                                }
+                              />
+                              <Button
+                                label="Hide post"
+                                variant="secondary"
+                                size="sm"
+                                isDisabled={isBusy}
+                                icon={<EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
+                                onClick={() =>
+                                  updatePostModeration(
+                                    report.id,
+                                    post.id,
+                                    { is_hidden: true, moderation_status: 'flagged' },
+                                    'Post hidden from public feed.'
+                                  )
+                                }
+                              />
+                              <Button
+                                label="Delete post"
+                                variant="destructive"
+                                size="sm"
+                                isDisabled={isBusy}
+                                icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                                onClick={() => deletePost(report.id, post)}
+                              />
+                            </>
+                          )}
 
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => dismissReport(report.id)}
-                          className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#1E293B] px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-[#1E293B] disabled:opacity-50 dn-focus-ring"
-                        >
-                          <XCircle className="h-3.5 w-3.5" />
-                          <span>Dismiss Report</span>
-                        </button>
+                          <Button
+                            label="Dismiss report"
+                            variant="ghost"
+                            size="sm"
+                            isDisabled={isBusy}
+                            icon={<XCircle className="h-3.5 w-3.5" aria-hidden="true" />}
+                            onClick={() => dismissReport(report.id)}
+                          />
+                        </div>
                       </div>
-                    </div>
+                    </Card>
                   );
                 })}
               </div>
             )
           ) : section === 'posts' ? (
             filteredPosts.length === 0 ? (
-              <div className="dn-empty-state">
-                <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
-                  No posts match this filter.
-                </p>
-              </div>
+              <HairlineEmptyState
+                bordered
+                title="No posts match this filter"
+                description="Switch visibility filters to view other posts"
+              />
             ) : (
               <div className="space-y-3.5">
                 {filteredPosts.map((post) => {
                   const isBusy = busyId === post.id;
                   return (
-                    <div key={post.id} className="dn-card p-4 sm:p-5 space-y-3">
-                      <div className="flex flex-wrap items-center gap-2">
-                        {post.is_hidden ? (
-                          <span className="rounded-full bg-rose-100 dark:bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-200">
-                            Hidden
+                    <Card key={post.id} padding={5}>
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge
+                            variant={post.is_hidden ? 'error' : 'success'}
+                            label={post.is_hidden ? 'Hidden' : 'Visible'}
+                          />
+                          {post.topic && (
+                            <span className="text-xs font-semibold text-[#3F5CE0] dark:text-[#8FA2F6]">
+                              {post.topic}
+                            </span>
+                          )}
+                          {post.city && (
+                            <span className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                              {post.city}
+                            </span>
+                          )}
+                          <span className="text-xs text-[#64748B] dark:text-[#94A3B8] dn-tabular">
+                            {new Date(post.created_at).toLocaleString()}
                           </span>
-                        ) : (
-                          <span className="rounded-full bg-emerald-100 dark:bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-200">
-                            Visible
-                          </span>
+                        </div>
+
+                        <Link
+                          to={`/post/${post.id}`}
+                          className="block text-sm text-[#1E293B] dark:text-[#F8FAFC] hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] break-words whitespace-pre-wrap dn-focus-ring rounded"
+                        >
+                          {post.content || '(Media-only post)'}
+                        </Link>
+
+                        {post.media_url && (
+                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">
+                            Attached media ({post.media_type || 'file'})
+                          </p>
                         )}
-                        {post.topic && (
-                          <span className="text-xs font-semibold text-[#526FF0] dark:text-[#9CB0FF]">
-                            {post.topic}
-                          </span>
-                        )}
-                        {post.city && (
-                          <span className="text-xs text-slate-500 dark:text-slate-400">
-                            · {post.city}
-                          </span>
-                        )}
-                        <span className="text-xs text-slate-400 dn-tabular">
-                          {new Date(post.created_at).toLocaleString()}
-                        </span>
+
+                        <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0] dark:border-[#1E293B] pt-3">
+                          <Button
+                            label="Restore"
+                            variant="secondary"
+                            size="sm"
+                            isDisabled={isBusy}
+                            icon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                            onClick={() =>
+                              updatePostModeration(
+                                post.id,
+                                post.id,
+                                { is_hidden: false, moderation_status: 'approved' },
+                                'Post restored.'
+                              )
+                            }
+                          />
+                          <Button
+                            label="Hide post"
+                            variant="secondary"
+                            size="sm"
+                            isDisabled={isBusy}
+                            icon={<EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
+                            onClick={() =>
+                              updatePostModeration(
+                                post.id,
+                                post.id,
+                                { is_hidden: true, moderation_status: 'flagged' },
+                                'Post hidden.'
+                              )
+                            }
+                          />
+                          <Button
+                            label="Delete post"
+                            variant="destructive"
+                            size="sm"
+                            isDisabled={isBusy}
+                            icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                            onClick={() => deletePost(post.id, post)}
+                          />
+                        </div>
                       </div>
-
-                      <Link
-                        to={`/post/${post.id}`}
-                        className="block text-sm text-[#1E293B] dark:text-slate-100 hover:text-[#526FF0] break-words whitespace-pre-wrap dn-focus-ring rounded"
-                      >
-                        {post.content || '(Media-only post)'}
-                      </Link>
-
-                      {post.media_url && (
-                        <p className="text-[11px] text-slate-400 truncate">
-                          Attached media ({post.media_type || 'file'})
-                        </p>
-                      )}
-
-                      <div className="flex flex-wrap gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            updatePostModeration(
-                              post.id,
-                              post.id,
-                              { is_hidden: false, moderation_status: 'approved' },
-                              'Post restored.'
-                            )
-                          }
-                          className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/45 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-emerald-100 disabled:opacity-50 dn-focus-ring"
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>Restore</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() =>
-                            updatePostModeration(
-                              post.id,
-                              post.id,
-                              { is_hidden: true, moderation_status: 'flagged' },
-                              'Post hidden.'
-                            )
-                          }
-                          className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-amber-200 dark:border-amber-500/35 bg-amber-50 dark:bg-amber-950/45 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 hover:bg-amber-100 disabled:opacity-50 dn-focus-ring"
-                        >
-                          <EyeOff className="h-3.5 w-3.5" />
-                          <span>Hide Post</span>
-                        </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => deletePost(post.id, post)}
-                          className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/45 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 disabled:opacity-50 dn-focus-ring"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          <span>Delete Post</span>
-                        </button>
-                      </div>
-                    </div>
+                    </Card>
                   );
                 })}
               </div>
             )
           ) : filteredComments.length === 0 ? (
-            <div className="dn-empty-state">
-              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
-                No comments match this filter.
-              </p>
-            </div>
+            <HairlineEmptyState
+              bordered
+              title="No comments match this filter"
+              description="Switch visibility filters to review other comments"
+            />
           ) : (
             <div className="space-y-3.5">
               {filteredComments.map((comment) => {
@@ -751,80 +744,74 @@ export default function AdminModeration() {
                   ? `/post/${comment.post_id}`
                   : null;
                 return (
-                  <div key={comment.id} className="dn-card p-4 sm:p-5 space-y-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {comment.is_hidden ? (
-                        <span className="rounded-full bg-rose-100 dark:bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-200">
-                          Hidden
+                  <Card key={comment.id} padding={5}>
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant={comment.is_hidden ? 'error' : 'success'}
+                          label={comment.is_hidden ? 'Hidden' : 'Visible'}
+                        />
+                        <span className="text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
+                          {comment.author || 'Anonymous'}
                         </span>
-                      ) : (
-                        <span className="rounded-full bg-emerald-100 dark:bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-200">
-                          Visible
+                        <span className="text-xs text-[#64748B] dark:text-[#94A3B8] dn-tabular">
+                          {new Date(comment.created_at).toLocaleString()}
                         </span>
-                      )}
-                      <span className="text-xs font-semibold text-[#1E293B] dark:text-slate-200">
-                        {comment.author || 'Anonymous'}
-                      </span>
-                      <span className="text-xs text-slate-400 dn-tabular">
-                        {new Date(comment.created_at).toLocaleString()}
-                      </span>
-                      {targetHref && (
-                        <Link
-                          to={targetHref}
-                          className="text-xs font-semibold text-[#526FF0] hover:underline inline-flex items-center gap-1 dn-focus-ring rounded"
-                        >
-                          <span>View thread</span>
-                          <ExternalLink className="h-3 w-3" />
-                        </Link>
-                      )}
-                    </div>
+                        {targetHref && (
+                          <Link
+                            to={targetHref}
+                            className="text-xs font-semibold text-[#3F5CE0] dark:text-[#8FA2F6] hover:underline inline-flex items-center gap-1 dn-focus-ring rounded"
+                          >
+                            <span>View thread</span>
+                            <ExternalLink className="h-3 w-3" />
+                          </Link>
+                        )}
+                      </div>
 
-                    <p className="text-sm text-slate-800 dark:text-slate-200 whitespace-pre-wrap break-words">
-                      {comment.content}
-                    </p>
+                      <p className="text-sm text-[#1E293B] dark:text-[#E2E8F0] whitespace-pre-wrap break-words">
+                        {comment.content}
+                      </p>
 
-                    <div className="flex flex-wrap gap-2 border-t border-slate-100 dark:border-slate-800 pt-3">
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          updateCommentModeration(
-                            comment.id,
-                            { is_hidden: false, moderation_status: 'approved' },
-                            'Comment restored.'
-                          )
-                        }
-                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-500/35 bg-emerald-50 dark:bg-emerald-950/45 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-emerald-100 disabled:opacity-50 dn-focus-ring"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
-                        <span>Restore</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() =>
-                          updateCommentModeration(
-                            comment.id,
-                            { is_hidden: true, moderation_status: 'flagged' },
-                            'Comment hidden.'
-                          )
-                        }
-                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-amber-200 dark:border-amber-500/35 bg-amber-50 dark:bg-amber-950/45 px-3 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 hover:bg-amber-100 disabled:opacity-50 dn-focus-ring"
-                      >
-                        <EyeOff className="h-3.5 w-3.5" />
-                        <span>Hide Comment</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => deleteComment(comment.id)}
-                        className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-rose-200 dark:border-rose-500/35 bg-rose-50 dark:bg-rose-950/45 px-3 py-2 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 disabled:opacity-50 dn-focus-ring"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>Delete Comment</span>
-                      </button>
+                      <div className="flex flex-wrap gap-2 border-t border-[#E2E8F0] dark:border-[#1E293B] pt-3">
+                        <Button
+                          label="Restore"
+                          variant="secondary"
+                          size="sm"
+                          isDisabled={isBusy}
+                          icon={<CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                          onClick={() =>
+                            updateCommentModeration(
+                              comment.id,
+                              { is_hidden: false, moderation_status: 'approved' },
+                              'Comment restored.'
+                            )
+                          }
+                        />
+                        <Button
+                          label="Hide comment"
+                          variant="secondary"
+                          size="sm"
+                          isDisabled={isBusy}
+                          icon={<EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
+                          onClick={() =>
+                            updateCommentModeration(
+                              comment.id,
+                              { is_hidden: true, moderation_status: 'flagged' },
+                              'Comment hidden.'
+                            )
+                          }
+                        />
+                        <Button
+                          label="Delete comment"
+                          variant="destructive"
+                          size="sm"
+                          isDisabled={isBusy}
+                          icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
+                          onClick={() => deleteComment(comment.id)}
+                        />
+                      </div>
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>

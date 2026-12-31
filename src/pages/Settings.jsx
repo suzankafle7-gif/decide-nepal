@@ -8,16 +8,17 @@ import {
   Eye,
   Lock,
   Save,
-  Check,
-  AlertCircle,
   LogOut,
   Mail,
   KeyRound,
   UserX,
   MapPin,
-  Loader2,
   ShieldCheck,
 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Switch } from '@astryxdesign/core/Switch';
 import Layout from '../components/Layout';
 import AvatarUploader from '../components/AvatarUploader';
 import ThemeToggle from '../components/ThemeToggle';
@@ -29,6 +30,10 @@ import {
   readStoredUiPrefs,
 } from '../lib/uiPreferences';
 
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
+
 const DEFAULT_NOTIF_PREFS = {
   in_app: true,
   follows: true,
@@ -36,7 +41,6 @@ const DEFAULT_NOTIF_PREFS = {
 };
 
 function ToggleRow({
-  id,
   label,
   description,
   checked,
@@ -44,36 +48,17 @@ function ToggleRow({
   onChange,
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
-      <label htmlFor={id} className="flex-1 min-w-0 cursor-pointer">
-        <p className="text-sm font-semibold text-zinc-900">{label}</p>
-        {description && (
-          <p className="text-xs text-zinc-500 mt-0.5 leading-relaxed">
-            {description}
-          </p>
-        )}
-      </label>
-      <button
-        id={id}
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={() => onChange(!checked)}
-        className="min-h-[44px] min-w-[52px] inline-flex items-center justify-end shrink-0 dn-focus-ring rounded-full disabled:opacity-50"
-      >
-        <span
-          className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-            checked ? 'bg-[#526FF0]' : 'bg-slate-300'
-          }`}
-        >
-          <span
-            className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
-              checked ? 'translate-x-5' : 'translate-x-0.5'
-            }`}
-          />
-        </span>
-      </button>
+    <div className="py-3 first:pt-0 last:pb-0">
+      <Switch
+        label={label}
+        description={description}
+        value={checked}
+        isDisabled={disabled}
+        onChange={onChange}
+        labelPosition="start"
+        labelSpacing="spread"
+        width="100%"
+      />
     </div>
   );
 }
@@ -337,46 +322,47 @@ export default function Settings() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-zinc-50/70">
+      <div className="min-h-screen bg-white dark:bg-[#0B1120]">
         {/* Sticky Editorial Breadcrumb Header */}
-        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-[#E2E8F0] dark:border-[#1E293B] px-4 py-3">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 mb-1"
+            className="flex items-center gap-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1"
           >
             <Link
               to="/"
-              className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+              className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] transition-colors dn-focus-ring"
             >
               Feed
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
+            <ChevronRight className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
             <Link
               to="/profile"
-              className="inline-flex items-center min-h-[32px] px-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+              className="inline-flex items-center min-h-[32px] px-1.5 rounded-lg hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] transition-colors dn-focus-ring"
             >
               Profile
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
-            <span className="text-zinc-900 font-semibold px-1">Settings</span>
+            <ChevronRight className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
+            <span className="text-[#1E293B] dark:text-[#F8FAFC] font-semibold px-1">Settings</span>
           </nav>
 
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-[#1E293B]">
+              <h1 className="font-display text-lg font-bold tracking-tight text-[#1E293B] dark:text-[#F8FAFC]">
                 Settings
               </h1>
-              <p className="text-xs text-slate-500">
-                Manage your profile, privacy, alerts, accessibility, and session security.
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                Profile, privacy, notifications, appearance, and security
               </p>
             </div>
-            <Link
-              to="/profile"
-              className="dn-btn-secondary !px-3.5 text-xs shrink-0"
-            >
-              <User className="h-3.5 w-3.5 text-[#526FF0]" />
-              <span>View Profile</span>
-            </Link>
+            <Button
+              as={RouterLink}
+              href="/profile"
+              label="View profile"
+              variant="secondary"
+              size="sm"
+              icon={<User className="h-3.5 w-3.5" aria-hidden="true" />}
+            />
           </div>
 
           {/* Quick section jump pills */}
@@ -385,7 +371,7 @@ export default function Settings() {
               <a
                 key={sec.id}
                 href={`#${sec.id}`}
-                className="min-h-[44px] px-3.5 py-2 rounded-full bg-white border border-slate-200/90 text-xs font-semibold text-slate-700 hover:text-[#526FF0] hover:border-[#526FF0]/40 hover:bg-blue-50/40 inline-flex items-center gap-1.5 shrink-0 transition-colors dn-focus-ring"
+                className="min-h-[44px] sm:min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] text-xs font-medium text-[#1E293B] dark:text-[#E2E8F0] hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] hover:border-[#526FF0]/45 inline-flex items-center gap-1.5 shrink-0 transition-colors dn-focus-ring"
               >
                 <sec.icon className="h-3.5 w-3.5" />
                 <span>{sec.label}</span>
@@ -396,18 +382,20 @@ export default function Settings() {
 
         <div className="p-4 sm:p-5 space-y-5 max-w-2xl mx-auto">
           {/* 1. Account & Profile */}
-          <section id="account" className="dn-card p-5 space-y-5 scroll-mt-44">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
-                <User className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-zinc-950">Account &amp; Profile</h2>
-                <p className="text-xs text-zinc-500">
-                  Update your public identity and profile picture.
-                </p>
-              </div>
-            </div>
+          <section id="account" className="scroll-mt-44">
+            <Card padding={5}>
+              <div className="space-y-5">
+                <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0] dark:border-[#1E293B]">
+                  <span className="h-9 w-9 rounded-xl bg-[#EEF2FF] dark:bg-[#526FF0]/15 text-[#3F5CE0] dark:text-[#8FA2F6] inline-flex items-center justify-center">
+                    <User className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold text-[#1E293B] dark:text-[#F8FAFC]">Account and profile</h2>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      Update your public identity and profile picture
+                    </p>
+                  </div>
+                </div>
 
             <AvatarUploader
               avatarUrl={avatarUrl}
@@ -494,420 +482,379 @@ export default function Settings() {
               </div>
 
               {/* Email info */}
-              <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1120] p-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <Mail className="h-4 w-4 text-zinc-500 shrink-0" />
+                  <Mail className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wide text-zinc-400">
-                      Account Email
+                    <p className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+                      Account email
                     </p>
-                    <p className="text-sm font-medium text-zinc-900 truncate">
+                    <p className="text-sm font-medium text-[#1E293B] dark:text-[#F8FAFC] truncate">
                       {user?.email || 'No email linked'}
                     </p>
                   </div>
                 </div>
-                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white border border-zinc-200 text-zinc-600 capitalize">
+                <span className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] text-[#64748B] dark:text-[#94A3B8] capitalize">
                   {authProvider}
                 </span>
               </div>
 
               {accountError && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
-                >
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>{accountError}</span>
+                <div role="alert">
+                  <Banner status="error" title={accountError} />
                 </div>
               )}
 
               {accountSaved && (
-                <div
-                  role="status"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 px-3 py-2 text-xs font-medium text-emerald-700"
-                >
-                  <Check className="h-3.5 w-3.5" />
-                  <span>{accountSaved}</span>
+                <div role="status" aria-live="polite">
+                  <Banner status="success" title={accountSaved} />
                 </div>
               )}
 
               <div className="pt-1">
-                <button
+                <Button
                   type="submit"
-                  disabled={savingAccount}
-                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-60"
-                >
-                  {savingAccount ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Save className="h-4 w-4" />
-                  )}
-                  <span>{savingAccount ? 'Saving...' : 'Save profile changes'}</span>
-                </button>
+                  variant="primary"
+                  isLoading={savingAccount}
+                  icon={<Save className="h-4 w-4" aria-hidden="true" />}
+                  label={savingAccount ? 'Saving' : 'Save profile changes'}
+                />
               </div>
             </form>
+              </div>
+            </Card>
           </section>
 
           {/* 2. Privacy & Social */}
-          <section id="privacy" className="dn-card p-5 space-y-4 scroll-mt-44">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
-                <Shield className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-zinc-950">Privacy &amp; Social</h2>
-                <p className="text-xs text-zinc-500">
-                  Control who can inspect your activity and social graph.
-                </p>
-              </div>
-            </div>
+          <section id="privacy" className="scroll-mt-44">
+            <Card padding={5}>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0] dark:border-[#1E293B]">
+                  <span className="h-9 w-9 rounded-xl bg-[#EEF2FF] dark:bg-[#526FF0]/15 text-[#3F5CE0] dark:text-[#8FA2F6] inline-flex items-center justify-center">
+                    <Shield className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold text-[#1E293B] dark:text-[#F8FAFC]">Privacy and social</h2>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      Control who can inspect your activity and social graph
+                    </p>
+                  </div>
+                </div>
 
-            <div className="divide-y divide-zinc-100">
-              <ToggleRow
-                id="toggle-private-profile"
-                label="Private profile"
-                description="Hide your Votes and Saved tabs from other members on your public profile page."
-                checked={isPrivate}
-                disabled={savingPrivacy}
-                onChange={(val) => handleUpdatePrivacy({ is_private: val })}
-              />
-              <ToggleRow
-                id="toggle-hide-followers"
-                label="Hide follower & following lists"
-                description="Prevent other people from opening your Followers and Following lists."
-                checked={hideFollowerLists}
-                disabled={savingPrivacy}
-                onChange={(val) => handleUpdatePrivacy({ hide_follower_lists: val })}
-              />
-            </div>
+                <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+                  <ToggleRow
+                    id="toggle-private-profile"
+                    label="Private profile"
+                    description="Hide your Votes and Saved tabs from other members on your public profile page."
+                    checked={isPrivate}
+                    disabled={savingPrivacy}
+                    onChange={(val) => handleUpdatePrivacy({ is_private: val })}
+                  />
+                  <ToggleRow
+                    id="toggle-hide-followers"
+                    label="Hide follower and following lists"
+                    description="Prevent other people from opening your Followers and Following lists."
+                    checked={hideFollowerLists}
+                    disabled={savingPrivacy}
+                    onChange={(val) => handleUpdatePrivacy({ hide_follower_lists: val })}
+                  />
+                </div>
 
-            {privacyError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
-              >
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{privacyError}</span>
-              </div>
-            )}
-            {privacyStatus && (
-              <div
-                role="status"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 px-3 py-2 text-xs font-medium text-emerald-700"
-              >
-                <Check className="h-3.5 w-3.5" />
-                <span>{privacyStatus}</span>
-              </div>
-            )}
+                {privacyError && (
+                  <div role="alert">
+                    <Banner status="error" title={privacyError} />
+                  </div>
+                )}
+                {privacyStatus && (
+                  <div role="status" aria-live="polite">
+                    <Banner status="success" title={privacyStatus} />
+                  </div>
+                )}
 
-            {/* Blocked / Muted Users Placeholder */}
-            <div className="pt-3 border-t border-zinc-100">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 className="text-sm font-semibold text-zinc-900">
-                  Blocked &amp; Muted Accounts
-                </h3>
-                <span className="text-xs text-zinc-500 tabular-nums">0 accounts</span>
-              </div>
-              <div className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50/70 p-4 flex items-center gap-3">
-                <span className="h-10 w-10 rounded-full bg-white border border-zinc-200 text-zinc-400 inline-flex items-center justify-center shrink-0">
-                  <UserX className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-zinc-800">
-                    No blocked or muted accounts
-                  </p>
-                  <p className="text-xs text-zinc-500 mt-0.5">
-                    You can report abusive polls from any poll card. Accounts you mute or block will appear here.
-                  </p>
+                <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
+                      Blocked and muted accounts
+                    </h3>
+                    <span className="text-xs text-[#64748B] dark:text-[#94A3B8] dn-tabular">0 accounts</span>
+                  </div>
+                  <div className="rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#0B1120] p-4 flex items-center gap-3">
+                    <span className="h-10 w-10 rounded-full bg-white dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] text-[#64748B] dark:text-[#94A3B8] inline-flex items-center justify-center shrink-0">
+                      <UserX className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#1E293B] dark:text-[#F8FAFC]">
+                        No blocked or muted accounts
+                      </p>
+                      <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">
+                        Report abusive polls from any poll card. Accounts you mute or block will appear here.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
+            </Card>
           </section>
 
           {/* 3. Notifications */}
-          <section id="notifications" className="dn-card p-5 space-y-4 scroll-mt-44">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
-                <Bell className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-zinc-950">Notifications</h2>
-                <p className="text-xs text-zinc-500">
-                  Choose which alerts appear in your notification feed.
-                </p>
-              </div>
-            </div>
+          <section id="notifications" className="scroll-mt-44">
+            <Card padding={5}>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0] dark:border-[#1E293B]">
+                  <span className="h-9 w-9 rounded-xl bg-[#EEF2FF] dark:bg-[#526FF0]/15 text-[#3F5CE0] dark:text-[#8FA2F6] inline-flex items-center justify-center">
+                    <Bell className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold text-[#1E293B] dark:text-[#F8FAFC]">Notifications</h2>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      Choose which alerts appear in your notification feed
+                    </p>
+                  </div>
+                </div>
 
-            <div className="divide-y divide-zinc-100">
-              <ToggleRow
-                id="toggle-notif-inapp"
-                label="In-app alerts"
-                description="Show real-time badges and updates in the notifications bell and Alerts view."
-                checked={notifPrefs.in_app}
-                disabled={savingNotif}
-                onChange={(val) => handleUpdateNotif('in_app', val)}
-              />
-              <ToggleRow
-                id="toggle-notif-follows"
-                label="Follow alerts"
-                description="Get notified when someone starts following your profile."
-                checked={notifPrefs.follows}
-                disabled={savingNotif || !notifPrefs.in_app}
-                onChange={(val) => handleUpdateNotif('follows', val)}
-              />
-              <ToggleRow
-                id="toggle-notif-polls"
-                label="Poll & vote updates"
-                description="Get notified about comments, milestones, and updates on your polls."
-                checked={notifPrefs.poll_updates}
-                disabled={savingNotif || !notifPrefs.in_app}
-                onChange={(val) => handleUpdateNotif('poll_updates', val)}
-              />
-            </div>
+                <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
+                  <ToggleRow
+                    id="toggle-notif-inapp"
+                    label="In-app alerts"
+                    description="Show real-time badges and updates in the notifications bell and Alerts view."
+                    checked={notifPrefs.in_app}
+                    disabled={savingNotif}
+                    onChange={(val) => handleUpdateNotif('in_app', val)}
+                  />
+                  <ToggleRow
+                    id="toggle-notif-follows"
+                    label="Follow alerts"
+                    description="Get notified when someone starts following your profile."
+                    checked={notifPrefs.follows}
+                    disabled={savingNotif || !notifPrefs.in_app}
+                    onChange={(val) => handleUpdateNotif('follows', val)}
+                  />
+                  <ToggleRow
+                    id="toggle-notif-polls"
+                    label="Poll and vote updates"
+                    description="Get notified about comments, milestones, and updates on your polls."
+                    checked={notifPrefs.poll_updates}
+                    disabled={savingNotif || !notifPrefs.in_app}
+                    onChange={(val) => handleUpdateNotif('poll_updates', val)}
+                  />
+                </div>
 
-            {notifError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
-              >
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{notifError}</span>
+                {notifError && (
+                  <div role="alert">
+                    <Banner status="error" title={notifError} />
+                  </div>
+                )}
+                {notifStatus && (
+                  <div role="status" aria-live="polite">
+                    <Banner status="success" title={notifStatus} />
+                  </div>
+                )}
               </div>
-            )}
-            {notifStatus && (
-              <div
-                role="status"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 px-3 py-2 text-xs font-medium text-emerald-700"
-              >
-                <Check className="h-3.5 w-3.5" />
-                <span>{notifStatus}</span>
-              </div>
-            )}
+            </Card>
           </section>
 
           {/* 4. Appearance & Accessibility */}
-          <section id="appearance" className="dn-card p-5 space-y-4 scroll-mt-44">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
-                <Eye className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-zinc-950">
-                  Appearance &amp; Accessibility
-                </h2>
-                <p className="text-xs text-zinc-500">
-                  Tune contrast and motion for comfortable reading across devices.
-                </p>
-              </div>
-            </div>
+          <section id="appearance" className="scroll-mt-44">
+            <Card padding={5}>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0] dark:border-[#1E293B]">
+                  <span className="h-9 w-9 rounded-xl bg-[#EEF2FF] dark:bg-[#526FF0]/15 text-[#3F5CE0] dark:text-[#8FA2F6] inline-flex items-center justify-center">
+                    <Eye className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold text-[#1E293B] dark:text-[#F8FAFC]">
+                      Appearance and accessibility
+                    </h2>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      Tune theme, contrast, and motion for reading comfort
+                    </p>
+                  </div>
+                </div>
 
-            <div className="space-y-2">
-              <p className="text-sm font-semibold text-zinc-900">Theme</p>
-              <p className="text-xs text-zinc-500">
-                Choose Light, Dark, or follow your device&apos;s system setting automatically.
-              </p>
-              <ThemeToggle
-                variant="segmented"
-                onThemeChange={(updated) => handleUpdateUiPrefs({ theme: updated.theme })}
-              />
-            </div>
+                <div className="space-y-2">
+                  <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">Theme</p>
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                    Choose Light, Dark, or follow your device&apos;s system setting
+                  </p>
+                  <ThemeToggle
+                    variant="segmented"
+                    onThemeChange={(updated) => handleUpdateUiPrefs({ theme: updated.theme })}
+                  />
+                </div>
 
-            <div className="space-y-2 pt-2 border-t border-zinc-100">
-              <p className="text-sm font-semibold text-zinc-900">Contrast preference</p>
-              <div className="grid grid-cols-2 gap-2.5">
-                {[
-                  {
-                    id: 'standard',
-                    label: 'Standard Editorial',
-                    desc: 'Balanced soft borders and ink',
-                  },
-                  {
-                    id: 'high',
-                    label: 'High Contrast',
-                    desc: 'Stronger borders and darker text',
-                  },
-                ].map((opt) => {
-                  const active = uiPrefs.contrast === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      disabled={savingUi}
-                      onClick={() => handleUpdateUiPrefs({ contrast: opt.id })}
-                      aria-pressed={active}
-                      className={`min-h-[56px] p-3.5 rounded-xl border text-left transition-all dn-focus-ring ${
-                        active
-                          ? 'border-[#526FF0] bg-[#526FF0]/[0.06] ring-1 ring-[#526FF0]/25'
-                          : 'border-zinc-200 bg-white hover:bg-zinc-50'
-                      }`}
-                    >
-                      <p className="text-sm font-semibold text-zinc-900">{opt.label}</p>
-                      <p className="text-xs text-zinc-500 mt-0.5">{opt.desc}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                <div className="space-y-2 pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+                  <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">Contrast preference</p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {[
+                      {
+                        id: 'standard',
+                        label: 'Standard',
+                        desc: 'Balanced borders and ink',
+                      },
+                      {
+                        id: 'high',
+                        label: 'High contrast',
+                        desc: 'Stronger borders and darker ink',
+                      },
+                    ].map((opt) => {
+                      const active = uiPrefs.contrast === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={savingUi}
+                          onClick={() => handleUpdateUiPrefs({ contrast: opt.id })}
+                          aria-pressed={active}
+                          className={`min-h-[56px] p-3.5 rounded-xl border text-left transition-colors dn-focus-ring ${
+                            active
+                              ? 'border-[#526FF0] bg-[#EEF2FF] dark:bg-[#526FF0]/15 ring-1 ring-[#526FF0]/30'
+                              : 'border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#0B1120] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/60'
+                          }`}
+                        >
+                          <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">{opt.label}</p>
+                          <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mt-0.5">{opt.desc}</p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-            <div className="pt-2 border-t border-zinc-100">
-              <ToggleRow
-                id="toggle-reduced-motion"
-                label="Reduce motion"
-                description="Disable hover lifts, animated vote-bar transitions, and modal motion (in addition to your OS prefers-reduced-motion setting)."
-                checked={uiPrefs.reduced_motion}
-                disabled={savingUi}
-                onChange={(val) => handleUpdateUiPrefs({ reduced_motion: val })}
-              />
-            </div>
+                <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#1E293B]">
+                  <ToggleRow
+                    id="toggle-reduced-motion"
+                    label="Reduce motion"
+                    description="Disable animated vote-bar transitions, pointer figures, and modal motion."
+                    checked={uiPrefs.reduced_motion}
+                    disabled={savingUi}
+                    onChange={(val) => handleUpdateUiPrefs({ reduced_motion: val })}
+                  />
+                </div>
 
-            {uiError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
-              >
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{uiError}</span>
+                {uiError && (
+                  <div role="alert">
+                    <Banner status="error" title={uiError} />
+                  </div>
+                )}
+                {uiStatus && (
+                  <div role="status" aria-live="polite">
+                    <Banner status="success" title={uiStatus} />
+                  </div>
+                )}
               </div>
-            )}
-            {uiStatus && (
-              <div
-                role="status"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 px-3 py-2 text-xs font-medium text-emerald-700"
-              >
-                <Check className="h-3.5 w-3.5" />
-                <span>{uiStatus}</span>
-              </div>
-            )}
+            </Card>
           </section>
 
           {/* 5. Security & Session */}
-          <section id="security" className="dn-card p-5 space-y-5 scroll-mt-44">
-            <div className="flex items-center gap-2.5 pb-3 border-b border-zinc-100">
-              <span className="h-9 w-9 rounded-xl bg-[#526FF0]/10 text-[#526FF0] inline-flex items-center justify-center">
-                <Lock className="h-4 w-4" />
-              </span>
-              <div>
-                <h2 className="text-base font-bold text-zinc-950">Security &amp; Session</h2>
-                <p className="text-xs text-zinc-500">
-                  Update your password, send a recovery link, or sign out of this device.
-                </p>
-              </div>
-            </div>
-
-            <form onSubmit={handleChangePassword} className="space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label
-                    htmlFor="settings-new-password"
-                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
-                  >
-                    New Password
-                  </label>
-                  <input
-                    id="settings-new-password"
-                    type="password"
-                    autoComplete="new-password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="At least 8 characters"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
-                  />
+          <section id="security" className="scroll-mt-44">
+            <Card padding={5}>
+              <div className="space-y-5">
+                <div className="flex items-center gap-2.5 pb-3 border-b border-[#E2E8F0] dark:border-[#1E293B]">
+                  <span className="h-9 w-9 rounded-xl bg-[#EEF2FF] dark:bg-[#526FF0]/15 text-[#3F5CE0] dark:text-[#8FA2F6] inline-flex items-center justify-center">
+                    <Lock className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-base font-bold text-[#1E293B] dark:text-[#F8FAFC]">Security and session</h2>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      Update your password, send a recovery link, or sign out
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <label
-                    htmlFor="settings-confirm-password"
-                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
-                  >
-                    Confirm New Password
-                  </label>
-                  <input
-                    id="settings-confirm-password"
-                    type="password"
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Repeat new password"
-                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-zinc-200 rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
-                  />
-                </div>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="submit"
-                  disabled={updatingPassword || !newPassword}
-                  className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-tactile-btn dn-focus-ring disabled:opacity-50"
-                >
-                  {updatingPassword ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <KeyRound className="h-4 w-4" />
-                  )}
-                  <span>{updatingPassword ? 'Updating...' : 'Update password'}</span>
-                </button>
+                <form onSubmit={handleChangePassword} className="space-y-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label
+                        htmlFor="settings-new-password"
+                        className="block text-xs font-semibold text-[#334155] dark:text-[#E2E8F0] mb-1.5"
+                      >
+                        New password
+                      </label>
+                      <input
+                        id="settings-new-password"
+                        type="password"
+                        autoComplete="new-password"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder="At least 8 characters"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E2E8F0] dark:border-[#334155] rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="settings-confirm-password"
+                        className="block text-xs font-semibold text-[#334155] dark:text-[#E2E8F0] mb-1.5"
+                      >
+                        Confirm new password
+                      </label>
+                      <input
+                        id="settings-confirm-password"
+                        type="password"
+                        autoComplete="new-password"
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="Repeat new password"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E2E8F0] dark:border-[#334155] rounded-xl text-sm focus:ring-2 focus:ring-[#526FF0]/25 focus:border-[#526FF0] focus:outline-none"
+                      />
+                    </div>
+                  </div>
 
-                {user?.email && (
-                  <button
-                    type="button"
-                    onClick={handleSendResetEmail}
-                    disabled={sendingReset}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-sm font-semibold text-zinc-700 inline-flex items-center gap-2 transition-colors dn-focus-ring disabled:opacity-50"
-                  >
-                    {sendingReset ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Mail className="h-4 w-4" />
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Button
+                      type="submit"
+                      variant="primary"
+                      isLoading={updatingPassword}
+                      isDisabled={!newPassword}
+                      icon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
+                      label={updatingPassword ? 'Updating' : 'Update password'}
+                    />
+
+                    {user?.email && (
+                      <Button
+                        variant="secondary"
+                        isLoading={sendingReset}
+                        icon={<Mail className="h-4 w-4" aria-hidden="true" />}
+                        label="Email reset link"
+                        onClick={handleSendResetEmail}
+                      />
                     )}
-                    <span>Email password reset link</span>
-                  </button>
+                  </div>
+                </form>
+
+                {securityError && (
+                  <div role="alert">
+                    <Banner status="error" title={securityError} />
+                  </div>
                 )}
-              </div>
-            </form>
+                {securityStatus && (
+                  <div role="status" aria-live="polite">
+                    <Banner status="success" title={securityStatus} />
+                  </div>
+                )}
 
-            {securityError && (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"
-              >
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                <span>{securityError}</span>
-              </div>
-            )}
-            {securityStatus && (
-              <div
-                role="status"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200/80 px-3 py-2 text-xs font-medium text-emerald-700"
-              >
-                <Check className="h-3.5 w-3.5" />
-                <span>{securityStatus}</span>
-              </div>
-            )}
+                <div className="rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#0B1120] p-3.5 flex items-start gap-2.5">
+                  <ShieldCheck className="h-4 w-4 text-[#3F5CE0] dark:text-[#8FA2F6] shrink-0 mt-0.5" />
+                  <p className="text-xs text-[#64748B] dark:text-[#94A3B8] leading-relaxed">
+                    <span className="font-semibold text-[#1E293B] dark:text-[#F8FAFC]">Password protection:</span>{' '}
+                    Choose a unique password that hasn&apos;t appeared in public data breaches.
+                  </p>
+                </div>
 
-            {/* Password guidance notice */}
-            <div className="rounded-xl border border-zinc-200/80 bg-zinc-50/80 p-3.5 flex items-start gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-[#526FF0] shrink-0 mt-0.5" />
-              <p className="text-xs text-zinc-700 leading-relaxed">
-                <span className="font-semibold text-zinc-900">Stronger password protection:</span>{' '}
-                Choose a unique, strong password that hasn&apos;t appeared in public data breaches.
-              </p>
-            </div>
-
-            <div className="pt-3 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-semibold text-zinc-900">Sign out</p>
-                <p className="text-xs text-zinc-500">
-                  End your active session on this browser.
-                </p>
+                <div className="pt-3 border-t border-[#E2E8F0] dark:border-[#1E293B] flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[#1E293B] dark:text-[#F8FAFC]">Sign out</p>
+                    <p className="text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      End your active session on this browser
+                    </p>
+                  </div>
+                  <Button
+                    variant="destructive"
+                    icon={<LogOut className="h-4 w-4" aria-hidden="true" />}
+                    label="Sign out"
+                    onClick={handleSignOut}
+                  />
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="min-h-[44px] px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-sm font-semibold inline-flex items-center gap-2 transition-colors dn-focus-ring"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Sign Out</span>
-              </button>
-            </div>
+            </Card>
           </section>
 
           {/* Legal & Trust footer */}

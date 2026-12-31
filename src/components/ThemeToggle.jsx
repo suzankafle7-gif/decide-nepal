@@ -87,9 +87,9 @@ export default function ThemeToggle({
             role="radio"
             aria-checked={active}
             onClick={() => selectTheme(opt.id)}
-            className={`min-h-[38px] px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-all dn-focus-ring ${
+            className={`min-h-[38px] px-2 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors dn-focus-ring ${
               active
-                ? 'bg-white dark:bg-[#111827] text-[#526FF0] dark:text-[#93A8FF] shadow-xs ring-1 ring-[#526FF0]/30'
+                ? 'bg-white dark:bg-[#111827] text-[#3F5CE0] dark:text-[#8FA2F6] ring-1 ring-[#526FF0]/35'
                 : 'text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
             }`}
           >
