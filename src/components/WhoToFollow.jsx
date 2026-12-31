@@ -90,12 +90,12 @@ export default function WhoToFollow() {
   return (
     <section className="dn-rail-card">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h2 className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+        <h2 className="text-xs font-semibold text-[#64748B] dark:text-[#94A3B8]">
           Who to follow
         </h2>
         <Link
           to="/discover"
-          className="text-xs font-semibold text-[#526FF0] hover:underline dn-focus-ring rounded"
+          className="text-xs font-semibold text-[#3F5CE0] dark:text-[#8FA2F6] hover:underline dn-focus-ring rounded"
         >
           See all
         </Link>
@@ -119,9 +119,9 @@ export default function WhoToFollow() {
           <span>{error}</span>
         </div>
       ) : people.length === 0 ? (
-        <div className="text-xs text-zinc-500 flex items-center gap-2 py-1">
-          <Users className="h-4 w-4 text-zinc-400 shrink-0" />
-          <span>You&apos;re all caught up! Check Discover for more voices.</span>
+        <div className="text-xs text-[#64748B] dark:text-[#94A3B8] flex items-center gap-2 py-1">
+          <Users className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8] shrink-0" strokeWidth={1.75} />
+          <span>All caught up. Browse Discover for more voices</span>
         </div>
       ) : (
         <ul className="space-y-2">
@@ -145,10 +145,10 @@ export default function WhoToFollow() {
                     size="sm"
                   />
                   <div className="min-w-0">
-                    <p className="text-[13px] font-semibold text-zinc-900 group-hover:text-[#526FF0] truncate">
+                    <p className="text-[13px] font-semibold text-[#1E293B] dark:text-[#F8FAFC] group-hover:text-[#3F5CE0] dark:group-hover:text-[#8FA2F6] truncate">
                       {person.full_name || person.username}
                     </p>
-                    <p className="text-[11px] text-zinc-500 truncate">
+                    <p className="text-[11.5px] text-[#64748B] dark:text-[#94A3B8] truncate">
                       {person.username ? `@${person.username}` : person.city || 'Nepal'}
                     </p>
                   </div>

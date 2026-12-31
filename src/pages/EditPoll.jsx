@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { ArrowLeft, ImagePlus, Plus, X, AlertCircle, Loader2, Save } from 'lucide-react';
+import { Button } from '@astryxdesign/core/Button';
 import Layout from '../components/Layout';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
@@ -380,23 +381,16 @@ export default function EditPoll() {
               </div>
             </div>
 
-            <button
+            <Button
               type="submit"
-              disabled={isSaving || options.some((o) => o.uploading)}
-              className="w-full min-h-[48px] bg-[#526FF0] hover:bg-[#3F5CE0] text-white py-3 rounded-full text-sm font-semibold inline-flex items-center justify-center gap-2 disabled:opacity-60 dn-tactile-btn dn-focus-ring"
-            >
-              {isSaving ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Saving...</span>
-                </>
-              ) : (
-                <>
-                  <Save className="h-4 w-4" />
-                  <span>Save Changes</span>
-                </>
-              )}
-            </button>
+              variant="primary"
+              size="lg"
+              width="100%"
+              isLoading={isSaving}
+              isDisabled={options.some((o) => o.uploading)}
+              icon={<Save className="h-4 w-4" aria-hidden="true" />}
+              label={isSaving ? 'Saving' : 'Save changes'}
+            />
           </form>
         </div>
       </div>

@@ -432,7 +432,7 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
           {poll.category && (
             <Link
               to={`/?category=${encodeURIComponent(poll.category)}`}
-              className="font-semibold text-[#526FF0] dark:text-[#8EA2FF] hover:underline truncate dn-focus-ring rounded"
+              className="font-semibold text-[#3F5CE0] dark:text-[#8FA2F6] hover:underline truncate dn-focus-ring rounded"
             >
               {poll.category}
             </Link>
@@ -476,7 +476,7 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
             <div
               role="menu"
               aria-label="Poll actions"
-              className="absolute right-0 top-11 z-30 w-44 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#111827] py-1 shadow-lg"
+              className="absolute right-0 top-11 z-30 w-44 rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] py-1 shadow-md"
             >
               <button
                 type="button"
@@ -530,7 +530,7 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
 
       {/* Editorial question headline */}
       <Link to={`/poll/${poll.id}`} className="block mb-3 group/title rounded-lg dn-focus-ring">
-        <h2 className="font-display text-[18px] sm:text-[19.5px] font-bold text-[#1E293B] dark:text-slate-50 leading-[1.3] tracking-[-0.02em] group-hover/title:text-[#526FF0] dark:group-hover/title:text-[#8EA2FF] transition-colors">
+        <h2 className="font-display text-[18px] sm:text-[19px] font-bold text-[#1E293B] dark:text-[#F8FAFC] leading-[1.32] tracking-[-0.015em] group-hover/title:text-[#3F5CE0] dark:group-hover/title:text-[#8FA2F6] transition-colors">
           {poll.question}
         </h2>
       </Link>
@@ -539,12 +539,12 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
       {poll.image_url && (
         <Link
           to={`/poll/${poll.id}`}
-          className="block mb-3 overflow-hidden rounded-xl border border-zinc-200/80 dn-focus-ring"
+          className="block mb-3 overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] dn-focus-ring"
         >
           <img
             src={poll.image_url}
             alt={poll.question}
-            className="w-full max-h-80 object-cover transition-transform duration-300 group-hover/card:scale-[1.01]"
+            className="w-full max-h-80 object-cover"
             loading="lazy"
           />
         </Link>
@@ -603,11 +603,10 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
       )}
 
       {/* Single-line quiet metadata summary below options */}
-      <p className="text-[12px] text-slate-500 dark:text-slate-400 dn-tabular mb-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-        <span className="font-medium text-slate-700 dark:text-slate-300">
+      <p className="text-xs text-[#64748B] dark:text-[#94A3B8] dn-tabular mb-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
+        <span className="font-medium text-[#1E293B] dark:text-[#E2E8F0]">
           {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
         </span>
-        <span className="text-slate-300 dark:text-slate-600">·</span>
         <span
           className={
             pollStatus.tone === 'urgent'
@@ -617,22 +616,20 @@ export default function PollCard({ poll, onDelete, variant = 'feed' }) {
         >
           {pollStatus.label}
         </span>
-        <span className="text-slate-300 dark:text-slate-600">·</span>
-        <span className={isResearch ? 'text-[#526FF0] dark:text-[#9CB0FF] font-medium' : ''}>
+        <span className={isResearch ? 'text-[#3F5CE0] dark:text-[#8FA2F6] font-medium' : ''}>
           {isResearch ? 'Research' : 'Community'}
         </span>
-        <span className="text-slate-300 dark:text-slate-600">·</span>
-        <span>{isPublicVoters ? 'Public Voters' : 'Anonymous'}</span>
+        <span>{isPublicVoters ? 'Public voters' : 'Anonymous'}</span>
       </p>
 
       {/* X-style evenly spaced quiet inline action row */}
-      <div className="flex items-center justify-between -mx-2 pt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
+      <div className="flex items-center justify-between -mx-2 pt-0.5 text-[13px] text-[#64748B] dark:text-[#94A3B8]">
         <button
           type="button"
           onClick={handleToggleLike}
           disabled={liking}
-          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-[#EEF2FF] dark:hover:bg-[#526FF0]/16 hover:text-[#526FF0] dark:hover:text-[#93A8FF] transition-colors disabled:opacity-60 dn-focus-ring ${
-            liked ? 'text-[#526FF0] dark:text-[#93A8FF] font-semibold' : ''
+          className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1.5 px-2.5 rounded-full hover:bg-[#EEF2FF] dark:hover:bg-[#526FF0]/15 hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] transition-colors disabled:opacity-60 dn-focus-ring ${
+            liked ? 'text-[#3F5CE0] dark:text-[#8FA2F6] font-semibold' : ''
           }`}
           aria-label="Like poll"
           aria-pressed={liked}

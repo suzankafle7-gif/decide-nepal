@@ -19,7 +19,13 @@ import {
   Eye,
   Info,
 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import Layout from '../components/Layout';
+
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
 import UserAvatar from '../components/UserAvatar';
 import PollOptionList from '../components/PollOptionList';
 import CommentsThread from '../components/CommentsThread';
@@ -405,85 +411,84 @@ export default function PollDetail() {
 
   const badgeToneClasses =
     pollStatus.tone === 'closed'
-      ? 'bg-zinc-100 text-zinc-500'
+      ? 'bg-[#F1F5F9] dark:bg-[#1E293B] text-[#64748B] dark:text-[#94A3B8]'
       : pollStatus.tone === 'urgent'
-      ? 'bg-amber-50 text-amber-800 border border-amber-200/80'
-      : 'bg-emerald-50 text-emerald-700';
+      ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-500/30'
+      : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
 
   return (
     <Layout>
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-white dark:bg-[#0B1120]">
         {/* Frosted sticky top header */}
-        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-[#E2E8F0] dark:border-[#1E293B] px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 min-w-0">
             <Link
               to="/"
-              className="h-11 w-11 -ml-2 rounded-full inline-flex items-center justify-center text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors dn-focus-ring"
+              className="h-11 w-11 -ml-2 rounded-full inline-flex items-center justify-center text-[#64748B] dark:text-[#94A3B8] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] hover:text-[#1E293B] dark:hover:text-[#F8FAFC] transition-colors dn-focus-ring"
               aria-label="Back to feed"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
-            <h1 className="text-[17px] font-bold text-zinc-900 truncate">Poll</h1>
+            <h1 className="font-display text-[17px] font-bold text-[#1E293B] dark:text-[#F8FAFC] truncate">
+              Poll
+            </h1>
           </div>
 
           {isOwner && (
             <div className="flex items-center gap-2 shrink-0">
-              <Link
-                to={`/edit/${poll.id}`}
-                className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-700 hover:text-zinc-950 px-3.5 py-2 rounded-full border border-zinc-200 hover:bg-zinc-50 transition-colors dn-focus-ring"
-              >
-                <Pencil className="h-3.5 w-3.5" />
-                <span>Edit</span>
-              </Link>
+              <Button
+                as={RouterLink}
+                href={`/edit/${poll.id}`}
+                label="Edit"
+                variant="secondary"
+                size="sm"
+                icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
+              />
               {!isClosed && (
-                <button
-                  type="button"
+                <Button
+                  label={closingPoll ? 'Closing' : 'Close'}
+                  variant="secondary"
+                  size="sm"
+                  isLoading={closingPoll}
+                  icon={<Lock className="h-3.5 w-3.5" aria-hidden="true" />}
                   onClick={handleClosePoll}
-                  disabled={closingPoll}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-800 px-3.5 py-2 rounded-full border border-amber-200 bg-amber-50 hover:bg-amber-100 disabled:opacity-50 transition-colors dn-focus-ring"
-                >
-                  <Lock className="h-3.5 w-3.5" />
-                  <span>{closingPoll ? 'Closing...' : 'Close'}</span>
-                </button>
+                />
               )}
             </div>
           )}
         </div>
 
         {loading ? (
-          <div aria-label="Loading poll" className="px-4 py-6 space-y-4 animate-pulse">
+          <div aria-label="Loading poll" className="px-4 py-6 space-y-4">
             <div className="flex items-center gap-2">
-              <div className="h-5 w-16 rounded-full bg-zinc-200" />
-              <div className="h-4 w-24 rounded bg-zinc-100" />
+              <div className="h-5 w-16 rounded-full dn-skeleton" />
+              <div className="h-4 w-24 dn-skeleton" />
             </div>
-            <div className="h-7 w-4/5 rounded bg-zinc-200" />
+            <div className="h-7 w-4/5 dn-skeleton" />
             <div className="space-y-2.5 pt-2">
-              <div className="h-12 w-full rounded-xl bg-zinc-100" />
-              <div className="h-12 w-full rounded-xl bg-zinc-100" />
-              <div className="h-12 w-full rounded-xl bg-zinc-100" />
+              <div className="h-12 w-full rounded-xl dn-skeleton" />
+              <div className="h-12 w-full rounded-xl dn-skeleton" />
+              <div className="h-12 w-full rounded-xl dn-skeleton" />
             </div>
           </div>
         ) : errorMsg || !poll ? (
-          <div role="alert" className="px-4 py-12 text-center space-y-3">
-            <p className="text-sm font-medium text-zinc-700">{errorMsg || 'Poll not found.'}</p>
-            <Link
-              to="/"
-              className="min-h-[44px] px-5 py-2.5 rounded-full bg-[#526FF0] text-white text-xs font-semibold inline-flex items-center dn-focus-ring"
-            >
-              Back to Feed
-            </Link>
+          <div role="alert" className="px-4 py-12 text-center space-y-4">
+            <p className="text-sm font-medium text-[#1E293B] dark:text-[#F8FAFC]">
+              {errorMsg || 'Poll not found'}
+            </p>
+            <Button as={RouterLink} href="/" label="Back to feed" variant="primary" />
           </div>
         ) : (
-          <div className="divide-y divide-zinc-200">
+          <div className="divide-y divide-[#E2E8F0] dark:divide-[#1E293B]">
             {/* Main poll section */}
             <article className="px-4 py-5">
               {/* Meta row */}
-              <div className="flex items-center justify-between gap-2 text-[13px] text-zinc-500 mb-2.5">
-                <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <div className="flex items-center justify-between gap-2 text-[13px] text-[#64748B] dark:text-[#94A3B8] mb-2.5">
+                <div className="flex items-center gap-2 min-w-0 flex-wrap">
                   {poll.category && (
                     <Link
                       to={`/?category=${encodeURIComponent(poll.category)}`}
-                      className="px-2.5 py-0.5 rounded-full bg-[#526FF0]/[0.07] text-[#526FF0] text-xs font-semibold hover:bg-[#526FF0]/15 truncate dn-focus-ring"
+                      className="px-2.5 py-0.5 rounded-lg bg-[#EEF2FF] dark:bg-[#526FF0]/15 text-[#3F5CE0] dark:text-[#8FA2F6] text-xs font-semibold hover:underline truncate dn-focus-ring"
                     >
                       {poll.category}
                     </Link>
@@ -493,30 +498,20 @@ export default function PollDetail() {
                       to={`/?city=${encodeURIComponent(poll.city)}`}
                       className="inline-flex items-center gap-0.5 hover:underline"
                     >
-                      <MapPin className="h-3 w-3 text-[#526FF0]/70" />
+                      <MapPin className="h-3 w-3 text-[#64748B] dark:text-[#94A3B8]" />
                       {poll.city}
                     </Link>
                   )}
                   {poll.created_at && (
-                    <>
-                      <span>·</span>
-                      <span>{formatDate(poll.created_at)}</span>
-                    </>
+                    <span className="dn-tabular">{formatDate(poll.created_at)}</span>
                   )}
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full tabular-nums shrink-0 ${badgeToneClasses}`}
+                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-lg dn-tabular shrink-0 ${badgeToneClasses}`}
                 >
-                  {pollStatus.tone === 'countdown' || pollStatus.tone === 'urgent' ? (
+                  {(pollStatus.tone === 'countdown' || pollStatus.tone === 'urgent') && (
                     <Clock className="h-3 w-3 shrink-0" />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        isClosed ? 'bg-zinc-400' : 'bg-emerald-500'
-                      }`}
-                    />
                   )}
                   <span>{pollStatus.label}</span>
                 </span>
@@ -660,12 +655,8 @@ export default function PollDetail() {
               )}
 
               {actionError && (
-                <div
-                  role="alert"
-                  className="mb-3 dn-alert-error"
-                >
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{actionError}</span>
+                <div role="alert" className="mb-3">
+                  <Banner status="error" title={actionError} />
                 </div>
               )}
 

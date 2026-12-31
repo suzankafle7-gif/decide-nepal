@@ -15,6 +15,8 @@ import {
   EyeOff,
   Eye,
 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import Layout from '../components/Layout';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
@@ -337,7 +339,7 @@ export default function CreatePoll() {
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               placeholder="Ask Nepal something clear and specific..."
-              className="w-full text-[15px] bg-white border border-zinc-200 rounded-xl px-3.5 py-2.5 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none resize-none transition-all"
+              className="w-full text-[15px] bg-white dark:bg-[#0B1120] border border-[#E2E8F0] dark:border-[#334155] rounded-xl px-3.5 py-2.5 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none resize-none transition-colors"
             />
           </div>
 
@@ -372,7 +374,7 @@ export default function CreatePoll() {
                       onChange={(e) => handleOptionTextChange(idx, e.target.value)}
                       placeholder={`Option ${idx + 1}`}
                       aria-label={`Option ${idx + 1} label`}
-                      className="flex-1 min-h-[44px] text-sm bg-white border border-zinc-200 rounded-xl px-3.5 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none transition-all"
+                      className="flex-1 min-h-[44px] text-sm bg-white dark:bg-[#0B1120] border border-[#E2E8F0] dark:border-[#334155] rounded-xl px-3.5 py-2 focus:border-[#526FF0] focus:ring-2 focus:ring-[#526FF0]/15 focus:outline-none transition-colors"
                     />
 
                     <label
@@ -536,10 +538,10 @@ export default function CreatePoll() {
                         role="radio"
                         aria-checked={active}
                         onClick={() => setPollKind(item.id)}
-                        className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all dn-focus-ring ${
+                        className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-colors dn-focus-ring ${
                           active
-                            ? 'border-[#526FF0] bg-[#526FF0]/[0.06] ring-1 ring-[#526FF0]/25'
-                            : 'border-zinc-200 bg-white hover:bg-zinc-50'
+                            ? 'border-[#526FF0] bg-[#EEF2FF] dark:bg-[#526FF0]/15 ring-1 ring-[#526FF0]/25'
+                            : 'border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#0B1120] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/60'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900">
@@ -572,10 +574,10 @@ export default function CreatePoll() {
                         role="radio"
                         aria-checked={active}
                         onClick={() => setVoteVisibility(item.id)}
-                        className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-all dn-focus-ring ${
+                        className={`min-h-[52px] px-3 py-2 rounded-xl border text-left transition-colors dn-focus-ring ${
                           active
-                            ? 'border-[#526FF0] bg-[#526FF0]/[0.06] ring-1 ring-[#526FF0]/25'
-                            : 'border-zinc-200 bg-white hover:bg-zinc-50'
+                            ? 'border-[#526FF0] bg-[#EEF2FF] dark:bg-[#526FF0]/15 ring-1 ring-[#526FF0]/25'
+                            : 'border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#0B1120] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B]/60'
                         }`}
                       >
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-900">
@@ -674,30 +676,20 @@ export default function CreatePoll() {
           </div>
 
           {errorMsg && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
-            >
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
+            <div role="alert">
+              <Banner status="error" title={errorMsg} />
             </div>
           )}
 
           <div className="pt-1">
-            <button
+            <Button
               type="submit"
-              disabled={submitting}
-              className="w-full min-h-[48px] bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold py-3 rounded-full disabled:opacity-50 transition-all inline-flex items-center justify-center gap-2 shadow-sm dn-tactile-btn dn-focus-ring"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Publishing poll...</span>
-                </>
-              ) : (
-                <span>Publish poll</span>
-              )}
-            </button>
+              variant="primary"
+              size="lg"
+              width="100%"
+              isLoading={submitting}
+              label={submitting ? 'Publishing poll' : 'Publish poll'}
+            />
           </div>
         </form>
       </div>

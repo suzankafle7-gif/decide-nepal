@@ -3,20 +3,24 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   Plus,
   Search,
-  SlidersHorizontal,
   Users,
-  AlertCircle,
-  Loader2,
   RefreshCw,
 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import Layout from '../components/Layout';
 import PollCard from '../components/PollCard';
 import PostCard from '../components/PostCard';
 import PostComposer from '../components/PostComposer';
+import HairlineEmptyState from '../components/HairlineEmptyState';
 import { FOLLOW_CHANGED_EVENT } from '../components/FollowButton';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
 import { CATEGORIES, CITIES } from '../data/constants';
+
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
 
 const PAGE_SIZE = 15;
 
@@ -398,29 +402,29 @@ export default function Home({ mode = 'feed' }) {
     <Layout>
       <div className="min-h-screen bg-white dark:bg-[#0B1120]">
         {/* Flat Sticky Frosted X-Style Header & Underline Tabs */}
-        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-slate-200/85 dark:border-slate-800/90">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-[#E2E8F0] dark:border-[#1E293B]">
           <div className="px-4 pt-3 pb-2 flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="font-display text-[19px] font-extrabold tracking-tight text-[#1E293B] dark:text-white leading-tight truncate">
-                {isExplore ? 'Explore' : 'Decide Nepal'}
+              <h1 className="font-display text-[19px] font-bold tracking-tight text-[#1E293B] dark:text-[#F8FAFC] leading-tight truncate">
+                {isExplore ? 'Explore' : 'Home'}
               </h1>
-              <p className="text-[11.5px] text-slate-500 dark:text-slate-400 truncate">
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] truncate">
                 {isExplore
-                  ? 'Trending polls, popular discussions, topics & local hubs'
-                  : 'Discover · Vote · Discuss · Decide'}
+                  ? 'Trending polls, discussions, topics, and city hubs'
+                  : 'Discover, vote, discuss, decide'}
               </p>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <Link
                 to="/discover"
-                className="lg:hidden dn-btn-secondary !px-3 !rounded-full text-xs"
+                className="lg:hidden dn-btn-secondary !px-3 text-xs"
               >
-                <Users className="h-4 w-4 text-[#526FF0]" />
+                <Users className="h-4 w-4 text-[#3F5CE0] dark:text-[#8FA2F6]" />
                 <span>People</span>
               </Link>
               <Link
                 to="/create"
-                className="lg:hidden dn-btn-coral !px-3.5 text-xs"
+                className="lg:hidden dn-btn-primary !px-3.5 text-xs"
               >
                 <Plus className="h-4 w-4" />
                 <span>New poll</span>
@@ -433,10 +437,10 @@ export default function Home({ mode = 'feed' }) {
             <div
               role="tablist"
               aria-label="Feed stream"
-              className="grid grid-cols-2 border-b border-slate-200/75 dark:border-slate-800/80"
+              className="grid grid-cols-2 border-b border-[#E2E8F0] dark:border-[#1E293B]"
             >
               {[
-                { id: 'all', label: 'For You' },
+                { id: 'all', label: 'For you' },
                 { id: 'following', label: 'Following' },
               ].map((tab) => {
                 const active = feedScope === tab.id;
@@ -447,17 +451,17 @@ export default function Home({ mode = 'feed' }) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setFeedScope(tab.id)}
-                    className={`relative min-h-[44px] flex items-center justify-center text-[13.5px] transition-colors hover:bg-slate-100/70 dark:hover:bg-white/[0.04] dn-focus-ring ${
+                    className={`relative min-h-[44px] flex items-center justify-center text-[13.5px] transition-colors hover:bg-[#F8FAFC] dark:hover:bg-white/[0.04] dn-focus-ring ${
                       active
-                        ? 'font-bold text-[#1E293B] dark:text-white'
-                        : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-slate-200'
+                        ? 'font-semibold text-[#1E293B] dark:text-[#F8FAFC]'
+                        : 'font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
                     }`}
                   >
                     <span>{tab.label}</span>
                     {active && (
                       <span
                         aria-hidden="true"
-                        className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[3px] w-14 rounded-full bg-[#526FF0]"
+                        className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[2.5px] w-14 rounded-full bg-[#526FF0]"
                       />
                     )}
                   </button>
@@ -470,7 +474,7 @@ export default function Home({ mode = 'feed' }) {
           <div
             role="tablist"
             aria-label="Sort stream"
-            className="flex items-center px-2 overflow-x-auto border-b border-slate-200/70 dark:border-slate-800/70"
+            className="flex items-center px-2 overflow-x-auto border-b border-[#E2E8F0] dark:border-[#1E293B]"
           >
             {(isExplore
               ? [
@@ -493,17 +497,17 @@ export default function Home({ mode = 'feed' }) {
                   role="tab"
                   aria-selected={active}
                   onClick={() => setSortBy(tab.id)}
-                  className={`relative min-h-[44px] flex-1 sm:flex-none px-3.5 flex items-center justify-center text-[13px] shrink-0 transition-colors hover:bg-slate-100/60 dark:hover:bg-white/[0.03] dn-focus-ring ${
+                  className={`relative min-h-[44px] flex-1 sm:flex-none px-3.5 flex items-center justify-center text-[13px] shrink-0 transition-colors hover:bg-[#F8FAFC] dark:hover:bg-white/[0.03] dn-focus-ring ${
                     active
-                      ? 'font-bold text-[#1E293B] dark:text-white'
-                      : 'font-medium text-slate-500 dark:text-slate-400 hover:text-[#1E293B] dark:hover:text-slate-200'
+                      ? 'font-semibold text-[#1E293B] dark:text-[#F8FAFC]'
+                      : 'font-medium text-[#64748B] dark:text-[#94A3B8] hover:text-[#1E293B] dark:hover:text-[#F8FAFC]'
                   }`}
                 >
                   <span>{tab.label}</span>
                   {active && (
                     <span
                       aria-hidden="true"
-                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[3px] w-10 rounded-full bg-[#526FF0]"
+                      className="absolute bottom-0 left-1/2 -translate-x-1/2 h-[2.5px] w-10 rounded-full bg-[#526FF0]"
                     />
                   )}
                 </button>
@@ -514,20 +518,21 @@ export default function Home({ mode = 'feed' }) {
           {/* Search & Compact Filters */}
           <div className="px-4 py-2.5 flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1 min-w-0">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="h-4 w-4 text-[#64748B] dark:text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.75} />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={isExplore ? 'Search polls...' : 'Search posts & polls...'}
-                className="w-full min-h-[44px] text-sm sm:text-xs bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700/80 rounded-full pl-9 pr-3.5 py-2 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
+                placeholder={isExplore ? 'Search polls' : 'Search posts and polls'}
+                aria-label={isExplore ? 'Search polls' : 'Search posts and polls'}
+                className="w-full min-h-[44px] text-sm sm:text-xs bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl pl-9 pr-3.5 py-2 text-[#1E293B] dark:text-[#F8FAFC] focus:bg-white dark:focus:bg-[#0B1120] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-colors"
               />
             </div>
             <div className="grid grid-cols-2 sm:flex gap-2">
               <select
                 value={selectedCategory}
                 onChange={(e) => handleCategoryChange(e.target.value)}
-                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-2 text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
+                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl px-3 py-2 text-[#1E293B] dark:text-[#F8FAFC] focus:bg-white dark:focus:bg-[#0B1120] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-colors"
                 aria-label="Filter by category"
               >
                 <option value="All">All topics</option>
@@ -540,7 +545,7 @@ export default function Home({ mode = 'feed' }) {
               <select
                 value={selectedCity}
                 onChange={(e) => handleCityChange(e.target.value)}
-                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F8FAFC] dark:bg-[#111827] border border-slate-200/90 dark:border-slate-700/80 rounded-full px-3 py-2 text-slate-700 dark:text-slate-200 focus:bg-white dark:focus:bg-[#0E172A] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-all"
+                className="min-w-0 min-h-[44px] text-xs font-medium bg-[#F8FAFC] dark:bg-[#111827] border border-[#E2E8F0] dark:border-[#1E293B] rounded-xl px-3 py-2 text-[#1E293B] dark:text-[#F8FAFC] focus:bg-white dark:focus:bg-[#0B1120] focus:border-[#526FF0] focus:outline-none focus:ring-2 focus:ring-[#526FF0]/20 transition-colors"
                 aria-label="Filter by city"
               >
                 <option value="All">All cities</option>
@@ -562,10 +567,10 @@ export default function Home({ mode = 'feed' }) {
                     key={cat}
                     type="button"
                     onClick={() => handleCategoryChange(cat)}
-                    className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1 rounded-full text-xs font-semibold border shrink-0 transition-colors dn-focus-ring ${
+                    className={`min-h-[44px] sm:min-h-[36px] px-3.5 py-1 rounded-lg text-xs font-medium border shrink-0 transition-colors dn-focus-ring ${
                       active
                         ? 'bg-[#526FF0] text-white border-transparent'
-                        : 'bg-transparent text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#526FF0]/50 hover:text-[#526FF0]'
+                        : 'bg-transparent text-[#64748B] dark:text-[#94A3B8] border-[#E2E8F0] dark:border-[#1E293B] hover:border-[#526FF0]/50 hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6]'
                     }`}
                   >
                     {cat}
@@ -586,24 +591,20 @@ export default function Home({ mode = 'feed' }) {
           )}
 
           {errorMsg && (
-            <div className="p-4 border-b border-slate-200/80 dark:border-slate-800/90">
-              <div
-                role="alert"
-                className="dn-alert-error justify-between items-center flex-wrap"
-              >
-                <span className="inline-flex items-center gap-2 font-medium">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{errorMsg}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setReloadTick((n) => n + 1)}
-                  className="min-h-[44px] px-3.5 py-1.5 rounded-xl border border-rose-200 bg-white dark:bg-[#1E293B] text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-100 inline-flex items-center gap-1.5 dn-focus-ring"
-                >
-                  <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Retry</span>
-                </button>
-              </div>
+            <div className="p-4 border-b border-[#E2E8F0] dark:border-[#1E293B]" role="alert">
+              <Banner
+                status="error"
+                title={errorMsg}
+                endContent={
+                  <Button
+                    label="Retry"
+                    variant="secondary"
+                    size="sm"
+                    icon={<RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />}
+                    onClick={() => setReloadTick((n) => n + 1)}
+                  />
+                }
+              />
             </div>
           )}
 
@@ -612,7 +613,7 @@ export default function Home({ mode = 'feed' }) {
               {[0, 1, 2].map((idx) => (
                 <div
                   key={idx}
-                  className="px-4 py-5 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/90 space-y-3 animate-pulse"
+                  className="px-4 py-5 sm:px-5 border-b border-[#E2E8F0] dark:border-[#1E293B] space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -635,77 +636,60 @@ export default function Home({ mode = 'feed' }) {
               ))}
             </div>
           ) : feedScope === 'following' && !user ? (
-            <div className="px-6 py-14 text-center space-y-3 border-b border-slate-200/80 dark:border-slate-800/90">
-              <div className="w-12 h-12 rounded-full bg-[#526FF0]/10 text-[#526FF0] flex items-center justify-center mx-auto">
-                <Users className="h-5 w-5" />
-              </div>
-              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
-                Sign in to view your Following feed
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto">
-                Follow neighbors, civic organizers, and friends to see their posts and polls here.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <Link
-                  to="/login"
-                  className="dn-btn-primary !rounded-full !px-5 text-xs"
-                >
-                  Sign in
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setFeedScope('all')}
-                  className="dn-btn-secondary !rounded-full !px-4 text-xs"
-                >
-                  Switch to For You
-                </button>
-              </div>
-            </div>
+            <HairlineEmptyState
+              title="Sign in to view your Following feed"
+              description="Follow neighbors, civic organizers, and friends to see their posts and polls here"
+              action={
+                <>
+                  <Button as={RouterLink} href="/login" label="Sign in" variant="primary" />
+                  <Button
+                    label="Switch to For you"
+                    variant="secondary"
+                    onClick={() => setFeedScope('all')}
+                  />
+                </>
+              }
+            />
           ) : unifiedFeed.length === 0 ? (
-            <div className="px-6 py-14 text-center border-b border-slate-200/80 dark:border-slate-800/90">
-              <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
-                {feedScope === 'following' ? (
-                  <Users className="h-5 w-5" />
-                ) : (
-                  <SlidersHorizontal className="h-5 w-5" />
-                )}
-              </div>
-              <p className="text-sm font-semibold text-[#1E293B] dark:text-white">
-                {feedScope === 'following'
+            <HairlineEmptyState
+              title={
+                feedScope === 'following'
                   ? 'Your Following feed is quiet'
-                  : 'No posts or polls match your filters'}
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xs mx-auto">
-                {feedScope === 'following'
-                  ? 'Follow people across Nepal to see their latest posts and polls here.'
-                  : 'Try broadening your search or switching topics.'}
-              </p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                {feedScope === 'following' && (
-                  <Link
-                    to="/discover"
-                    className="dn-btn-primary !rounded-full !px-5 text-xs"
-                  >
-                    <Users className="h-4 w-4" />
-                    <span>Discover People</span>
-                  </Link>
-                )}
-                {(selectedCategory !== 'All' || selectedCity !== 'All' || searchQuery) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory('All');
-                      setSelectedCity('All');
-                      setSearchQuery('');
-                      setSearchParams({}, { replace: true });
-                    }}
-                    className="dn-btn-secondary !rounded-full !px-5 text-xs"
-                  >
-                    Clear filters
-                  </button>
-                )}
-              </div>
-            </div>
+                  : searchQuery || selectedCategory !== 'All' || selectedCity !== 'All'
+                  ? 'No posts or polls match your filters'
+                  : 'No posts or polls yet'
+              }
+              description={
+                feedScope === 'following'
+                  ? 'Follow people across Nepal to see their latest posts and polls here'
+                  : 'Try broadening your search or switching topics'
+              }
+              action={
+                <>
+                  {feedScope === 'following' && (
+                    <Button
+                      as={RouterLink}
+                      href="/discover"
+                      label="Discover people"
+                      variant="primary"
+                      icon={<Users className="h-4 w-4" aria-hidden="true" />}
+                    />
+                  )}
+                  {(selectedCategory !== 'All' || selectedCity !== 'All' || searchQuery) && (
+                    <Button
+                      label="Clear filters"
+                      variant="secondary"
+                      onClick={() => {
+                        setSelectedCategory('All');
+                        setSelectedCity('All');
+                        setSearchQuery('');
+                        setSearchParams({}, { replace: true });
+                      }}
+                    />
+                  )}
+                </>
+              }
+            />
           ) : (
             <>
               {unifiedFeed.map((entry) =>
@@ -726,15 +710,12 @@ export default function Home({ mode = 'feed' }) {
 
               {canLoadMore && (
                 <div className="py-5 px-4 flex justify-center">
-                  <button
-                    type="button"
+                  <Button
+                    label={loadingMore ? 'Loading more' : 'Load more'}
+                    variant="secondary"
+                    isLoading={loadingMore}
                     onClick={handleLoadMore}
-                    disabled={loadingMore}
-                    className="dn-btn-secondary !rounded-full !px-6 text-xs"
-                  >
-                    {loadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
-                    <span>{loadingMore ? 'Loading more...' : 'Load more'}</span>
-                  </button>
+                  />
                 </div>
               )}
             </>

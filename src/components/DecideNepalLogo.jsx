@@ -73,8 +73,8 @@ export default function DecideNepalLogo({
         <span
           className={`inline-flex items-center rounded-full border px-3 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.14em] leading-tight ${
             inverted
-              ? 'border-[#526FF0] text-[#A5B4FC]'
-              : 'border-[#526FF0]/75 text-[#526FF0] dark:border-[#526FF0] dark:text-[#93A8FF]'
+              ? 'border-[#526FF0] text-[#8FA2F6]'
+              : 'border-[#526FF0]/80 text-[#3F5CE0] dark:border-[#526FF0] dark:text-[#8FA2F6]'
           }`}
         >
           EVERY OPINION MATTERS.
@@ -96,8 +96,8 @@ export default function DecideNepalLogo({
         <span
           className={`inline-flex items-center rounded-full border px-2 py-[2px] text-[8.5px] font-bold uppercase tracking-[0.11em] leading-tight whitespace-nowrap ${
             inverted
-              ? 'border-[#526FF0] text-[#A5B4FC]'
-              : 'border-[#526FF0]/70 text-[#526FF0] dark:border-[#526FF0] dark:text-[#93A8FF]'
+              ? 'border-[#526FF0] text-[#8FA2F6]'
+              : 'border-[#526FF0]/75 text-[#3F5CE0] dark:border-[#526FF0] dark:text-[#8FA2F6]'
           }`}
         >
           EVERY OPINION MATTERS.

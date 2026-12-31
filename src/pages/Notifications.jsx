@@ -6,13 +6,18 @@ import {
   ChevronRight,
   MessageSquare,
   ShieldAlert,
-  Sparkles,
   Settings as SettingsIcon,
-  AlertCircle,
 } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
 import Layout from '../components/Layout';
+import HairlineEmptyState from '../components/HairlineEmptyState';
 import { supabase } from '../lib/supabaseClient';
 import { useAuth } from '../context/AuthContext';
+
+function RouterLink({ href, ...props }) {
+  return <Link to={href} {...props} />;
+}
 
 export default function Notifications() {
   const { user } = useAuth();
@@ -106,53 +111,51 @@ export default function Notifications() {
   };
 
   const getIcon = (type) => {
-    if (type === 'comment') return <MessageSquare className="h-4 w-4 text-sky-600" />;
-    if (type === 'report') return <ShieldAlert className="h-4 w-4 text-amber-600" />;
-    return <Sparkles className="h-4 w-4 text-[#526FF0]" />;
+    if (type === 'comment') return <MessageSquare className="h-4 w-4 text-[#3F5CE0] dark:text-[#8FA2F6]" />;
+    if (type === 'report') return <ShieldAlert className="h-4 w-4 text-amber-600 dark:text-amber-400" />;
+    return <Bell className="h-4 w-4 text-[#3F5CE0] dark:text-[#8FA2F6]" />;
   };
 
   return (
     <Layout>
-      <div className="min-h-screen bg-zinc-50/70">
-        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-zinc-200/80 px-4 py-3">
+      <div className="min-h-screen bg-white dark:bg-[#0B1120]">
+        <div className="sticky top-14 lg:top-0 z-10 dn-frosted border-b border-[#E2E8F0] dark:border-[#1E293B] px-4 py-3">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 mb-1"
+            className="flex items-center gap-1.5 text-xs font-medium text-[#64748B] dark:text-[#94A3B8] mb-1"
           >
             <Link
               to="/"
-              className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#526FF0] hover:bg-zinc-100/80 transition-colors dn-focus-ring"
+              className="inline-flex items-center min-h-[32px] px-1.5 -ml-1.5 rounded-lg hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] transition-colors dn-focus-ring"
             >
               Feed
             </Link>
-            <ChevronRight className="h-3.5 w-3.5 text-zinc-400" />
-            <span className="text-zinc-900 font-semibold px-1">Notifications</span>
+            <ChevronRight className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]" />
+            <span className="text-[#1E293B] dark:text-[#F8FAFC] font-semibold px-1">Notifications</span>
           </nav>
 
           <div className="flex items-center justify-between gap-2">
             <div>
-              <h1 className="text-lg font-extrabold tracking-tight text-[#1E293B]">
+              <h1 className="font-display text-lg font-bold tracking-tight text-[#1E293B] dark:text-[#F8FAFC]">
                 Notifications
               </h1>
-              <p className="text-xs text-slate-500 tabular-nums">
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] dn-tabular">
                 {unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
               </p>
             </div>
             <div className="flex items-center gap-2">
               {unreadCount > 0 && (
-                <button
-                  type="button"
+                <Button
+                  label="Mark all read"
+                  variant="secondary"
+                  icon={<CheckCheck className="h-4 w-4" aria-hidden="true" />}
                   onClick={markAllAsRead}
-                  className="dn-btn-secondary !px-3.5 text-xs"
-                >
-                  <CheckCheck className="h-4 w-4 text-[#526FF0]" />
-                  <span>Mark all read</span>
-                </button>
+                />
               )}
               <Link
                 to="/settings#notifications"
                 aria-label="Notification settings"
-                className="h-11 w-11 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-[#526FF0] hover:bg-slate-50 inline-flex items-center justify-center dn-focus-ring"
+                className="h-11 w-11 rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] text-[#64748B] dark:text-[#94A3B8] hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] hover:bg-[#F8FAFC] dark:hover:bg-[#1E293B] inline-flex items-center justify-center transition-colors dn-focus-ring"
               >
                 <SettingsIcon className="h-4 w-4" />
               </Link>
@@ -162,7 +165,7 @@ export default function Notifications() {
 
         <div className="p-4 space-y-3">
           {loading ? (
-            <div className="dn-card divide-y divide-slate-100" aria-label="Loading notifications">
+            <div className="dn-card divide-y divide-[#E2E8F0] dark:divide-[#1E293B]" aria-label="Loading notifications">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="p-4 flex items-center gap-3">
                   <div className="h-10 w-10 rounded-full dn-skeleton shrink-0" />
@@ -174,26 +177,18 @@ export default function Notifications() {
               ))}
             </div>
           ) : error ? (
-            <div role="alert" className="dn-alert-error">
-              <AlertCircle className="h-5 w-5 shrink-0" />
-              <span>{error}</span>
+            <div role="alert">
+              <Banner status="error" title={error} />
             </div>
           ) : items.length === 0 ? (
-            <div className="dn-empty-state">
-              <div className="h-12 w-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
-                <Bell className="h-5 w-5" />
-              </div>
-              <p className="text-sm font-semibold text-[#1E293B]">No notifications yet</p>
-              <p className="mt-1 text-xs text-slate-500 max-w-xs">
-                Replies, poll updates, and follow alerts will show up here.
-              </p>
-              <Link
-                to="/"
-                className="mt-4 dn-btn-primary !rounded-full text-xs"
-              >
-                Browse Feed
-              </Link>
-            </div>
+            <HairlineEmptyState
+              bordered
+              title="No notifications yet"
+              description="Replies, poll updates, and follow alerts will show up here"
+              action={
+                <Button as={RouterLink} href="/" label="Browse feed" variant="primary" />
+              }
+            />
           ) : (
             <div className="dn-card overflow-hidden divide-y divide-zinc-100">
               {items.map((n) => {

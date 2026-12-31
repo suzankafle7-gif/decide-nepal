@@ -1,8 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { ArrowLeft, Mail, Lock, User, KeyRound, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Mail, Lock, User, KeyRound } from 'lucide-react';
+import { Banner } from '@astryxdesign/core/Banner';
+import { Button } from '@astryxdesign/core/Button';
+import { Card } from '@astryxdesign/core/Card';
+import { Divider } from '@astryxdesign/core/Divider';
+import { Heading } from '@astryxdesign/core/Heading';
+import { Text } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import Layout from '../components/Layout';
 import DecideNepalLogo from '../components/DecideNepalLogo';
+import HairlineDecideMark from '../components/HairlineDecideMark';
 import { useAuth } from '../context/AuthContext';
 import {
   generateGoogleNonce,
@@ -256,7 +264,7 @@ export default function AuthPage({ defaultMode = 'login' }) {
       setMode('new-password');
       setPassword('');
       setConfirmPassword('');
-      setInfoMsg('Code verified! Choose a new password below.');
+      setInfoMsg('Code verified. Set a new password below.');
     } catch (err) {
       setErrorMsg(err.message || 'Invalid or expired code. Please try again.');
     } finally {
@@ -359,461 +367,387 @@ export default function AuthPage({ defaultMode = 'login' }) {
           </h1>
         </div>
 
-        <div className="max-w-md mx-auto px-4 py-7 sm:py-10">
-          <div className="dn-card overflow-hidden shadow-md">
-            {/* Crisp Electric Blue brand top accent strip */}
-            <div
-              aria-hidden="true"
-              className="h-1 w-full bg-[#526FF0]"
-            />
-            <div className="p-5 sm:p-7">
-          {/* Login / Signup */}
-          {(mode === 'login' || mode === 'signup') && (
-            <>
-              <div className="mb-6 flex flex-col items-center text-center">
-                <DecideNepalLogo variant="stacked" className="mb-4" />
-                <h2 className="font-display text-[21px] font-extrabold tracking-tight text-[#1E293B] dark:text-[#F8FAFC]">
-                  {mode === 'login' ? 'Welcome back' : 'Create your account'}
-                </h2>
-                <p className="text-sm text-[#64748B] dark:text-[#94A3B8] mt-1">
-                  {mode === 'login'
-                    ? 'Sign in to vote, post, and join local discussions.'
-                    : 'Join in seconds and start voting across Nepal.'}
-                </p>
-              </div>
-
-              {errorMsg && (
-                <div role="alert" className="mb-4 dn-alert-error">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>{errorMsg}</span>
+        <div className="max-w-md mx-auto px-4 py-6 sm:py-10">
+          <Card padding={6} elevation="none">
+            {/* Login / Signup */}
+            {(mode === 'login' || mode === 'signup') && (
+              <>
+                <div className="mb-6 flex flex-col items-center text-center">
+                  <HairlineDecideMark className="w-36 mb-2" />
+                  <DecideNepalLogo variant="stacked" className="mb-4" />
+                  <Heading level={2} type="display-3" justify="center">
+                    {mode === 'login' ? 'Sign in to Decide Nepal' : 'Create your account'}
+                  </Heading>
+                  <Text color="secondary" justify="center">
+                    {mode === 'login'
+                      ? 'Vote on local polls and join discussions across Nepal'
+                      : 'Join the community to vote, post, and ask Nepal'}
+                  </Text>
                 </div>
-              )}
-              {infoMsg && (
-                <div role="status" aria-live="polite" className="mb-4 dn-alert-success w-full">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
-                  <span>{infoMsg}</span>
-                </div>
-              )}
 
-              {/* Continue with Google (GIS + signInWithIdToken when VITE_GOOGLE_CLIENT_ID is set; graceful OAuth fallback otherwise) */}
-              {!gisFallback && GOOGLE_CLIENT_ID ? (
-                <div className="w-full">
-                  <div
-                    className="relative flex items-center justify-center min-h-[44px]"
-                    style={resolvedTheme === 'dark' ? { colorScheme: 'light' } : undefined}
-                  >
+                {errorMsg && (
+                  <div className="mb-4" role="alert">
+                    <Banner status="error" title={errorMsg} />
+                  </div>
+                )}
+                {infoMsg && (
+                  <div className="mb-4" role="status" aria-live="polite">
+                    <Banner status="success" title={infoMsg} />
+                  </div>
+                )}
+
+                {/* Continue with Google (GIS + signInWithIdToken when VITE_GOOGLE_CLIENT_ID is set; graceful OAuth fallback otherwise) */}
+                {!gisFallback && GOOGLE_CLIENT_ID ? (
+                  <div className="w-full">
                     <div
-                      ref={googleBtnContainerRef}
+                      className="relative flex items-center justify-center min-h-[44px]"
                       style={resolvedTheme === 'dark' ? { colorScheme: 'light' } : undefined}
-                      className={`w-full min-h-[44px] flex items-center justify-center transition-opacity ${
-                        googleLoading ? 'opacity-50 pointer-events-none' : ''
-                      }`}
-                      aria-busy={googleLoading || !gisReady}
-                    />
-                    {!gisReady && !googleLoading && (
+                    >
                       <div
-                        className="absolute inset-0 flex items-center justify-center"
-                        aria-label="Loading Google sign-in"
+                        ref={googleBtnContainerRef}
+                        style={resolvedTheme === 'dark' ? { colorScheme: 'light' } : undefined}
+                        className={`w-full min-h-[44px] flex items-center justify-center transition-opacity ${
+                          googleLoading ? 'opacity-50 pointer-events-none' : ''
+                        }`}
+                        aria-busy={googleLoading || !gisReady}
+                      />
+                      {!gisReady && !googleLoading && (
+                        <div
+                          className="absolute inset-0 flex items-center justify-center"
+                          aria-label="Loading Google sign-in"
+                        >
+                          <div className="h-11 w-full max-w-[320px] rounded-xl dn-skeleton" />
+                        </div>
+                      )}
+                    </div>
+                    {googleLoading && (
+                      <p
+                        role="status"
+                        aria-live="polite"
+                        className="mt-2 text-center text-xs font-medium text-[#64748B] dark:text-[#94A3B8]"
                       >
-                        <div className="h-11 w-full max-w-[320px] rounded-full dn-skeleton" />
+                        Completing Google sign-in...
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleGoogleOAuthFallback}
+                    disabled={googleLoading || submitting}
+                    className="min-h-[44px] w-full flex items-center justify-center gap-2.5 bg-white hover:bg-[#F8FAFC] dark:bg-[#111827] dark:hover:bg-[#1E293B] text-[#1E293B] dark:text-[#F8FAFC] text-sm font-semibold py-2.5 px-4 rounded-xl border border-[#E2E8F0] dark:border-[#334155] disabled:opacity-50 transition-colors dn-tactile-btn dn-focus-ring"
+                  >
+                    <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
+                      />
+                    </svg>
+                    {googleLoading ? 'Redirecting to Google...' : 'Continue with Google'}
+                  </button>
+                )}
+
+                <div className="my-5">
+                  <Divider label="or" />
+                </div>
+
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {mode === 'signup' && (
+                    <TextInput
+                      label="Full name"
+                      type="text"
+                      autoComplete="name"
+                      value={fullName}
+                      onChange={setFullName}
+                      placeholder="Your name"
+                      startIcon={<User className="h-4 w-4" aria-hidden="true" />}
+                      width="100%"
+                    />
+                  )}
+
+                  <TextInput
+                    label="Email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={setEmail}
+                    placeholder="name@email.com"
+                    isRequired
+                    startIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
+                    width="100%"
+                  />
+
+                  <div className="space-y-1.5">
+                    <TextInput
+                      label="Password"
+                      type="password"
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      value={password}
+                      onChange={setPassword}
+                      placeholder="Enter your password"
+                      isRequired
+                      startIcon={<Lock className="h-4 w-4" aria-hidden="true" />}
+                      width="100%"
+                    />
+                    {mode === 'login' && (
+                      <div className="flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => switchMode('forgot')}
+                          className="min-h-[36px] px-1 text-xs font-semibold text-[#3F5CE0] dark:text-[#8FA2F6] hover:underline dn-focus-ring rounded"
+                        >
+                          Forgot password?
+                        </button>
                       </div>
                     )}
                   </div>
-                  {googleLoading && (
-                    <p
-                      role="status"
-                      aria-live="polite"
-                      className="mt-2 text-center text-xs font-medium text-slate-500 dark:text-slate-400"
-                    >
-                      Completing Google sign-in...
-                    </p>
-                  )}
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    width="100%"
+                    isLoading={submitting}
+                    isDisabled={googleLoading}
+                    label={mode === 'login' ? 'Sign in' : 'Create account'}
+                  />
+                </form>
+
+                <p className="mt-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
+                  <button
+                    type="button"
+                    onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
+                    className="font-semibold text-[#3F5CE0] dark:text-[#8FA2F6] hover:underline dn-focus-ring rounded px-0.5"
+                  >
+                    {mode === 'login' ? 'Sign up' : 'Sign in'}
+                  </button>
+                </p>
+              </>
+            )}
+
+            {/* Step 1: Request 6-digit verification code */}
+            {mode === 'forgot' && (
+              <>
+                <div className="mb-6 space-y-1">
+                  <Heading level={2} type="display-3">
+                    Reset your password
+                  </Heading>
+                  <Text color="secondary">
+                    Enter your account email to receive a 6-digit verification code
+                  </Text>
                 </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleGoogleOAuthFallback}
-                  disabled={googleLoading || submitting}
-                  className="min-h-[44px] w-full flex items-center justify-center gap-2.5 bg-white hover:bg-zinc-50 dark:bg-[#1E293B] dark:hover:bg-[#1E293B] text-zinc-800 dark:text-slate-100 text-sm font-semibold py-2.5 px-4 rounded-full border border-zinc-300 dark:border-slate-700 disabled:opacity-50 transition-colors dn-tactile-btn dn-focus-ring"
-                >
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      fill="#4285F4"
-                      d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"
-                    />
-                    <path
-                      fill="#34A853"
-                      d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"
-                    />
-                    <path
-                      fill="#FBBC05"
-                      d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"
-                    />
-                    <path
-                      fill="#EA4335"
-                      d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"
-                    />
-                  </svg>
-                  {googleLoading ? 'Redirecting to Google...' : 'Continue with Google'}
-                </button>
-              )}
 
-              <div className="my-5 flex items-center gap-3">
-                <div className="flex-1 h-px bg-zinc-200" />
-                <span className="text-xs font-medium text-zinc-400 uppercase">or</span>
-                <div className="flex-1 h-px bg-zinc-200" />
-              </div>
+                <form onSubmit={handleSendResetCode} className="space-y-4">
+                  <TextInput
+                    label="Email"
+                    type="email"
+                    value={email}
+                    onChange={setEmail}
+                    placeholder="name@email.com"
+                    isRequired
+                    startIcon={<Mail className="h-4 w-4" aria-hidden="true" />}
+                    width="100%"
+                  />
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {mode === 'signup' && (
-                  <div>
-                    <label
-                      htmlFor="auth-name"
-                      className="block text-xs font-semibold text-zinc-700 mb-1.5"
-                    >
-                      Full name
-                    </label>
-                    <div className="relative">
-                      <User className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                      <input
-                        id="auth-name"
-                        type="text"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="Your name"
-                        className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
-                      />
+                  {errorMsg && (
+                    <div role="alert">
+                      <Banner status="error" title={errorMsg} />
                     </div>
-                  </div>
-                )}
+                  )}
+                  {infoMsg && (
+                    <div role="status" aria-live="polite">
+                      <Banner status="success" title={infoMsg} />
+                    </div>
+                  )}
 
-                <div>
-                  <label
-                    htmlFor="auth-email"
-                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    width="100%"
+                    isLoading={submitting}
+                    label="Send verification code"
+                  />
+                </form>
+
+                <p className="mt-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  Remembered it?{' '}
+                  <button
+                    type="button"
+                    onClick={() => switchMode('login')}
+                    className="font-semibold text-[#3F5CE0] dark:text-[#8FA2F6] hover:underline dn-focus-ring rounded px-0.5"
                   >
-                    Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      id="auth-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@email.com"
-                      required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <label
-                      htmlFor="auth-password"
-                      className="block text-xs font-semibold text-zinc-700"
-                    >
-                      Password
-                    </label>
-                    {mode === 'login' && (
-                      <button
-                        type="button"
-                        onClick={() => switchMode('forgot')}
-                        className="text-xs font-semibold text-[#526FF0] hover:underline"
-                      >
-                        Forgot password?
-                      </button>
-                    )}
-                  </div>
-                  <div className="relative">
-                    <Lock className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      id="auth-password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Enter your password"
-                      required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting || googleLoading}
-                  className="min-h-[44px] w-full bg-[#526FF0] hover:bg-[#3F5CE0] dark:bg-[#526FF0] dark:hover:bg-[#3F5CE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors dn-tactile-btn dn-focus-ring"
-                >
-                  {submitting
-                    ? 'Please wait...'
-                    : mode === 'login'
-                    ? 'Sign in'
-                    : 'Create account'}
-                </button>
-              </form>
-
-              <p className="mt-6 text-center text-xs text-zinc-500">
-                {mode === 'login' ? "Don't have an account?" : 'Already have an account?'}{' '}
-                <button
-                  type="button"
-                  onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
-                  className="font-semibold text-[#526FF0] hover:underline"
-                >
-                  {mode === 'login' ? 'Sign up' : 'Sign in'}
-                </button>
-              </p>
-            </>
-          )}
-
-          {/* Step 1: Request 6-digit verification code */}
-          {mode === 'forgot' && (
-            <>
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-zinc-900">Forgot your password?</h2>
-                <p className="text-sm text-zinc-500 mt-1">
-                  Enter your account email and we will send you a 6-digit verification code.
+                    Back to sign in
+                  </button>
                 </p>
-              </div>
+              </>
+            )}
 
-              <form onSubmit={handleSendResetCode} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="forgot-email"
-                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
-                  >
-                    Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      id="forgot-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="name@email.com"
-                      required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
-                    />
-                  </div>
+            {/* Step 2: Verify 6-digit OTP code */}
+            {mode === 'verify-code' && (
+              <>
+                <div className="mb-6 space-y-1">
+                  <Heading level={2} type="display-3">
+                    Enter verification code
+                  </Heading>
+                  <Text color="secondary">
+                    Enter the 6-digit code sent to {email}
+                  </Text>
                 </div>
 
-                {errorMsg && (
-                  <div role="alert" className="dn-alert-error">
-                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                    <span>{errorMsg}</span>
-                  </div>
-                )}
-                {infoMsg && (
-                  <div role="status" aria-live="polite" className="dn-alert-success w-full">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>{infoMsg}</span>
-                  </div>
-                )}
+                <form onSubmit={handleVerifyCode} className="space-y-4">
+                  <TextInput
+                    label="6-digit code"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    maxLength={8}
+                    value={otpCode}
+                    onChange={setOtpCode}
+                    placeholder="123456"
+                    isRequired
+                    startIcon={<KeyRound className="h-4 w-4" aria-hidden="true" />}
+                    width="100%"
+                  />
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
-                >
-                  {submitting ? 'Sending code...' : 'Send verification code'}
-                </button>
-              </form>
+                  {errorMsg && (
+                    <div role="alert">
+                      <Banner status="error" title={errorMsg} />
+                    </div>
+                  )}
+                  {infoMsg && (
+                    <div role="status" aria-live="polite">
+                      <Banner status="success" title={infoMsg} />
+                    </div>
+                  )}
 
-              <p className="mt-6 text-center text-xs text-zinc-500">
-                Remembered it?{' '}
-                <button
-                  type="button"
-                  onClick={() => switchMode('login')}
-                  className="font-semibold text-[#526FF0] hover:underline"
-                >
-                  Back to sign in
-                </button>
-              </p>
-            </>
-          )}
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    width="100%"
+                    isLoading={submitting}
+                    label="Verify code"
+                  />
+                </form>
 
-          {/* Step 2: Verify 6-digit OTP code */}
-          {mode === 'verify-code' && (
-            <>
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-zinc-900">Enter verification code</h2>
-                <p className="text-sm text-zinc-500 mt-1">
-                  Enter the 6-digit code sent to <span className="font-medium text-zinc-700">{email}</span>.
+                <p className="mt-6 text-center text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  Didn&apos;t receive it?{' '}
+                  <button
+                    type="button"
+                    onClick={handleSendResetCode}
+                    disabled={submitting}
+                    className="font-semibold text-[#3F5CE0] dark:text-[#8FA2F6] hover:underline disabled:opacity-50 dn-focus-ring rounded px-0.5"
+                  >
+                    Resend code
+                  </button>
                 </p>
-              </div>
+              </>
+            )}
 
-              <form onSubmit={handleVerifyCode} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="otp-code"
-                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
-                  >
-                    6-digit code
-                  </label>
-                  <div className="relative">
-                    <KeyRound className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      id="otp-code"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      maxLength={8}
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value)}
-                      placeholder="123456"
-                      required
-                      className="w-full text-sm tracking-[0.25em] font-mono bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
-                    />
-                  </div>
+            {/* Step 3: Set new password */}
+            {mode === 'new-password' && (
+              <>
+                <div className="mb-6 space-y-1">
+                  <Heading level={2} type="display-3">
+                    Set a new password
+                  </Heading>
+                  <Text color="secondary">
+                    Choose a strong password for your Decide Nepal account
+                  </Text>
                 </div>
 
-                {errorMsg && (
-                  <div role="alert" className="dn-alert-error">
-                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                    <span>{errorMsg}</span>
-                  </div>
-                )}
-                {infoMsg && (
-                  <div role="status" aria-live="polite" className="dn-alert-success w-full">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>{infoMsg}</span>
-                  </div>
-                )}
+                <form onSubmit={handleUpdatePassword} className="space-y-4">
+                  <TextInput
+                    label="New password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={setPassword}
+                    placeholder="At least 6 characters"
+                    isRequired
+                    startIcon={<Lock className="h-4 w-4" aria-hidden="true" />}
+                    width="100%"
+                  />
 
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
-                >
-                  {submitting ? 'Verifying...' : 'Verify code'}
-                </button>
-              </form>
+                  <TextInput
+                    label="Confirm new password"
+                    type="password"
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={setConfirmPassword}
+                    placeholder="Re-enter your password"
+                    isRequired
+                    startIcon={<Lock className="h-4 w-4" aria-hidden="true" />}
+                    width="100%"
+                  />
 
-              <p className="mt-6 text-center text-xs text-zinc-500">
-                Didn’t receive it?{' '}
-                <button
-                  type="button"
-                  onClick={handleSendResetCode}
-                  disabled={submitting}
-                  className="font-semibold text-[#526FF0] hover:underline disabled:opacity-50"
-                >
-                  Resend code
-                </button>
+                  {errorMsg && (
+                    <div role="alert">
+                      <Banner status="error" title={errorMsg} />
+                    </div>
+                  )}
+                  {infoMsg && (
+                    <div role="status" aria-live="polite">
+                      <Banner status="success" title={infoMsg} />
+                    </div>
+                  )}
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
+                    width="100%"
+                    isLoading={submitting}
+                    label="Update password"
+                  />
+                </form>
+              </>
+            )}
+
+            {/* Legal & Trust Footer Links */}
+            <footer className="mt-7 pt-4 border-t border-[#E2E8F0] dark:border-[#1E293B] text-center">
+              <p className="text-xs text-[#64748B] dark:text-[#94A3B8] mb-1">
+                By continuing, you agree to our policies
               </p>
-            </>
-          )}
-
-          {/* Step 3: Set new password */}
-          {mode === 'new-password' && (
-            <>
-              <div className="mb-6">
-                <h2 className="text-xl font-bold text-zinc-900">Set a new password</h2>
-                <p className="text-sm text-zinc-500 mt-1">
-                  Choose a strong password for your Decide Nepal account.
-                </p>
-              </div>
-
-              <form onSubmit={handleUpdatePassword} className="space-y-4">
-                <div>
-                  <label
-                    htmlFor="new-password"
-                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
-                  >
-                    New password
-                  </label>
-                  <div className="relative">
-                    <Lock className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      id="new-password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="At least 6 characters"
-                      required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="confirm-password"
-                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
-                  >
-                    Confirm new password
-                  </label>
-                  <div className="relative">
-                    <Lock className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      id="confirm-password"
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Re-enter your password"
-                      required
-                      className="w-full text-sm bg-white border border-zinc-200 rounded-xl pl-9 pr-3.5 py-2.5 focus:border-[#526FF0] focus:outline-none transition-colors"
-                    />
-                  </div>
-                </div>
-
-                {errorMsg && (
-                  <div role="alert" className="dn-alert-error">
-                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                    <span>{errorMsg}</span>
-                  </div>
-                )}
-                {infoMsg && (
-                  <div role="status" aria-live="polite" className="dn-alert-success w-full">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>{infoMsg}</span>
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-[#526FF0] hover:bg-[#3F5CE0] text-white text-sm font-semibold py-2.5 rounded-full disabled:opacity-45 transition-colors"
+              <nav
+                aria-label="Legal and trust links"
+                className="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 text-xs"
+              >
+                <Link
+                  to="/privacy"
+                  className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-[#E2E8F0] hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] transition-colors dn-focus-ring"
                 >
-                  {submitting ? 'Updating...' : 'Update password'}
-                </button>
-              </form>
-            </>
-          )}
-
-          {/* Legal & Trust Footer Links */}
-          <footer className="mt-8 pt-4 border-t border-slate-200/80 dark:border-slate-800 text-center">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-              By continuing, you agree to our policies:
-            </p>
-            <nav
-              aria-label="Legal and trust links"
-              className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5 text-xs"
-            >
-              <Link
-                to="/privacy"
-                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
-              >
-                Privacy
-              </Link>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
-              <Link
-                to="/terms"
-                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
-              >
-                Terms
-              </Link>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
-              <Link
-                to="/guidelines"
-                className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-slate-300 hover:text-[#526FF0] dark:hover:text-[#8EA2FF] transition-colors dn-focus-ring"
-              >
-                Guidelines
-              </Link>
-            </nav>
-          </footer>
-            </div>
-          </div>
+                  Privacy
+                </Link>
+                <Link
+                  to="/terms"
+                  className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-[#E2E8F0] hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] transition-colors dn-focus-ring"
+                >
+                  Terms
+                </Link>
+                <Link
+                  to="/guidelines"
+                  className="min-h-[44px] inline-flex items-center px-2 rounded-lg font-semibold text-[#1E293B] dark:text-[#E2E8F0] hover:text-[#3F5CE0] dark:hover:text-[#8FA2F6] transition-colors dn-focus-ring"
+                >
+                  Guidelines
+                </Link>
+              </nav>
+            </footer>
+          </Card>
         </div>
       </div>
     </Layout>

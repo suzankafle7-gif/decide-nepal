@@ -124,10 +124,10 @@ export default function PollOptionList({
                     showResults ? 'opacity-100' : 'opacity-0'
                   } ${
                     isSelected
-                      ? 'bg-[#526FF0]/15 text-[#526FF0] dark:bg-[#526FF0]/30 dark:text-[#C5D1FF]'
+                      ? 'bg-[#EEF2FF] text-[#3F5CE0] dark:bg-[#526FF0]/25 dark:text-[#8FA2F6]'
                       : isLeader
-                      ? 'bg-[#526FF0]/10 text-[#1E293B] dark:bg-white/12 dark:text-white'
-                      : 'text-slate-600 dark:text-slate-400'
+                      ? 'bg-[#F1F5F9] text-[#1E293B] dark:bg-white/10 dark:text-[#F8FAFC]'
+                      : 'text-[#64748B] dark:text-[#94A3B8]'
                   }`}
                 >
                   {showResults ? (showVoteCount ? `${pct}% (${count})` : `${pct}%`) : ''}
@@ -200,10 +200,10 @@ export default function PollOptionList({
                   showResults ? 'opacity-100' : 'opacity-0'
                 } ${
                   isSelected
-                    ? 'font-extrabold text-[#526FF0] dark:text-[#9CB0FF]'
+                    ? 'font-bold text-[#3F5CE0] dark:text-[#8FA2F6]'
                     : isLeader
-                    ? 'font-extrabold text-[#1E293B] dark:text-white'
-                    : 'font-semibold text-slate-600 dark:text-slate-400'
+                    ? 'font-bold text-[#1E293B] dark:text-[#F8FAFC]'
+                    : 'font-medium text-[#64748B] dark:text-[#94A3B8]'
                 }`}
               >
                 {showResults ? (showVoteCount ? `${pct}% (${count})` : `${pct}%`) : ''}

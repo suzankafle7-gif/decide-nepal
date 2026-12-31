@@ -311,33 +311,24 @@ export default function PostCard({
             )}
           </Link>
           {post.topic && (
-            <>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
-              <Link
-                to={`/?category=${encodeURIComponent(post.topic)}`}
-                className="font-semibold text-[#526FF0] dark:text-[#8EA2FF] hover:underline truncate dn-focus-ring rounded"
-              >
-                {post.topic}
-              </Link>
-            </>
+            <Link
+              to={`/?category=${encodeURIComponent(post.topic)}`}
+              className="font-semibold text-[#3F5CE0] dark:text-[#8FA2F6] hover:underline truncate dn-focus-ring rounded"
+            >
+              {post.topic}
+            </Link>
           )}
           {post.city && (
-            <>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
-              <Link
-                to={`/?city=${encodeURIComponent(post.city)}`}
-                className="inline-flex items-center gap-0.5 hover:text-[#1E293B] dark:hover:text-white hover:underline dn-focus-ring rounded"
-              >
-                <MapPin className="h-3 w-3 text-[#526FF0] shrink-0" />
-                <span>{post.city}</span>
-              </Link>
-            </>
+            <Link
+              to={`/?city=${encodeURIComponent(post.city)}`}
+              className="inline-flex items-center gap-0.5 hover:text-[#1E293B] dark:hover:text-[#F8FAFC] hover:underline dn-focus-ring rounded"
+            >
+              <MapPin className="h-3 w-3 text-[#64748B] dark:text-[#94A3B8] shrink-0" />
+              <span>{post.city}</span>
+            </Link>
           )}
           {post.created_at && (
-            <>
-              <span className="text-slate-300 dark:text-slate-600">·</span>
-              <span className="dn-tabular">{formatRelativeDate(post.created_at)}</span>
-            </>
+            <span className="dn-tabular">{formatRelativeDate(post.created_at)}</span>
           )}
         </div>
 
@@ -358,7 +349,7 @@ export default function PostCard({
             <div
               role="menu"
               aria-label="Post actions"
-              className="absolute right-0 top-11 z-30 w-44 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white dark:bg-[#111827] py-1 shadow-lg"
+              className="absolute right-0 top-11 z-30 w-44 rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-white dark:bg-[#111827] py-1 shadow-md"
             >
               <button
                 type="button"
@@ -395,7 +386,7 @@ export default function PostCard({
       {/* Body text */}
       {post.content && (
         <Link to={`/post/${post.id}`} className="block mb-3 rounded-lg dn-focus-ring">
-          <p className="text-[15px] text-zinc-900 leading-relaxed whitespace-pre-wrap break-words">
+          <p className="text-[15px] text-[#1E293B] dark:text-[#F8FAFC] leading-relaxed whitespace-pre-wrap break-words">
             {post.content}
           </p>
         </Link>
@@ -403,7 +394,7 @@ export default function PostCard({
 
       {/* Optional image or video */}
       {post.media_url && (
-        <div className="mb-3 overflow-hidden rounded-xl border border-zinc-200/80 bg-zinc-100">
+        <div className="mb-3 overflow-hidden rounded-xl border border-[#E2E8F0] dark:border-[#1E293B] bg-[#F8FAFC] dark:bg-[#111827]">
           {post.media_type === 'video' ? (
             <video
               src={post.media_url}
@@ -418,7 +409,7 @@ export default function PostCard({
                 src={post.media_url}
                 alt={post.content ? post.content.slice(0, 80) : 'Post media'}
                 loading="lazy"
-                className="w-full max-h-[28rem] object-cover transition-transform duration-300 group-hover/card:scale-[1.01]"
+                className="w-full max-h-[28rem] object-cover"
               />
             </Link>
           )}
